@@ -1,0 +1,171 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model for an e-commerce application.
+ * User data (profiles, carts, orders) is private and can only be accessed by the authenticated owner.
+ * The product catalog is treated as public data, readable by anyone, including unauthenticated users.
+ * Writes to the product catalog are disabled by default, assuming they will be managed by a secure backend service or admin role.
+ *
+ * Data Structure: All user-specific data is hierarchically organized under the `/users/{userId}` path. This includes
+ * subcollections for `/carts`, `/orders`, `/themes`, and `/feedback`. This structure enables simple, performant,
+ * and secure path-based authorization rules. The `/products` collection is a top-level collection, segregated
+ * from user data to allow for public read access.
+ *
+ * Key Security Decisions:
+ * - User Listing Disabled: It is not possible for any user to query the list of all users in the system (`/users`).
+ * - Strict Ownership: A user can only access documents within their own data tree (e.g., `/users/THEIR_OWN_UID/...`).
+ * - Public Product Catalog: The `/products` collection is world-readable to allow browsing before sign-in.
+ * - Authorization-Critical Fields: On creation, fields that link documents (like `userId` in a cart item) are validated
+ *   to ensure they match the document's path. On update, these fields are made immutable to prevent re-association.
+ * - Default Deny: Any path not explicitly matched is inaccessible.
+ *
+ * Denormalization for Authorization: The security model relies on denormalization as described in the application
+ * reasoning. User-specific documents like `CartItem` and `Order` contain a `userId` field. This avoids costly `get()`
+ * calls in security rules and allows for direct validation against the path, ensuring a user can only create
+ * documents that correctly reference their own ID.
+ *
+ * Structural Segregation: The separation between the private `/users/{userId}` tree and the public `/products`
+ * collection is a core design choice. This prevents accidental data leakage and simplifies list query security, as
+ * rules for one collection do not affect the other.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the primary function for establishing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document.
+     * Used for update and delete operations to prevent acting on non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // ------------------------------------------------------------------------
+    // Entity Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile documents. Only the owner can read or modify their own profile.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user with UID 'user_abc' creating their own profile at `/users/user_abc`.
+     * @deny (list) Any user attempting to list all documents in the `/users` collection.
+     * @principle Restricts access to a user's own data tree and prevents enumeration of all users.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages the public product catalog. Products are readable by anyone.
+     * @path /products/{productId}
+     * @allow (get) An unauthenticated visitor reading a product document at `/products/product_123`.
+     * @deny (create) Any client attempting to create a new product document.
+     * @principle Implements a public-read pattern. Writes are disabled pending a secure admin implementation.
+     */
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'Product' entity is missing an 'ownerId' or 'adminId' field.
+      // Writes should be handled by a trusted backend server or after defining an admin role system.
+      allow create: if false; // TODO: Add admin validation once an admin role system is defined.
+      allow update: if false; // TODO: Add admin validation once an admin role system is defined.
+      allow delete: if false; // TODO: Add admin validation once an admin role system is defined.
+    }
+
+    /**
+     * @description Manages items in a user's shopping cart. Only the owner can access their cart.
+     * @path /users/{userId}/carts/{cartId}
+     * @allow (create) User 'user_abc' adding an item to their own cart at `/users/user_abc/carts/cart_item_1`.
+     * @deny (get) User 'user_xyz' trying to read an item from user 'user_abc's cart.
+     * @principle Enforces document ownership and validates relational integrity via the denormalized `userId` field.
+     */
+    match /users/{userId}/carts/{cartId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages a user's order history. Only the owner can view or manage their orders.
+     * @path /users/{userId}/orders/{orderId}
+     * @allow (list) User 'user_abc' listing all their past orders under `/users/user_abc/orders`.
+     * @deny (update) User 'user_xyz' attempting to modify an order belonging to 'user_abc'.
+     * @principle Enforces document ownership and validates relational integrity via the denormalized `userId` field.
+     */
+    match /users/{userId}/orders/{orderId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages the specific items within an order. Access is inherited from the parent order.
+     * @path /users/{userId}/orders/{orderId}/items/{orderItemId}
+     * @allow (get) User 'user_abc' viewing an item within one of their own orders.
+     * @deny (delete) User 'user_xyz' attempting to delete an item from an order belonging to 'user_abc'.
+     * @principle Inherits ownership from the parent document path and validates the `orderId` for integrity.
+     */
+    match /users/{userId}/orders/{orderId}/items/{orderItemId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.orderId == orderId;
+      allow update: if isExistingOwner(userId) && request.resource.data.orderId == resource.data.orderId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages a user's theme preferences. Only the owner can manage their theme.
+     * @path /users/{userId}/themes/{themeId}
+     * @allow (create) User 'user_abc' creating their theme settings at `/users/user_abc/themes/user_theme`.
+     * @deny (get) User 'user_xyz' trying to read the theme settings of 'user_abc'.
+     * @principle Enforces document ownership and validates relational integrity via the denormalized `userId` field.
+     */
+    match /users/{userId}/themes/{themeId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages user-submitted feedback. Only the owner can manage their feedback.
+     * @path /users/{userId}/feedback/{feedbackId}
+     * @allow (create) User 'user_abc' submitting feedback at `/users/user_abc/feedback/feedback_1`.
+     * @deny (get) User 'user_xyz' trying to read feedback submitted by 'user_abc'.
+     * @principle Enforces document ownership and validates relational integrity via the denormalized `userId` field.
+     */
+    match /users/{userId}/feedback/{feedbackId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
