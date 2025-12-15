@@ -1,0 +1,50 @@
+'use client';
+
+import Link from 'next/link';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { Menu, ShoppingCart } from 'lucide-react';
+import { SidebarNav } from './SidebarNav';
+import { useCart } from '../providers/CartProvider';
+
+export function Header() {
+  const { cartItems } = useCart();
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+      <nav className="flex w-full items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="shrink-0 md:hidden">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle navigation menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="p-0">
+              <SidebarNav />
+            </SheetContent>
+          </Sheet>
+          <Link href="/home" className="text-2xl font-bold tracking-tight">
+            <em className="font-headline">ShopWithGiddy📚</em>
+          </Link>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <Link href="/cart" passHref>
+            <Button variant="ghost" size="icon" className="relative">
+              <ShoppingCart className="h-6 w-6" />
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                  {totalItems}
+                </span>
+              )}
+              <span className="sr-only">Shopping Cart</span>
+            </Button>
+          </Link>
+        </div>
+      </nav>
+    </header>
+  );
+}

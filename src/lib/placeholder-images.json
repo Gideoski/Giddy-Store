@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "notebooks",
+      "description": "A stack of colorful notebooks.",
+      "imageUrl": "https://images.unsplash.com/photo-1651491634583-5f4d56404c61?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxub3RlYm9va3MlMjBzY2hvb2x8ZW58MHx8fHwxNzY1ODI0MjM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "notebooks school"
+    },
+    {
+      "id": "pens",
+      "description": "A cup full of various pens and pencils.",
+      "imageUrl": "https://images.unsplash.com/photo-1648323140660-e070104b9912?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZW5zJTIwcGVuY2lsc3xlbnwwfHx8fDE3NjU4MjQyMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pens pencils"
+    },
+    {
+      "id": "math_set",
+      "description": "A geometry set with compass and protractor.",
+      "imageUrl": "https://images.unsplash.com/photo-1746468658969-6a7b51a294e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxnZW9tZXRyeSUyMG1hdGh8ZW58MHx8fHwxNzY1ODI0MjM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "geometry math"
+    },
+    {
+      "id": "school_bag",
+      "description": "A stylish and durable school backpack.",
+      "imageUrl": "https://images.unsplash.com/photo-1535982330050-f1c2fb79ff78?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiYWNrcGFjayUyMHNjaG9vbHxlbnwwfHx8fDE3NjU4MjQyMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "backpack school"
+    },
+    {
+      "id": "books",
+      "description": "A pile of textbooks for different subjects.",
+      "imageUrl": "https://images.unsplash.com/photo-1604866830893-c13cafa515d5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxib29rcyUyMGxpYnJhcnl8ZW58MHx8fHwxNzY1Nzg3MzMxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "books library"
+    },
+    {
+      "id": "accessories",
+      "description": "A collection of school accessories including erasers, rulers, and sharpeners.",
+      "imageUrl": "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzY2hvb2wlMjBzdXBwbGllc3xlbnwwfHx8fDE3NjU3MzEzNzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "school supplies"
+    }
+  ]
 }
