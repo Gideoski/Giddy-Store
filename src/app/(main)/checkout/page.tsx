@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useCart } from '@/components/providers/CartProvider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -26,9 +27,14 @@ export default function CheckoutPage() {
     router.push('/home');
   };
 
-  if (cartItems.length === 0 && typeof window !== 'undefined') {
-    router.push('/home');
-    return null;
+  useEffect(() => {
+    if (cartItems.length === 0) {
+      router.push('/home');
+    }
+  }, [cartItems.length, router]);
+
+  if (cartItems.length === 0) {
+    return null; // Render nothing while redirecting
   }
 
   return (
