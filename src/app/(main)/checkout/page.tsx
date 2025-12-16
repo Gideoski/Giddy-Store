@@ -13,7 +13,7 @@ import { usePaystackPayment } from 'react-paystack';
 
 // A placeholder function for when Paystack is not configured.
 const useDummyPayment = ({onSuccess}: {onSuccess: (reference?: any) => void}) => {
-  return () => onSuccess();
+  return () => onSuccess({ reference: 'dummy-payment-reference' });
 };
 
 
@@ -29,7 +29,7 @@ export default function CheckoutPage() {
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   
-  const hasPaystackKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY && process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== "your_paystack_public_key_here";
+  const hasPaystackKey = !!(process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY && process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== "your_paystack_public_key_here");
 
   const onPaymentSuccess = (reference?: any) => {
     toast({
