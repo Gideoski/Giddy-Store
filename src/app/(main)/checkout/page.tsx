@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useCart } from '@/components/providers/CartProvider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { usePaystackPayment } from 'react-paystack';
 
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
@@ -16,22 +17,57 @@ export default function CheckoutPage() {
   const { toast } = useToast();
   const total = getCartTotal();
 
-  const handlePayment = (e: React.FormEvent) => {
-    e.preventDefault();
-    // In a real app, this would trigger Paystack integration
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  
+  const paystackConfig = {
+    reference: (new Date()).getTime().toString(),
+    email,
+    amount: total * 100, // Amount in kobo
+    publicKey: process.env.PAYSTACK_PUBLIC_KEY || '',
+  };
+
+  const initializePayment = usePaystackPayment(paystackConfig);
+
+  const onPaymentSuccess = (reference: any) => {
     toast({
       title: 'Order Placed!',
-      description: 'Thank you for your purchase. Your order is being processed.',
+      description: `Thank you for your purchase. Your order is being processed. Payment reference: ${reference.reference}`,
     });
     clearCart();
     router.push('/home');
+  };
+
+  const onPaymentClose = () => {
+    toast({
+      variant: 'destructive',
+      title: 'Payment Closed',
+      description: 'The payment modal was closed.',
+    });
+  };
+
+
+  const handlePayment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !name || !address || !city || !state) {
+        toast({
+            variant: 'destructive',
+            title: 'Missing Information',
+            description: 'Please fill out all delivery information fields.',
+        });
+        return;
+    }
+    initializePayment({onSuccess: onPaymentSuccess, onClose: onPaymentClose});
   };
 
   useEffect(() => {
     if (cartItems.length === 0) {
       router.push('/home');
     }
-  }, [cartItems.length, router]);
+  }, [cartItems, router]);
 
   if (cartItems.length === 0) {
     return null; // Render nothing while redirecting
@@ -48,24 +84,24 @@ export default function CheckoutPage() {
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="name">Full Name</Label>
-              <Input id="name" placeholder="John Doe" required />
+              <Input id="name" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="you@example.com" required />
+              <Input id="email" type="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="address">Address</Label>
-              <Input id="address" placeholder="123 Giddy Lane" required />
+              <Input id="address" placeholder="123 Giddy Lane" required value={address} onChange={(e) => setAddress(e.target.value)} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="city">City</Label>
-                <Input id="city" placeholder="Lagos" required />
+                <Input id="city" placeholder="Lagos" required value={city} onChange={(e) => setCity(e.target.value)} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="state">State</Label>
-                <Input id="state" placeholder="Lagos" required />
+                <Input id="state" placeholder="Lagos" required value={state} onChange={(e) => setState(e.target.value)} />
               </div>
             </div>
           </CardContent>
