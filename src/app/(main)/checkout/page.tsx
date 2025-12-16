@@ -9,13 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { usePaystackPayment } from 'react-paystack';
-
-// A placeholder function for when Paystack is not configured.
-const useDummyPayment = ({onSuccess}: {onSuccess: (reference?: any) => void}) => {
-  return () => onSuccess({ reference: 'dummy-payment-reference' });
-};
-
+import { PaystackButton } from '@/components/checkout/PaystackButton';
 
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
@@ -28,8 +22,11 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
-  
-  const hasPaystackKey = !!(process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY && process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== "your_paystack_public_key_here");
+
+  const hasPaystackKey = !!(
+    process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
+    process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here'
+  );
 
   const onPaymentSuccess = (reference?: any) => {
     toast({
@@ -40,42 +37,22 @@ export default function CheckoutPage() {
     router.push('/home');
   };
 
-  const onPaymentClose = () => {
-    toast({
-      variant: 'destructive',
-      title: 'Payment Closed',
-      description: 'The payment modal was closed.',
-    });
-  };
-
-  const paystackConfig = {
-    reference: (new Date()).getTime().toString(),
-    email,
-    amount: total * 100, // Amount in kobo
-    publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
-  };
-
-  // Conditionally use the real Paystack hook or a dummy one.
-  const initializePayment = hasPaystackKey 
-    ? usePaystackPayment(paystackConfig) 
-    : useDummyPayment({onSuccess: onPaymentSuccess});
-
-  const handlePayment = (e: React.FormEvent) => {
+  const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !name || !address || !city || !state) {
-        toast({
-            variant: 'destructive',
-            title: 'Missing Information',
-            description: 'Please fill out all delivery information fields.',
-        });
-        return;
+      toast({
+        variant: 'destructive',
+        title: 'Missing Information',
+        description: 'Please fill out all delivery information fields.',
+      });
+      return false; // Indicate validation failure
     }
-    
-    if (hasPaystackKey) {
-        initializePayment({onSuccess: onPaymentSuccess, onClose: onPaymentClose});
-    } else {
-        // If no key, the dummy hook will just call onSuccess directly.
-        (initializePayment as () => void)();
+    return true; // Indicate validation success
+  };
+
+  const handleDummyPayment = (e: React.FormEvent) => {
+    if (handleFormSubmit(e)) {
+      onPaymentSuccess({ reference: 'dummy-payment-reference' });
     }
   };
 
@@ -86,13 +63,13 @@ export default function CheckoutPage() {
   }, [cartItems, router]);
 
   if (cartItems.length === 0) {
-    return null; // Render nothing while redirecting
+    return null;
   }
 
   return (
     <div className="container mx-auto max-w-4xl">
       <h1 className="mb-8 text-3xl font-bold tracking-tight">Checkout</h1>
-      <form onSubmit={handlePayment} className="grid gap-8 lg:grid-cols-2 lg:items-start">
+      <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
         <Card>
           <CardHeader>
             <CardTitle>Delivery Information</CardTitle>
@@ -141,13 +118,27 @@ export default function CheckoutPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" className="w-full">
-                {hasPaystackKey ? `Pay with Paystack - $${total.toFixed(2)}` : `Complete Order - $${total.toFixed(2)}`}
-              </Button>
+              {hasPaystackKey ? (
+                <PaystackButton
+                  email={email}
+                  amount={total * 100}
+                  onSuccess={onPaymentSuccess}
+                  onValidate={handleFormSubmit}
+                />
+              ) : (
+                <Button onClick={handleDummyPayment} className="w-full">
+                  Complete Order - ${total.toFixed(2)}
+                </Button>
+              )}
             </CardFooter>
           </Card>
+          {!hasPaystackKey && (
+            <p className="text-center text-sm text-muted-foreground">
+              Payment processing is in demo mode. No real payment will be made.
+            </p>
+          )}
         </div>
-      </form>
+      </div>
     </div>
   );
 }
