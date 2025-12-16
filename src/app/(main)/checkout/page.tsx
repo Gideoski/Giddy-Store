@@ -11,6 +11,12 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { usePaystackPayment } from 'react-paystack';
 
+// A placeholder function for when Paystack is not configured.
+const useDummyPayment = ({onSuccess}: {onSuccess: (reference?: any) => void}) => {
+  return () => onSuccess();
+};
+
+
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
   const router = useRouter();
@@ -24,15 +30,6 @@ export default function CheckoutPage() {
   const [state, setState] = useState('');
   
   const hasPaystackKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY && process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== "your_paystack_public_key_here";
-
-  const paystackConfig = {
-    reference: (new Date()).getTime().toString(),
-    email,
-    amount: total * 100, // Amount in kobo
-    publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
-  };
-
-  const initializePayment = usePaystackPayment(paystackConfig);
 
   const onPaymentSuccess = (reference?: any) => {
     toast({
@@ -51,10 +48,17 @@ export default function CheckoutPage() {
     });
   };
 
-  const handleSimulatedPayment = () => {
-    onPaymentSuccess();
-  }
+  const paystackConfig = {
+    reference: (new Date()).getTime().toString(),
+    email,
+    amount: total * 100, // Amount in kobo
+    publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
+  };
 
+  // Conditionally use the real Paystack hook or a dummy one.
+  const initializePayment = hasPaystackKey 
+    ? usePaystackPayment(paystackConfig) 
+    : useDummyPayment({onSuccess: onPaymentSuccess});
 
   const handlePayment = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,8 +74,8 @@ export default function CheckoutPage() {
     if (hasPaystackKey) {
         initializePayment({onSuccess: onPaymentSuccess, onClose: onPaymentClose});
     } else {
-        // If no key, simulate a successful payment for development/testing
-        handleSimulatedPayment();
+        // If no key, the dummy hook will just call onSuccess directly.
+        (initializePayment as () => void)();
     }
   };
 
