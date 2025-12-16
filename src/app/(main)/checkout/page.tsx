@@ -37,8 +37,7 @@ export default function CheckoutPage() {
     router.push('/home');
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateForm = () => {
     if (!email || !name || !address || !city || !state) {
       toast({
         variant: 'destructive',
@@ -51,7 +50,8 @@ export default function CheckoutPage() {
   };
 
   const handleDummyPayment = (e: React.FormEvent) => {
-    if (handleFormSubmit(e)) {
+    e.preventDefault();
+    if (validateForm()) {
       onPaymentSuccess({ reference: 'dummy-payment-reference' });
     }
   };
@@ -123,7 +123,7 @@ export default function CheckoutPage() {
                   email={email}
                   amount={total * 100}
                   onSuccess={onPaymentSuccess}
-                  onValidate={handleFormSubmit}
+                  onValidate={validateForm}
                 />
               ) : (
                 <Button onClick={handleDummyPayment} className="w-full">
