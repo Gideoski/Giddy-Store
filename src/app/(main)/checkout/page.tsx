@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { PaystackButton } from '@/components/checkout/PaystackButton';
+import { usePaystackPayment } from 'react-paystack';
 
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
@@ -28,6 +28,15 @@ export default function CheckoutPage() {
     process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here'
   );
 
+  const paystackConfig = {
+    reference: (new Date()).getTime().toString(),
+    email,
+    amount: total * 100, // Amount in kobo
+    publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
+  };
+
+  const initializePayment = usePaystackPayment(paystackConfig);
+
   const onPaymentSuccess = (reference?: any) => {
     toast({
       title: 'Order Placed!',
@@ -37,6 +46,14 @@ export default function CheckoutPage() {
     router.push('/home');
   };
 
+  const onPaymentClose = () => {
+    toast({
+      variant: 'destructive',
+      title: 'Payment Closed',
+      description: 'The payment modal was closed.',
+    });
+  };
+
   const validateForm = () => {
     if (!email || !name || !address || !city || !state) {
       toast({
@@ -44,13 +61,18 @@ export default function CheckoutPage() {
         title: 'Missing Information',
         description: 'Please fill out all delivery information fields.',
       });
-      return false; // Indicate validation failure
+      return false;
     }
-    return true; // Indicate validation success
+    return true;
   };
 
-  const handleDummyPayment = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handlePaystackPayment = () => {
+    if (validateForm()) {
+      initializePayment({ onSuccess: onPaymentSuccess, onClose: onPaymentClose });
+    }
+  };
+
+  const handleDummyPayment = () => {
     if (validateForm()) {
       onPaymentSuccess({ reference: 'dummy-payment-reference' });
     }
@@ -119,12 +141,9 @@ export default function CheckoutPage() {
             </CardContent>
             <CardFooter>
               {hasPaystackKey ? (
-                <PaystackButton
-                  email={email}
-                  amount={total * 100}
-                  onSuccess={onPaymentSuccess}
-                  onValidate={validateForm}
-                />
+                <Button onClick={handlePaystackPayment} className="w-full">
+                   Pay with Paystack - ${(total).toFixed(2)}
+                </Button>
               ) : (
                 <Button onClick={handleDummyPayment} className="w-full">
                   Complete Order - ${total.toFixed(2)}
