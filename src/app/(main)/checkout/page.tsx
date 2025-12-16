@@ -27,7 +27,7 @@ export default function CheckoutPage() {
     reference: (new Date()).getTime().toString(),
     email,
     amount: total * 100, // Amount in kobo
-    publicKey: process.env.PAYSTACK_PUBLIC_KEY || '',
+    publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
   };
 
   const initializePayment = usePaystackPayment(paystackConfig);
@@ -52,6 +52,14 @@ export default function CheckoutPage() {
 
   const handlePayment = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!paystackConfig.publicKey) {
+      toast({
+        variant: 'destructive',
+        title: 'Configuration Error',
+        description: 'Paystack public key is not configured. Please contact support.',
+      });
+      return;
+    }
     if (!email || !name || !address || !city || !state) {
         toast({
             variant: 'destructive',
