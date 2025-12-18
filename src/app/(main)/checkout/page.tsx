@@ -11,6 +11,29 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { usePaystackPayment } from 'react-paystack';
 
+const hasPaystackKey =
+  process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
+  process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here';
+
+// A component for the real payment button, to conditionally use the hook
+function PaystackButton({ config, onPaymentSuccess, onPaymentClose, validateForm }: any) {
+  const initializePayment = usePaystackPayment(config);
+
+  const handlePayment = () => {
+    if (!validateForm()) {
+      return;
+    }
+    initializePayment({ onSuccess: onPaymentSuccess, onClose: onPaymentClose });
+  };
+
+  return (
+    <Button onClick={handlePayment} className="w-full">
+      Pay with Paystack - ${config.amount / 100}
+    </Button>
+  );
+}
+
+// Main Checkout Page Component
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
   const router = useRouter();
@@ -23,10 +46,6 @@ export default function CheckoutPage() {
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
 
-  const hasPaystackKey =
-    process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
-    process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here';
-
   const paystackConfig = {
     reference: (new Date()).getTime().toString(),
     email,
@@ -34,18 +53,15 @@ export default function CheckoutPage() {
     publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
   };
 
-  // The hook is called conditionally, which is not ideal, but we will guard its usage
-  const initializePayment = usePaystackPayment(paystackConfig);
-
   const onPaymentSuccess = (reference?: any) => {
     toast({
       title: 'Order Placed!',
-      description: `Thank you for your purchase. Your order is being processed. ${reference ? `Payment reference: ${reference.reference}`: ''}`,
+      description: `Thank you for your purchase. Your order is being processed. ${reference?.reference ? `Payment reference: ${reference.reference}`: ''}`,
     });
     clearCart();
     router.push('/home');
   };
-
+  
   const onPaymentClose = () => {
     toast({
       variant: 'destructive',
@@ -65,20 +81,14 @@ export default function CheckoutPage() {
     }
     return true;
   };
-
-  const handlePayment = () => {
+  
+  const handleDummyPayment = () => {
     if (!validateForm()) {
       return;
     }
-
-    if (hasPaystackKey) {
-      initializePayment({ onSuccess: onPaymentSuccess, onClose: onPaymentClose });
-    } else {
-      // Dummy payment logic
-      onPaymentSuccess({ reference: 'dummy-payment-reference' });
-    }
+    // Simulate successful payment
+    onPaymentSuccess({ reference: 'dummy-payment-reference' });
   };
-
 
   useEffect(() => {
     if (cartItems.length === 0) {
@@ -142,9 +152,18 @@ export default function CheckoutPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button onClick={handlePayment} className="w-full">
-                 {hasPaystackKey ? `Pay with Paystack - $${(total).toFixed(2)}` : `Complete Order - $${total.toFixed(2)}`}
-              </Button>
+              {hasPaystackKey ? (
+                <PaystackButton
+                  config={paystackConfig}
+                  onPaymentSuccess={onPaymentSuccess}
+                  onPaymentClose={onPaymentClose}
+                  validateForm={validateForm}
+                />
+              ) : (
+                <Button onClick={handleDummyPayment} className="w-full">
+                  Complete Order - ${total.toFixed(2)}
+                </Button>
+              )}
             </CardFooter>
           </Card>
           {!hasPaystackKey && (
