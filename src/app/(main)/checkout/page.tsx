@@ -28,7 +28,7 @@ function PaystackButton({ config, onPaymentSuccess, onPaymentClose, validateForm
 
   return (
     <Button onClick={handlePayment} className="w-full">
-      Pay with Paystack - ${config.amount / 100}
+      Pay with Paystack - ₦{config.amount / 100}
     </Button>
   );
 }
@@ -142,13 +142,13 @@ export default function CheckoutPage() {
               {cartItems.map(item => (
                 <div key={item.product.id} className="flex justify-between text-sm">
                   <span>{item.product.name} x {item.quantity}</span>
-                  <span>${(item.product.price * item.quantity).toFixed(2)}</span>
+                  <span>₦{(item.product.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
               <Separator />
               <div className="flex justify-between font-semibold">
                 <span>Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span>₦{total.toFixed(2)}</span>
               </div>
             </CardContent>
             <CardFooter>
@@ -161,7 +161,7 @@ export default function CheckoutPage() {
                 />
               ) : (
                 <Button onClick={handleDummyPayment} className="w-full">
-                  Complete Order - ${total.toFixed(2)}
+                  Complete Order - ₦{total.toFixed(2)}
                 </Button>
               )}
             </CardFooter>

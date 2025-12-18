@@ -114,7 +114,7 @@ export default function OrderHistoryPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    ${order.total.toFixed(2)}
+                    ₦{order.total.toFixed(2)}
                   </TableCell>
                 </TableRow>
               ))}

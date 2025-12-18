@@ -74,7 +74,7 @@ export function CartView() {
                     </div>
                     <div className="flex-grow">
                       <p className="font-semibold">{item.product.name}</p>
-                      <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                      <p className="text-sm text-muted-foreground">₦{item.product.price.toFixed(2)}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <Button size="icon" variant="outline" onClick={() => updateQuantity(item.product.id, item.quantity - 1)}>
@@ -90,7 +90,7 @@ export function CartView() {
                         <Plus className="h-4 w-4" />
                       </Button>
                     </div>
-                    <p className="w-20 text-right font-semibold">${(item.product.price * item.quantity).toFixed(2)}</p>
+                    <p className="w-20 text-right font-semibold">₦{(item.product.price * item.quantity).toFixed(2)}</p>
                     <Button size="icon" variant="ghost" className="text-muted-foreground hover:text-destructive" onClick={() => removeFromCart(item.product.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -109,7 +109,7 @@ export function CartView() {
           <CardContent className="grid gap-4">
             <div className="flex justify-between">
               <span>Subtotal</span>
-              <span>${total.toFixed(2)}</span>
+              <span>₦{total.toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
               <span>Shipping</span>
@@ -118,7 +118,7 @@ export function CartView() {
             <Separator />
             <div className="flex justify-between font-semibold">
               <span>Total</span>
-              <span>${total.toFixed(2)}</span>
+              <span>₦{total.toFixed(2)}</span>
             </div>
           </CardContent>
           <CardFooter>
