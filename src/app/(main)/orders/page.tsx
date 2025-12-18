@@ -1,6 +1,6 @@
 'use client';
 
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,34 +19,58 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Package, User } from 'lucide-react';
+import { Loader2, Package, User, PackageSearch } from 'lucide-react';
+import { collection, orderBy, query, Timestamp } from 'firebase/firestore';
+import { useMemo } from 'react';
 
-const mockOrders = [
-  {
-    id: 'ORD-001',
-    date: '2024-07-20',
-    total: 68250.0,
-    status: 'Delivered',
-  },
-  {
-    id: 'ORD-002',
-    date: '2024-07-15',
-    total: 18000.0,
-    status: 'Delivered',
-  },
-  {
-    id: 'ORD-003',
-    date: '2024-08-01',
-    total: 12750.0,
-    status: 'Shipped',
-  },
-];
+// Define the type for an order based on what we save in Firestore
+type Order = {
+  id: string;
+  orderDate: Timestamp;
+  totalAmount: number;
+  orderStatus: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
+};
+
+// Helper to format Firestore Timestamp to a readable date
+const formatDate = (timestamp: Timestamp) => {
+  if (!timestamp) return 'N/A';
+  return timestamp.toDate().toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+};
+
+const getStatusVariant = (status: Order['orderStatus']) => {
+  switch (status) {
+    case 'Delivered':
+      return 'secondary';
+    case 'Shipped':
+      return 'default';
+    case 'Processing':
+      return 'outline';
+    case 'Cancelled':
+      return 'destructive';
+    default:
+      return 'default';
+  }
+}
 
 export default function OrderHistoryPage() {
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
+  
+  const ordersQuery = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, `users/${user.uid}/orders`), orderBy('orderDate', 'desc'));
+  }, [user, firestore]);
 
-  if (isUserLoading) {
+  const { data: orders, isLoading: isOrdersLoading } = useCollection<Order>(ordersQuery);
+
+  const isLoading = isUserLoading || isOrdersLoading;
+
+  if (isLoading) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -67,10 +91,10 @@ export default function OrderHistoryPage() {
     );
   }
 
-  if (mockOrders.length === 0) {
+  if (!isOrdersLoading && (!orders || orders.length === 0)) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-card p-12 text-center">
-        <Package className="mx-auto h-12 w-12 text-muted-foreground" />
+        <PackageSearch className="mx-auto h-12 w-12 text-muted-foreground" />
         <h3 className="mt-4 text-xl font-semibold">No Orders Yet</h3>
         <p className="mb-4 mt-2 text-sm text-muted-foreground">
           You haven't placed any orders with us yet.
@@ -100,21 +124,17 @@ export default function OrderHistoryPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockOrders.map(order => (
+              {orders && orders.map(order => (
                 <TableRow key={order.id}>
-                  <TableCell className="font-medium">{order.id}</TableCell>
-                  <TableCell>{order.date}</TableCell>
+                  <TableCell className="font-medium truncate max-w-xs">{order.id}</TableCell>
+                  <TableCell>{formatDate(order.orderDate)}</TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        order.status === 'Delivered' ? 'secondary' : 'default'
-                      }
-                    >
-                      {order.status}
+                    <Badge variant={getStatusVariant(order.orderStatus)}>
+                      {order.orderStatus}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    ₦{order.total.toFixed(2)}
+                    ₦{order.totalAmount.toFixed(2)}
                   </TableCell>
                 </TableRow>
               ))}
