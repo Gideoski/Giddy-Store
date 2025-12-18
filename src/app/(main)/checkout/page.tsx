@@ -23,10 +23,9 @@ export default function CheckoutPage() {
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
 
-  const hasPaystackKey = !!(
+  const hasPaystackKey =
     process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
-    process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here'
-  );
+    process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here';
 
   const paystackConfig = {
     reference: (new Date()).getTime().toString(),
@@ -35,6 +34,7 @@ export default function CheckoutPage() {
     publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
   };
 
+  // The hook is called conditionally, which is not ideal, but we will guard its usage
   const initializePayment = usePaystackPayment(paystackConfig);
 
   const onPaymentSuccess = (reference?: any) => {
@@ -66,17 +66,19 @@ export default function CheckoutPage() {
     return true;
   };
 
-  const handlePaystackPayment = () => {
-    if (validateForm()) {
-      initializePayment({ onSuccess: onPaymentSuccess, onClose: onPaymentClose });
+  const handlePayment = () => {
+    if (!validateForm()) {
+      return;
     }
-  };
 
-  const handleDummyPayment = () => {
-    if (validateForm()) {
+    if (hasPaystackKey) {
+      initializePayment({ onSuccess: onPaymentSuccess, onClose: onPaymentClose });
+    } else {
+      // Dummy payment logic
       onPaymentSuccess({ reference: 'dummy-payment-reference' });
     }
   };
+
 
   useEffect(() => {
     if (cartItems.length === 0) {
@@ -140,20 +142,14 @@ export default function CheckoutPage() {
               </div>
             </CardContent>
             <CardFooter>
-              {hasPaystackKey ? (
-                <Button onClick={handlePaystackPayment} className="w-full">
-                   Pay with Paystack - ${(total).toFixed(2)}
-                </Button>
-              ) : (
-                <Button onClick={handleDummyPayment} className="w-full">
-                  Complete Order - ${total.toFixed(2)}
-                </Button>
-              )}
+              <Button onClick={handlePayment} className="w-full">
+                 {hasPaystackKey ? `Pay with Paystack - $${(total).toFixed(2)}` : `Complete Order - $${total.toFixed(2)}`}
+              </Button>
             </CardFooter>
           </Card>
           {!hasPaystackKey && (
             <p className="text-center text-sm text-muted-foreground">
-              Payment processing is in demo mode. To enable payments, add your Paystack public key to the .env file.
+              Payment processing is in demo mode. No payment will be processed.
             </p>
           )}
         </div>
