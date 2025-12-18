@@ -25,19 +25,19 @@ const mockOrders = [
   {
     id: 'ORD-001',
     date: '2024-07-20',
-    total: 45.5,
+    total: 68250.0,
     status: 'Delivered',
   },
   {
     id: 'ORD-002',
     date: '2024-07-15',
-    total: 12.0,
+    total: 18000.0,
     status: 'Delivered',
   },
   {
     id: 'ORD-003',
     date: '2024-08-01',
-    total: 8.5,
+    total: 12750.0,
     status: 'Shipped',
   },
 ];
