@@ -31,13 +31,16 @@ type Order = {
   orderStatus: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 };
 
-// Helper to format Firestore Timestamp to a readable date
-const formatDate = (timestamp: Timestamp) => {
+// Helper to format Firestore Timestamp to a readable date and time
+const formatDateTime = (timestamp: Timestamp) => {
   if (!timestamp) return 'N/A';
-  return timestamp.toDate().toLocaleDateString('en-US', {
+  return timestamp.toDate().toLocaleString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
   });
 };
 
@@ -118,7 +121,7 @@ export default function OrderHistoryPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Order ID</TableHead>
-                <TableHead>Date</TableHead>
+                <TableHead>Date & Time</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Total</TableHead>
               </TableRow>
@@ -127,7 +130,7 @@ export default function OrderHistoryPage() {
               {orders && orders.map(order => (
                 <TableRow key={order.id}>
                   <TableCell className="font-medium truncate max-w-xs">{order.id}</TableCell>
-                  <TableCell>{formatDate(order.orderDate)}</TableCell>
+                  <TableCell>{formatDateTime(order.orderDate)}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusVariant(order.orderStatus)}>
                       {order.orderStatus}
