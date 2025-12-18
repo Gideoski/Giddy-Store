@@ -1,5 +1,77 @@
-import { LoginForm } from '@/components/auth/LoginForm';
+'use client';
 
-export default function LoginPage() {
-  return <LoginForm />;
+import { useUser, useAuth } from '@/firebase';
+import { LoginForm } from '@/components/auth/LoginForm';
+import { Button } from '@/components/ui/button';
+import { signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Loader2 } from 'lucide-react';
+
+export default function AccountPage() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
+      });
+      router.push('/home');
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Logout Failed',
+        description: 'An error occurred while logging out.',
+      });
+      console.error('Logout error:', error);
+    }
+  };
+
+  if (isUserLoading) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginForm />;
+  }
+
+  return (
+    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
+      <Card className="mx-auto w-full max-w-sm">
+        <CardHeader>
+          <CardTitle className="text-2xl">My Account</CardTitle>
+          <CardDescription>
+            You are currently logged in.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm">
+            <strong>Email:</strong> {user.email || 'Not available'}
+          </p>
+        </CardContent>
+        <CardFooter>
+          <Button onClick={handleLogout} className="w-full" variant="destructive">
+            Log Out
+          </Button>
+        </CardFooter>
+      </Card>
+    </div>
+  );
 }
