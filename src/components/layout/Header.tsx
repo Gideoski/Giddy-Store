@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Menu, ShoppingCart } from 'lucide-react';
 import { SidebarNav } from './SidebarNav';
@@ -23,6 +23,7 @@ export function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="p-0">
+              <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
               <SidebarNav />
             </SheetContent>
           </Sheet>
