@@ -10,6 +10,8 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { usePaystackPayment } from 'react-paystack';
+import { useUser, useFirestore } from '@/firebase';
+import { collection, addDoc, serverTimestamp, doc } from 'firebase/firestore';
 
 const hasPaystackKey =
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
@@ -36,6 +38,8 @@ function PaystackButton({ config, onPaymentSuccess, onPaymentClose, validateForm
 // Main Checkout Page Component
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const total = getCartTotal();
@@ -45,6 +49,13 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user?.email) {
+      setEmail(user.email);
+    }
+  }, [user]);
 
   const paystackConfig = {
     reference: (new Date()).getTime().toString(),
@@ -53,13 +64,54 @@ export default function CheckoutPage() {
     publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
   };
 
+  const saveOrder = async (paymentReference?: string) => {
+    if (!user || !firestore) return;
+    setIsSubmitting(true);
+
+    try {
+      // 1. Create the main order document
+      const ordersCollection = collection(firestore, `users/${user.uid}/orders`);
+      const orderDocRef = await addDoc(ordersCollection, {
+        userId: user.uid,
+        orderDate: serverTimestamp(),
+        totalAmount: total,
+        deliveryAddress: `${address}, ${city}, ${state}`,
+        orderStatus: 'Processing',
+        paymentReference: paymentReference || 'N/A',
+      });
+
+      // 2. Add each cart item to the order's "items" subcollection
+      const itemsCollection = collection(orderDocRef, 'items');
+      for (const item of cartItems) {
+        await addDoc(itemsCollection, {
+          orderId: orderDocRef.id,
+          productId: item.product.id,
+          quantity: item.quantity,
+          unitPrice: item.product.price,
+          productName: item.product.name, // denormalize for easier display
+        });
+      }
+
+      toast({
+        title: 'Order Placed!',
+        description: `Thank you for your purchase. Your order is being processed.`,
+      });
+      clearCart();
+      router.push('/orders');
+    } catch (error) {
+      console.error('Error placing order: ', error);
+      toast({
+        variant: 'destructive',
+        title: 'Order Failed',
+        description: 'There was an error saving your order. Please try again.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const onPaymentSuccess = (reference?: any) => {
-    toast({
-      title: 'Order Placed!',
-      description: `Thank you for your purchase. Your order is being processed. ${reference?.reference ? `Payment reference: ${reference.reference}`: ''}`,
-    });
-    clearCart();
-    router.push('/home');
+    saveOrder(reference?.reference);
   };
   
   const onPaymentClose = () => {
@@ -87,14 +139,14 @@ export default function CheckoutPage() {
       return;
     }
     // Simulate successful payment
-    onPaymentSuccess({ reference: 'dummy-payment-reference' });
+    saveOrder('dummy-payment-reference');
   };
 
   useEffect(() => {
-    if (cartItems.length === 0) {
+    if (cartItems.length === 0 && !isSubmitting) {
       router.push('/home');
     }
-  }, [cartItems, router]);
+  }, [cartItems, router, isSubmitting]);
 
   if (cartItems.length === 0) {
     return null;
@@ -111,24 +163,24 @@ export default function CheckoutPage() {
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="name">Full Name</Label>
-              <Input id="name" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} />
+              <Input id="name" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} disabled={isSubmitting}/>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Input id="email" type="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={isSubmitting}/>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="address">Address</Label>
-              <Input id="address" placeholder="123 Giddy Lane" required value={address} onChange={(e) => setAddress(e.target.value)} />
+              <Input id="address" placeholder="123 Giddy Lane" required value={address} onChange={(e) => setAddress(e.target.value)} disabled={isSubmitting}/>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="city">City</Label>
-                <Input id="city" placeholder="Lagos" required value={city} onChange={(e) => setCity(e.target.value)} />
+                <Input id="city" placeholder="Lagos" required value={city} onChange={(e) => setCity(e.target.value)} disabled={isSubmitting}/>
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="state">State</Label>
-                <Input id="state" placeholder="Lagos" required value={state} onChange={(e) => setState(e.target.value)} />
+                <Input id="state" placeholder="Lagos" required value={state} onChange={(e) => setState(e.target.value)} disabled={isSubmitting}/>
               </div>
             </div>
           </CardContent>
@@ -160,8 +212,8 @@ export default function CheckoutPage() {
                   validateForm={validateForm}
                 />
               ) : (
-                <Button onClick={handleDummyPayment} className="w-full">
-                  Complete Order - ₦{total.toFixed(2)}
+                <Button onClick={handleDummyPayment} className="w-full" disabled={isSubmitting}>
+                  {isSubmitting ? 'Placing Order...' : `Complete Order - ₦${total.toFixed(2)}`}
                 </Button>
               )}
             </CardFooter>
