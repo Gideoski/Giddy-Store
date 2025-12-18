@@ -31,7 +31,7 @@ export default function CheckoutPage() {
   const paystackConfig = {
     reference: (new Date()).getTime().toString(),
     email,
-    amount: total * 100, // Amount in kobo
+    amount: Math.round(total * 100), // Amount in kobo
     publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
   };
 
@@ -153,7 +153,7 @@ export default function CheckoutPage() {
           </Card>
           {!hasPaystackKey && (
             <p className="text-center text-sm text-muted-foreground">
-              Payment processing is in demo mode. No real payment will be made.
+              Payment processing is in demo mode. To enable payments, add your Paystack public key to the .env file.
             </p>
           )}
         </div>
