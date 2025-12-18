@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCart } from '@/components/providers/CartProvider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,10 +10,28 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 export function CartView() {
   const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart();
   const total = getCartTotal();
+  const { user } = useUser();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleCheckout = () => {
+    if (user) {
+      router.push('/checkout');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Required',
+        description: 'Please log in to proceed to checkout.',
+      });
+      router.push('/login');
+    }
+  };
 
   if (cartItems.length === 0) {
     return (
@@ -103,8 +122,8 @@ export function CartView() {
             </div>
           </CardContent>
           <CardFooter>
-            <Button asChild className="w-full">
-              <Link href="/checkout">Proceed to Checkout</Link>
+            <Button onClick={handleCheckout} className="w-full">
+              Proceed to Checkout
             </Button>
           </CardFooter>
         </Card>
