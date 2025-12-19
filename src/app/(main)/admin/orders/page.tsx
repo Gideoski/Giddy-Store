@@ -17,8 +17,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ShieldX, PackageSearch, MoreHorizontal } from 'lucide-react';
-import { collectionGroup, query, orderBy, Timestamp, doc, updateDoc } from 'firebase/firestore';
+import { Loader2, ShieldX, PackageSearch, MoreHorizontal, Terminal } from 'lucide-react';
+import { collectionGroup, query, orderBy, Timestamp, doc, updateDoc, Firestore } from 'firebase/firestore';
 import { useAdmin } from '@/hooks/use-admin';
 import {
   DropdownMenu,
@@ -30,6 +30,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useEffect } from 'react';
 
 type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 const ALL_STATUSES: OrderStatus[] = ['Processing', 'Shipped', 'Delivered', 'Cancelled'];
@@ -76,7 +77,7 @@ export default function AdminOrdersPage() {
   }, [firestore, isAdmin]);
 
   const { data: orders, isLoading: isOrdersLoading } = useCollection<Order>(ordersQuery);
-  
+
   const handleStatusChange = async (orderId: string, userId: string, newStatus: OrderStatus) => {
     if (!firestore) return;
     const orderDocRef = doc(firestore, `users/${userId}/orders`, orderId);
@@ -96,7 +97,6 @@ export default function AdminOrdersPage() {
             requestResourceData: { status: newStatus }
         });
         errorEmitter.emit('permission-error', permissionError);
-        // This toast is redundant if the global error handler shows an overlay, but good for UX.
         toast({
           variant: 'destructive',
           title: 'Update Failed',
@@ -104,6 +104,25 @@ export default function AdminOrdersPage() {
         });
       });
   };
+
+  // Expose update function to window for console usage
+  useEffect(() => {
+    if (isAdmin && firestore) {
+      (window as any).updateOrderStatus = async (
+        userId: string,
+        orderId: string,
+        newStatus: OrderStatus
+      ) => {
+        if (!ALL_STATUSES.includes(newStatus)) {
+          console.error(`Invalid status: "${newStatus}". Must be one of: ${ALL_STATUSES.join(', ')}`);
+          return;
+        }
+        console.log(`Attempting to update order ${orderId} for user ${userId} to "${newStatus}"...`);
+        await handleStatusChange(orderId, userId, newStatus);
+        console.log('Update command sent.');
+      };
+    }
+  }, [isAdmin, firestore]);
 
   const isLoading = isAdminLoading || (isAdmin && isOrdersLoading);
 
@@ -149,6 +168,22 @@ export default function AdminOrdersPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="mb-6 rounded-lg border border-blue-500/50 bg-blue-500/10 p-4">
+            <div className="flex items-start gap-3">
+              <Terminal className="h-5 w-5 flex-shrink-0 text-blue-500" />
+              <div>
+                <h4 className="font-semibold text-blue-800 dark:text-blue-300">Update via Console</h4>
+                <p className="text-sm text-blue-700 dark:text-blue-400">You can also update an order's status from the browser developer console:</p>
+                <code className="mt-2 block rounded-md bg-black/70 p-2 text-xs text-green-300">
+                  {`window.updateOrderStatus('USER_ID', 'ORDER_ID', 'Shipped')`}
+                </code>
+                 <p className="mt-1 text-xs text-blue-600 dark:text-blue-400/80">
+                  Valid statuses are: 'Processing', 'Shipped', 'Delivered', 'Cancelled'.
+                </p>
+              </div>
+            </div>
+          </div>
+
           <Table>
             <TableHeader>
               <TableRow>
