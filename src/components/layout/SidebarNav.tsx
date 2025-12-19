@@ -26,14 +26,18 @@ const navItems = [
   { href: '/help', icon: HelpCircle, label: 'Help' },
 ];
 
-export function SidebarNav() {
+interface SidebarNavProps {
+  onLinkClick?: () => void;
+}
+
+export function SidebarNav({ onLinkClick }: SidebarNavProps) {
   const pathname = usePathname();
 
   return (
     <aside className="h-full border-r bg-card md:block md:w-64">
       <div className="flex h-full max-h-screen flex-col gap-2">
         <div className="flex h-16 items-center border-b px-6">
-          <Link href="/home" className="flex items-center gap-2 font-semibold">
+          <Link href="/home" className="flex items-center gap-2 font-semibold" onClick={onLinkClick}>
             <em className="font-headline text-lg">ShopWithGiddy📚</em>
           </Link>
         </div>
@@ -43,6 +47,7 @@ export function SidebarNav() {
               <Button
                 variant={pathname === item.href ? 'secondary' : 'ghost'}
                 className="w-full justify-start gap-3"
+                onClick={onLinkClick}
               >
                 <item.icon className="h-5 w-5" />
                 {item.label}
