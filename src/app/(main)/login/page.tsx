@@ -29,7 +29,7 @@ export default function AccountPage() {
         title: 'Logged Out',
         description: 'You have been successfully logged out.',
       });
-      router.push('/home');
+      router.push('/login');
     } catch (error) {
       toast({
         variant: 'destructive',
