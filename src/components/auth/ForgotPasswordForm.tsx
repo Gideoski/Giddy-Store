@@ -51,7 +51,7 @@ export function ForgotPasswordForm() {
           <CardTitle className="text-2xl">Forgot Password</CardTitle>
           <CardDescription>
             {isSent
-              ? 'A password reset link has been sent to your email.'
+              ? 'A password reset link has been sent to your email. Be sure to check your spam folder.'
               : 'Enter your email and we will send you a link to reset your password.'}
           </CardDescription>
         </CardHeader>
