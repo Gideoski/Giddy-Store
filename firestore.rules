@@ -114,7 +114,9 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
     }
     
-    // This allows admins to query the 'orders' collection group
+    // This allows admins to query the 'orders' collection group.
+    // It must use a recursive wildcard `{path=**}` to match the 'orders' collections
+    // nested under any user's document.
     match /{path=**}/orders/{orderId} {
       allow list: if isAdmin();
     }
