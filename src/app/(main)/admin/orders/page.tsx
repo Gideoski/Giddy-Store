@@ -4,15 +4,17 @@
 import { useEffect, useState } from 'react';
 import { useFirestore, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { useAdmin } from '@/hooks/use-admin';
-import { collectionGroup, doc, getDocs, updateDoc, query, Timestamp } from 'firebase/firestore';
+import { collectionGroup, doc, getDocs, updateDoc, query, Timestamp, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, MoreHorizontal, PackageSearch, Eye } from 'lucide-react';
+import { Loader2, MoreHorizontal, PackageSearch, Eye, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
 
 type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 
@@ -54,7 +56,6 @@ export default function AdminOrdersPage() {
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // The query no longer sorts by date to avoid the need for a composite index.
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collectionGroup(firestore, 'orders'));
@@ -71,7 +72,6 @@ export default function AdminOrdersPage() {
         ...(doc.data() as Omit<Order, 'id' | 'userId'>)
       }));
 
-      // Sort orders by date client-side (oldest first)
       orders.sort((a, b) => a.orderDate.toMillis() - b.orderDate.toMillis());
 
       setAllOrders(orders);
@@ -103,7 +103,7 @@ export default function AdminOrdersPage() {
             title: 'Order Updated',
             description: `Order ${orderId} has been marked as ${status}.`,
           });
-          fetchAllOrders(); // Refresh the list
+          fetchAllOrders(); 
       })
       .catch((error) => {
         console.error("Error updating order status:", error);
@@ -116,6 +116,34 @@ export default function AdminOrdersPage() {
           variant: 'destructive',
           title: 'Update Failed',
           description: 'Could not update the order status.',
+        });
+      });
+  };
+
+  const deleteOrder = async (userId: string, orderId: string) => {
+    if (!firestore) return;
+    const orderRef = doc(firestore, `users/${userId}/orders`, orderId);
+    
+    // Note: This does not delete subcollections like orderItems.
+    // A more complex implementation (e.g., a Cloud Function) is needed for cascading deletes.
+    deleteDoc(orderRef)
+      .then(() => {
+        toast({
+          title: 'Order Deleted',
+          description: `Order ${orderId} has been permanently deleted.`,
+        });
+        fetchAllOrders(); // Refresh the list
+      })
+      .catch((error) => {
+        console.error("Error deleting order:", error);
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: orderRef.path,
+          operation: 'delete',
+        }));
+        toast({
+          variant: 'destructive',
+          title: 'Delete Failed',
+          description: 'Could not delete the order.',
         });
       });
   };
@@ -192,7 +220,30 @@ export default function AdminOrdersPage() {
                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Processing')}>Mark as Processing</DropdownMenuItem>
                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Shipped')}>Mark as Shipped</DropdownMenuItem>
                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Delivered')}>Mark as Delivered</DropdownMenuItem>
-                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Cancelled')} className="text-destructive">Cancel Order</DropdownMenuItem>
+                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Cancelled')} >Cancel Order</DropdownMenuItem>
+                       <DropdownMenuSeparator />
+                       <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 w-full justify-start text-destructive">
+                               <Trash2 className="mr-2 h-4 w-4" />
+                              Delete Order
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the order from the database.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => deleteOrder(order.userId, order.id)} className="bg-destructive hover:bg-destructive/90">
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>

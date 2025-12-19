@@ -1,3 +1,4 @@
+
 /**
  * Core Philosophy: This ruleset enforces a strict user-ownership model for a GiddyStore e-commerce application.
  * All user-specific data (profiles, cart items, orders) is private and can only be accessed by the
@@ -87,7 +88,7 @@ service cloud.firestore {
       allow get, list: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
       allow update: if isAdmin() && request.resource.data.keys().hasAll(['status']);
-      allow delete: if false;
+      allow delete: if isAdmin();
 
       /**
        * @description Rules for items within an order.
