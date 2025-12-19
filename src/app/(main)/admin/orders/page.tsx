@@ -1,6 +1,6 @@
 'use client';
 
-import { useFirestore, useCollection, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import {
   Card,
   CardContent,
@@ -17,7 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ShieldX, PackageSearch } from 'lucide-react';
+import { Loader2, ShieldX, PackageSearch, MoreHorizontal } from 'lucide-react';
 import { collectionGroup, query, orderBy, Timestamp, doc, updateDoc } from 'firebase/firestore';
 import { useAdmin } from '@/hooks/use-admin';
 import {
@@ -27,8 +27,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 const ALL_STATUSES: OrderStatus[] = ['Processing', 'Shipped', 'Delivered', 'Cancelled'];
@@ -71,7 +72,6 @@ export default function AdminOrdersPage() {
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !isAdmin) return null;
-    // Use a collection group query to get all orders across all users
     return query(collectionGroup(firestore, 'orders'), orderBy('orderDate', 'desc'));
   }, [firestore, isAdmin]);
 
@@ -90,15 +90,17 @@ export default function AdminOrdersPage() {
       })
       .catch((err) => {
         console.error("Failed to update status: ", err);
-        errorEmitter.emit('permission-error', new FirestorePermissionError({
+        const permissionError = new FirestorePermissionError({
             path: orderDocRef.path,
             operation: 'update',
             requestResourceData: { status: newStatus }
-        }));
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        // This toast is redundant if the global error handler shows an overlay, but good for UX.
         toast({
           variant: 'destructive',
           title: 'Update Failed',
-          description: 'Could not update order status. See console for details.',
+          description: 'Could not update order status. Check your permissions.',
         });
       });
   };
