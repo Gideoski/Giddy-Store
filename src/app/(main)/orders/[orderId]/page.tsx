@@ -43,21 +43,16 @@ const formatDateTime = (timestamp: Timestamp) => {
 const STATUS_STEPS: OrderStatus[] = ['Processing', 'Shipped', 'Delivered'];
 
 function OrderTracker({ currentStatus }: { currentStatus?: OrderStatus }) {
-  // **FIX: Handle undefined or invalid status gracefully**
-  if (!currentStatus || !STATUS_STEPS.includes(currentStatus)) {
-     if (currentStatus === 'Cancelled') {
-      return (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
-          <AlertCircle className="h-5 w-5" />
-          <p className="font-medium">This order has been cancelled.</p>
-        </div>
-      );
-    }
-    // Default to 'Processing' if status is missing, which is a safe assumption for a new order.
-    currentStatus = 'Processing';
+  if (currentStatus === 'Cancelled') {
+    return (
+      <div className="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+        <AlertCircle className="h-5 w-5" />
+        <p className="font-medium">This order has been cancelled.</p>
+      </div>
+    );
   }
-
-  const currentStepIndex = STATUS_STEPS.indexOf(currentStatus);
+  
+  const currentStepIndex = currentStatus ? STATUS_STEPS.indexOf(currentStatus) : 0;
 
   return (
     <div className="flex items-center justify-between">
@@ -141,7 +136,6 @@ export default function OrderDetailsPage() {
               <CardTitle>Track Order</CardTitle>
             </CardHeader>
             <CardContent>
-              {/* **FIX: Pass order.status directly to the tracker** */}
               <OrderTracker currentStatus={order.status} />
             </CardContent>
           </Card>
