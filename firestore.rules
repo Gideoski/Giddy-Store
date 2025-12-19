@@ -114,9 +114,11 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
     }
     
-    match /orders/{orderId} {
-        allow read, list: if isAdmin();
+    // This allows admins to query the 'orders' collection group
+    match /{path=**}/orders/{orderId} {
+      allow get, list: if isAdmin();
     }
+
 
     /**
      * @description Rules for a user's orders. Orders are considered immutable after creation.
@@ -129,7 +131,7 @@ service cloud.firestore {
      */
     match /users/{userId}/orders/{orderId} {
       allow get: if isOwner(userId) || isAdmin();
-      allow list: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId);
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
       allow update: if isAdmin() && request.resource.data.keys().hasOnly(['status']);
       allow delete: if false;
