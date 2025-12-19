@@ -1,5 +1,3 @@
-'use server';
-
 import { genkit } from 'genkit';
 import next from '@genkit-ai/next';
 import { googleAI } from '@genkit-ai/google-genai';
