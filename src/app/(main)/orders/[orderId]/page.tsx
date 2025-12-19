@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -90,7 +91,7 @@ export default function OrderDetailsPage() {
 
   const itemsRef = useMemoFirebase(() => {
     if (!orderRef) return null;
-    return collection(orderRef, 'items');
+    return collection(orderRef, 'orderItems');
   }, [orderRef]);
 
   const { data: order, isLoading: isOrderLoading } = useDoc<Order>(orderRef);
@@ -189,3 +190,5 @@ export default function OrderDetailsPage() {
     </div>
   );
 }
+
+    
