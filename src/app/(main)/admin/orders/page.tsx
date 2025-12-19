@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useFirestore, useMemoFirebase } from '@/firebase';
 import { useAdmin } from '@/hooks/use-admin';
-import { collectionGroup, doc, updateDoc, query, orderBy, Timestamp, getDocs } from 'firebase/firestore';
+import { collection, collectionGroup, doc, getDocs, updateDoc, query, orderBy, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +17,6 @@ type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 type Order = {
   id: string;
   userId: string;
-  userEmail?: string;
   orderDate: Timestamp;
   totalAmount: number;
   status: OrderStatus;
@@ -62,21 +61,10 @@ export default function AdminOrdersPage() {
     setIsLoading(true);
     try {
       const ordersSnapshot = await getDocs(ordersQuery);
-      // Create a map of user IDs to emails
-      const userIds = [...new Set(ordersSnapshot.docs.map(d => d.data().userId))];
-      const userEmails: Record<string, string> = {};
-      if (userIds.length > 0 && firestore) {
-        const usersSnapshot = await getDocs(query(collection(firestore, 'users')));
-        usersSnapshot.forEach(userDoc => {
-          userEmails[userDoc.id] = userDoc.data().email || userDoc.id;
-        });
-      }
-      
       const orders = ordersSnapshot.docs.map(doc => ({
         id: doc.id,
         userId: doc.data().userId,
-        userEmail: userEmails[doc.data().userId],
-        ...(doc.data() as Omit<Order, 'id' | 'userId' | 'userEmail'>)
+        ...(doc.data() as Omit<Order, 'id' | 'userId'>)
       }));
       setAllOrders(orders);
     } catch (error) {
@@ -148,7 +136,7 @@ export default function AdminOrdersPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Customer</TableHead>
+              <TableHead>Customer ID</TableHead>
               <TableHead>Order ID</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Status</TableHead>
@@ -159,7 +147,7 @@ export default function AdminOrdersPage() {
           <TableBody>
             {allOrders.map(order => (
               <TableRow key={`${order.userId}-${order.id}`}>
-                <TableCell className="max-w-xs truncate font-medium">{order.userEmail || order.userId}</TableCell>
+                <TableCell className="max-w-xs truncate font-mono text-xs">{order.userId}</TableCell>
                  <TableCell className="font-mono text-xs">{order.id}</TableCell>
                 <TableCell>{formatDateTime(order.orderDate)}</TableCell>
                 <TableCell>
