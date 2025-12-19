@@ -17,15 +17,19 @@ export function useAdmin() {
     return doc(firestore, 'users', user.uid);
   }, [user?.uid, firestore]);
 
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
+  const { data: userProfile, isLoading: isProfileLoading, error } = useDoc<UserProfile>(userDocRef);
+
+  const isLoading = isUserLoading || (user && isProfileLoading);
 
   const isAdmin = useMemo(() => {
-    // We explicitly check for `true` to avoid ambiguity with `undefined`
+    // We explicitly check for `true` to avoid ambiguity with `undefined`.
+    // Only return true if loading is finished and the user is explicitly an admin.
+    if (isLoading || error) return false;
     return userProfile?.isAdmin === true;
-  }, [userProfile]);
+  }, [userProfile, isLoading, error]);
 
   return {
     isAdmin,
-    isLoading: isUserLoading || isProfileLoading,
+    isLoading,
   };
 }
