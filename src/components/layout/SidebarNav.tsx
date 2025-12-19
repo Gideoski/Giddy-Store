@@ -27,14 +27,14 @@ const navItems = [
 ];
 
 const adminNavItems = [
-  { href: '/admin/orders', icon: Shield, label: 'Admin Orders' },
-  { href: '/admin/feedback', icon: MessageSquare, label: 'Admin Feedback' },
+  { href: '/admin', icon: Shield, label: 'Admin Dashboard' },
 ];
 
 const bottomNavItems = [
   { href: '/login', icon: User, label: 'Account' },
   { href: '/settings', icon: Settings, label: 'Settings' },
   { href: '/help', icon: HelpCircle, label: 'Help' },
+  { href: '/feedback', icon: MessageSquare, label: 'Feedback' },
 ];
 
 
@@ -49,7 +49,7 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
   const renderNavItem = (item: { href: string; icon: React.ElementType; label: string }) => (
     <Link key={item.href} href={item.href} passHref>
       <Button
-        variant={pathname === item.href ? 'secondary' : 'ghost'}
+        variant={pathname.startsWith(item.href) && item.href !== '/home' ? 'secondary' : (pathname === item.href ? 'secondary' : 'ghost')}
         className="w-full justify-start gap-3"
         onClick={onLinkClick}
       >

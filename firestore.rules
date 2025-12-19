@@ -42,6 +42,7 @@ service cloud.firestore {
      * Checks for a custom claim or a field in the user's profile document.
      */
     function isAdmin() {
+      // Check if the user document exists and has the isAdmin flag set to true.
       return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
@@ -109,6 +110,17 @@ service cloud.firestore {
       allow read, list: if isAdmin();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update, delete: if false;
+    }
+    
+    // Collection Group Rules
+    
+    /**
+     * @description Collection group rule for all orders.
+     * @pathGroup /users/{userId}/orders/{orderId}
+     * @principle Allows an admin to query across all orders from all users in a single operation.
+     */
+    match /{path=**}/orders/{orderId} {
+      allow list: if isAdmin();
     }
   }
 }
