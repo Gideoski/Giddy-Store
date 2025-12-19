@@ -13,14 +13,15 @@ export function useAdmin() {
   const firestore = useFirestore();
 
   const userDocRef = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
-    return doc(firestore, `users/${user.uid}`);
-  }, [user, firestore]);
+    if (!user?.uid || !firestore) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user?.uid, firestore]);
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
 
   const isAdmin = useMemo(() => {
-    return !!userProfile?.isAdmin;
+    // We explicitly check for `true` to avoid ambiguity with `undefined`
+    return userProfile?.isAdmin === true;
   }, [userProfile]);
 
   return {
