@@ -11,7 +11,7 @@
  * - User Isolation: Users can only read and write data within their own document tree (/users/{userId}/...). They cannot see or
  *   interact with other users' data. Listing the top-level /users collection is explicitly forbidden to protect user privacy.
  * - Product Read-Only: The `/products` collection is public for anyone to read (`get`, `list`), but all write operations are
- *   disallowed by default. This protects the integrity of the store's catalog. An administrative role would be required to manage products.
+ *   disallowed by default. This protects the integrity of the store's catalog.
  * - Immutability of Key Records: Once created, critical records like orders and order items are immutable. This
  *   prevents users from altering their history after the fact.
  * - Relational Integrity: On creation, rules validate that the `userId` or other key identifiers within a document's data
@@ -53,13 +53,6 @@ service cloud.firestore {
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
-    
-    /**
-     * Returns true if the requesting user has the 'isAdmin' flag on their user document.
-     */
-    function isAdmin() {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
-    }
 
     /**
      * @description Rules for the User profile documents.
@@ -71,10 +64,10 @@ service cloud.firestore {
      * @principle Restricts access to a user's own data tree and enforces relational integrity on creation.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId) || isAdmin();
-      allow list: if isAdmin();
+      allow get: if isOwner(userId);
+      allow list: if false;
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if (isExistingOwner(userId) && request.resource.data.id == resource.data.id) || isAdmin();
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if false; // Deleting user profiles is a sensitive operation, disallowed by default.
     }
 
@@ -90,11 +83,9 @@ service cloud.firestore {
     match /products/{productId} {
       allow get: if true;
       allow list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'Product' entity is missing an 'ownerId' or 'adminId' field.
-      // Writes are disabled until an administrative role or ownership field is added to the data model.
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
@@ -113,14 +104,6 @@ service cloud.firestore {
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
-    
-    // This allows admins to query the 'orders' collection group.
-    // It must use a recursive wildcard `{path=**}` to match the 'orders' collections
-    // nested under any user's document.
-    match /{path=**}/orders/{orderId} {
-      allow list: if isAdmin();
-    }
-
 
     /**
      * @description Rules for a user's orders. Orders are considered immutable after creation.
@@ -132,10 +115,10 @@ service cloud.firestore {
      * @principle Enforces ownership and ensures the immutability of historical order data.
      */
     match /users/{userId}/orders/{orderId} {
-      allow get: if isOwner(userId) || isAdmin();
+      allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isAdmin() && request.resource.data.keys().hasOnly(['status']);
+      allow update: if false;
       allow delete: if false;
 
       /**
@@ -148,8 +131,8 @@ service cloud.firestore {
        * @principle Inherits ownership from the parent path and ensures relational integrity with the parent order.
        */
       match /orderItems/{orderItemId} {
-        allow get: if isOwner(userId) || isAdmin();
-        allow list: if isOwner(userId) || isAdmin();
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
         allow create: if isOwner(userId) && request.resource.data.orderId == orderId;
         allow update: if false;
         allow delete: if false;
@@ -164,7 +147,7 @@ service cloud.firestore {
      * @principle Allows any signed-in user to contribute feedback but keeps submissions private.
      */
     match /feedback/{feedbackId} {
-      allow read, list: if isAdmin();
+      allow read, list: if false;
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update: if false;
       allow delete: if false;
