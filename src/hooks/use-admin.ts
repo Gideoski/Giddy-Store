@@ -13,10 +13,10 @@ export function useAdmin() {
   const firestore = useFirestore();
 
   const userDocRef = useMemoFirebase(() => {
-    // CRITICAL FIX: Only create a reference if the user is loaded and their UID is available.
-    if (!user?.uid || !firestore) return null;
+    // CRITICAL FIX: Do not create a reference until authentication is complete and we have a user.
+    if (isAuthLoading || !user?.uid || !firestore) return null;
     return doc(firestore, 'users', user.uid);
-  }, [user, firestore]);
+  }, [isAuthLoading, user, firestore]);
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
   
