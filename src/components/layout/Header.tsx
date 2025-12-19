@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Menu, ShoppingCart } from 'lucide-react';
 import { SidebarNav } from './SidebarNav';
@@ -29,11 +29,12 @@ export function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="p-0">
-              <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-              <SidebarNav onLinkClick={handleLinkClick} />
+               <nav className="grid items-start gap-2 px-4 pt-6 text-sm font-medium">
+                <SidebarNav onLinkClick={handleLinkClick} isMobile />
+               </nav>
             </SheetContent>
           </Sheet>
-          <Link href="/home" className="text-2xl font-bold tracking-tight">
+          <Link href="/home" className="hidden text-2xl font-bold tracking-tight md:block">
             <em className="font-headline">ShopWithGiddy📚</em>
           </Link>
         </div>

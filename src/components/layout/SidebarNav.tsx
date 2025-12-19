@@ -34,7 +34,7 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
   const pathname = usePathname();
 
   return (
-    <aside className="h-full border-r bg-card md:block md:w-64">
+    <aside className="hidden h-full border-r bg-card md:block md:w-64">
       <div className="flex h-full max-h-screen flex-col gap-2">
         <div className="flex h-16 items-center border-b px-6">
           <Link href="/home" className="flex items-center gap-2 font-semibold" onClick={onLinkClick}>
