@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { usePaystackPayment } from 'react-paystack';
 import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { collection, addDoc, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
+import { collection, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
 
 const hasPaystackKey =
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
@@ -68,10 +68,9 @@ export default function CheckoutPage() {
     if (!user || !firestore) return;
     setIsSubmitting(true);
 
-    const ordersCollection = collection(firestore, `users/${user.uid}/orders`);
-    const orderDocRef = doc(ordersCollection); // Create a reference with a new ID
+    const orderDocRef = doc(collection(firestore, `users/${user.uid}/orders`));
     const batch = writeBatch(firestore);
-
+    
     const orderData = {
       userId: user.uid,
       orderDate: serverTimestamp(),
@@ -81,29 +80,25 @@ export default function CheckoutPage() {
       paymentReference: paymentReference || 'N/A',
     };
 
-    // 1. Set the main order document
     batch.set(orderDocRef, orderData);
 
-    // 2. Add each cart item to the order's "orderItems" subcollection
-    const orderItemsCollectionPath = `users/${user.uid}/orders/${orderDocRef.id}/orderItems`;
-    const itemsCollection = collection(firestore, orderItemsCollectionPath);
+    const itemsCollectionRef = collection(firestore, `users/${user.uid}/orders/${orderDocRef.id}/orderItems`);
 
     for (const item of cartItems) {
-      const itemDocRef = doc(itemsCollection); // Create a reference for each item
+      const itemDocRef = doc(itemsCollectionRef);
       const itemData = {
         orderId: orderDocRef.id,
         productId: item.product.id,
         quantity: item.quantity,
-        price: item.product.price, // Use price from product at time of order
-        name: item.product.name,
+        price: item.product.price,
+        productName: item.product.name, // denormalizing product name
+        unitPrice: item.product.price, // denormalizing unit price
       };
       batch.set(itemDocRef, itemData);
     }
-
-    // Commit the batch
+    
     batch.commit()
       .then(() => {
-        // 3. Clear the cart and navigate on success
         clearCart();
         toast({
           title: 'Order Placed!',
@@ -114,7 +109,6 @@ export default function CheckoutPage() {
       .catch((error) => {
         console.error('Error placing order: ', error);
         
-        // Emit a detailed error for debugging
         errorEmitter.emit('permission-error', new FirestorePermissionError({
           path: orderDocRef.path,
           operation: 'create',
@@ -160,14 +154,11 @@ export default function CheckoutPage() {
     if (!validateForm()) {
       return;
     }
-    // Simulate successful payment
     saveOrder('dummy-payment-reference');
   };
 
   useEffect(() => {
     if (cartItems.length === 0 && !isSubmitting) {
-       // Only redirect if not in the middle of submitting.
-       // This prevents redirecting away while the order is being saved after cart is cleared.
        const onCheckoutPage = window.location.pathname.includes('/checkout');
        if(!onCheckoutPage) router.push('/home');
     }

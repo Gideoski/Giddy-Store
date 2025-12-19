@@ -18,7 +18,7 @@ type Order = {
   id: string;
   orderDate: Timestamp;
   totalAmount: number;
-  orderStatus: OrderStatus;
+  status: OrderStatus;
   deliveryAddress: string;
 };
 
@@ -136,7 +136,7 @@ export default function OrderDetailsPage() {
               <CardTitle>Track Order</CardTitle>
             </CardHeader>
             <CardContent>
-              {order.orderStatus && <OrderTracker currentStatus={order.orderStatus} />}
+              {order.status && <OrderTracker currentStatus={order.status} />}
             </CardContent>
           </Card>
           
@@ -190,5 +190,3 @@ export default function OrderDetailsPage() {
     </div>
   );
 }
-
-    

@@ -26,7 +26,7 @@ type Order = {
   id: string;
   orderDate: Timestamp;
   totalAmount: number;
-  orderStatus: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
+  status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 };
 
 const formatDateTime = (timestamp: Timestamp) => {
@@ -41,7 +41,7 @@ const formatDateTime = (timestamp: Timestamp) => {
   });
 };
 
-const getStatusVariant = (status: Order['orderStatus']) => {
+const getStatusVariant = (status: Order['status']) => {
   switch (status) {
     case 'Delivered':
       return 'secondary';
@@ -135,7 +135,7 @@ export default function OrderHistoryPage() {
                     <TableCell className="max-w-xs truncate font-medium">{order.id}</TableCell>
                     <TableCell>{formatDateTime(order.orderDate)}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(order.orderStatus)}>{order.orderStatus}</Badge>
+                      <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">₦{order.totalAmount.toFixed(2)}</TableCell>
                     <TableCell className="text-right">
