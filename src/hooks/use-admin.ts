@@ -13,24 +13,23 @@ export function useAdmin() {
   const firestore = useFirestore();
 
   const userDocRef = useMemoFirebase(() => {
-    // This will only create a reference if we have a user UID and a firestore instance.
     if (!user?.uid || !firestore) return null;
     return doc(firestore, 'users', user.uid);
   }, [user?.uid, firestore]);
 
-  // isProfileLoading is true ONLY when the ref is valid and we are fetching.
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
   
-  // The overall loading state is true if we are still authenticating the user,
-  // OR if we have a user but we haven't finished fetching their profile yet.
+  // Overall loading is true if auth is loading OR if we have a user but are still fetching their profile.
   const isLoading = isAuthLoading || (!!user && isProfileLoading);
 
   const isAdmin = useMemo(() => {
-    // We explicitly check for `true`. This prevents returning true if the profile is undefined.
-    // We only return a definitive `true` or `false` once loading is complete.
-    if (isLoading) return false;
+    // Only determine the admin status once all loading is complete.
+    if (isLoading) {
+      return false; // Default to false while loading to prevent flashes of admin content.
+    }
+    // Once loaded, check the profile data.
     return userProfile?.isAdmin === true;
-  }, [userProfile, isLoading]);
+  }, [isLoading, userProfile]);
 
   return {
     isAdmin,
