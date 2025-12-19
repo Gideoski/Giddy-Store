@@ -77,7 +77,7 @@ export default function CheckoutPage() {
       orderDate: serverTimestamp(),
       totalAmount: total,
       deliveryAddress: `${address}, ${city}, ${state}`,
-      status: 'Processing', // **FIX: Explicitly set default status**
+      status: 'Processing',
       paymentReference: paymentReference || 'N/A',
     };
 
@@ -90,7 +90,6 @@ export default function CheckoutPage() {
         orderId: orderDocRef.id,
         productId: item.product.id,
         quantity: item.quantity,
-        price: item.product.price,
         productName: item.product.name, // denormalizing product name
         unitPrice: item.product.price, // denormalizing unit price
       };
