@@ -1,10 +1,10 @@
 /**
  * Core Philosophy: This ruleset enforces a strict user-ownership model for a GiddyStore e-commerce application.
- * All user-specific data (profiles, cart items, orders, feedback) is private and can only be accessed by the
+ * All user-specific data (profiles, cart items, orders) is private and can only be accessed by the
  * authenticated user who owns it. Publicly accessible data, like products, is read-only for all users to prevent tampering.
  *
  * Data Structure: User data is hierarchically organized under the /users/{userId} path. This includes subcollections for
- * `cartItems`, `orders` (with its own `orderItems` subcollection), and `feedback`. This structure ensures that queries
+ * `cartItems` and `orders` (with its own `orderItems` subcollection). This structure ensures that queries
  * for a user's private data are naturally scoped and secure. Products are stored in a separate top-level `/products` collection.
  *
  * Key Security Decisions:
@@ -12,13 +12,13 @@
  *   interact with other users' data. Listing the top-level /users collection is explicitly forbidden to protect user privacy.
  * - Product Read-Only: The `/products` collection is public for anyone to read (`get`, `list`), but all write operations are
  *   disallowed by default. This protects the integrity of the store's catalog. An administrative role would be required to manage products.
- * - Immutability of Key Records: Once created, critical records like orders, order items, and feedback are immutable. This
+ * - Immutability of Key Records: Once created, critical records like orders and order items are immutable. This
  *   prevents users from altering their history after the fact.
  * - Relational Integrity: On creation, rules validate that the `userId` or other key identifiers within a document's data
  *   matches the document's path. This prevents a user from creating records that point to another user's data tree.
  *
- * Denormalization for Authorization: The data model denormalizes the `userId` onto documents like `CartItem`, `Order`,
- * and `Feedback`. The rules leverage this by validating that the `userId` in the document data matches the `userId` in the
+ * Denormalization for Authorization: The data model denormalizes the `userId` onto documents like `CartItem` and `Order`.
+ * The rules leverage this by validating that the `userId` in the document data matches the `userId` in the
  * path, ensuring data consistency without requiring costly cross-document `get()` calls.
  *
  * Structural Segregation: The ruleset leverages a clear separation between private user data (e.g., `/users/{userId}/cartItems`)
@@ -139,23 +139,6 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if false;
       }
-    }
-
-    /**
-     * @description Rules for user-submitted feedback. Feedback is immutable after creation.
-     * @path /users/{userId}/feedback/{feedbackId}
-     * @allow (create) An authenticated user can submit feedback for themselves. auth.uid: "user_abc", path: "/users/user_abc/feedback/feedback_123"
-     * @allow (get) An authenticated user can read their own submitted feedback.
-     * @deny (update) No user can update feedback after it has been submitted.
-     * @deny (get) A user cannot read feedback submitted by another user. auth.uid: "user_xyz", path: "/users/user_abc/feedback/feedback_123"
-     * @principle Enforces ownership and ensures the immutability of submitted feedback.
-     */
-    match /users/{userId}/feedback/{feedbackId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if false;
-      allow delete: if false;
     }
   }
 }

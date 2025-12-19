@@ -6,7 +6,6 @@ import {
   BookOpen,
   HelpCircle,
   Home,
-  MessageSquare,
   Package,
   Settings,
   ShoppingCart,
@@ -22,7 +21,6 @@ const navItems = [
   { href: '/orders', icon: Package, label: 'Orders' },
   { href: '/login', icon: User, label: 'Account' },
   { href: '/settings', icon: Settings, label: 'Settings' },
-  { href: '/feedback', icon: MessageSquare, label: 'Feedback' },
   { href: '/help', icon: HelpCircle, label: 'Help' },
 ];
 
