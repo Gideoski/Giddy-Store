@@ -47,7 +47,8 @@ export default function AdminFeedbackPage() {
 
   const feedbackQuery = useMemoFirebase(() => {
     // CRITICAL FIX: Do not return null while isAdmin is loading. Only
-    // proceed when loading is complete AND the user is an admin.
+    // proceed when loading is complete AND the user is an admin. This
+    // prevents invalid queries that crash the application.
     if (isAdminLoading || !isAdmin || !firestore) {
       return null;
     }
