@@ -116,7 +116,7 @@ service cloud.firestore {
     
     // This allows admins to query the 'orders' collection group
     match /{path=**}/orders/{orderId} {
-      allow get, list: if isAdmin();
+      allow list: if isAdmin();
     }
 
 
