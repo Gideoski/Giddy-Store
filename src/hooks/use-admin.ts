@@ -42,7 +42,7 @@ export function useAdmin() {
 
   // The overall loading state is true if auth is still loading, OR if we are
   // waiting for the profile to load (which only happens after auth is complete).
-  const isLoading = isAuthLoading || isProfileLoading;
+  const isLoading = isAuthLoading || (!!user && isProfileLoading);
 
   // Memoize the final `isAdmin` result.
   const isAdmin = useMemo(() => {
