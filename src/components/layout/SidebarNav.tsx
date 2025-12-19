@@ -33,7 +33,6 @@ const adminNavItems = [
 const bottomNavItems = [
   { href: '/login', icon: User, label: 'Account' },
   { href: '/settings', icon: Settings, label: 'Settings' },
-  { href: '/help', icon: HelpCircle, label: 'Help' },
   { href: '/feedback', icon: MessageSquare, label: 'Feedback' },
 ];
 
