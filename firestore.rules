@@ -140,5 +140,19 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+    
+    /**
+     * @description Rules for the user feedback collection.
+     * @path /feedback/{feedbackId}
+     * @allow (create) Any authenticated user can submit feedback.
+     * @deny (read) No user can read feedback submitted by others.
+     * @principle Allows any signed-in user to contribute feedback but keeps submissions private.
+     */
+    match /feedback/{feedbackId} {
+      allow read: if false;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if false;
+    }
   }
 }

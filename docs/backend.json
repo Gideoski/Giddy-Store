@@ -172,6 +172,37 @@
         "quantity",
         "price"
       ]
+    },
+    "Feedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feedback",
+      "type": "object",
+      "description": "Represents feedback submitted by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the feedback."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who submitted the feedback."
+        },
+        "content": {
+          "type": "string",
+          "description": "The content of the feedback message."
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "The timestamp when the feedback was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "content",
+        "submittedAt"
+      ]
     }
   },
   "auth": {
@@ -274,6 +305,22 @@
             {
               "name": "orderItemId",
               "description": "The unique identifier for the order item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/feedback/{feedbackId}",
+        "definition": {
+          "entityName": "Feedback",
+          "schema": {
+            "$ref": "#/backend/entities/Feedback"
+          },
+          "description": "Stores feedback submitted by users.",
+          "params": [
+            {
+              "name": "feedbackId",
+              "description": "The unique identifier for the feedback."
             }
           ]
         }
