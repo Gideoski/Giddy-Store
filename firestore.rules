@@ -2,28 +2,19 @@
  * Core Philosophy: This ruleset enforces a strict user-ownership model for a GiddyStore e-commerce application.
  * All user-specific data (profiles, cart items, orders) is private and can only be accessed by the
  * authenticated user who owns it. Publicly accessible data, like products, is read-only for all users to prevent tampering.
+ * An administrator role (`isAdmin`) is defined to grant privileged access for managing orders and feedback.
  *
  * Data Structure: User data is hierarchically organized under the /users/{userId} path. This includes subcollections for
- * `cartItems` and `orders` (with its own `orderItems` subcollection). This structure ensures that queries
- * for a user's private data are naturally scoped and secure. Products are stored in a separate top-level `/products` collection.
+ * `cartItems` and `orders`. This structure ensures that queries for a user's private data are naturally scoped and secure.
+ * Products are stored in a separate top-level `/products` collection.
  *
  * Key Security Decisions:
  * - User Isolation: Users can only read and write data within their own document tree (/users/{userId}/...). They cannot see or
- *   interact with other users' data. Listing the top-level /users collection is explicitly forbidden to protect user privacy.
+ *   interact with other users' data, unless the requesting user is an admin.
+ * - Admin Privilege: A user with `isAdmin == true` on their profile can read all user profiles, orders, and feedback, and can
+ *   update the status of any order. This is critical for store management.
  * - Product Read-Only: The `/products` collection is public for anyone to read (`get`, `list`), but all write operations are
  *   disallowed by default. This protects the integrity of the store's catalog.
- * - Immutability of Key Records: Once created, critical records like orders and order items are immutable. This
- *   prevents users from altering their history after the fact.
- * - Relational Integrity: On creation, rules validate that the `userId` or other key identifiers within a document's data
- *   matches the document's path. This prevents a user from creating records that point to another user's data tree.
- *
- * Denormalization for Authorization: The data model denormalizes the `userId` onto documents like `CartItem` and `Order`.
- * The rules leverage this by validating that the `userId` in the document data matches the `userId` in the
- * path, ensuring data consistency without requiring costly cross-document `get()` calls.
- *
- * Structural Segregation: The ruleset leverages a clear separation between private user data (e.g., `/users/{userId}/cartItems`)
- * and public data (`/products`). This makes list operations inherently more secure and performant, as a query on `/products`
- * can never accidentally expose private cart data.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -45,112 +36,79 @@ service cloud.firestore {
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
-
+    
     /**
-     * Returns true if the document already exists and the requesting user is the owner.
-     * Used for secure update and delete operations to prevent modifying non-existent data.
+     * Returns true if the requesting user is an administrator.
+     * Checks for a custom claim or a field in the user's profile document.
      */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
 
     /**
      * @description Rules for the User profile documents.
      * @path /users/{userId}
-     * @allow (get) An authenticated user can get their own profile. auth.uid: "user_abc", path: "/users/user_abc"
-     * @allow (create) A new user can create their own profile document. auth.uid: "user_abc", path: "/users/user_abc"
-     * @deny (list) No user can list all documents in the /users collection.
-     * @deny (delete) A user cannot delete another user's profile. auth.uid: "user_xyz", path: "/users/user_abc"
-     * @principle Restricts access to a user's own data tree and enforces relational integrity on creation.
+     * @principle Restricts access to a user's own data, but allows admins to read any profile.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow update: if isOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if false; // Deleting user profiles is a sensitive operation, disallowed by default.
     }
 
     /**
      * @description Rules for the publicly available products.
      * @path /products/{productId}
-     * @allow (get) Any user, signed in or not, can view a product.
-     * @allow (list) Any user, signed in or not, can list all products.
-     * @deny (create) No user can create a new product.
-     * @deny (update) No user can update an existing product.
      * @principle Enforces that the product catalog is public for reading but protected from any client-side modification.
      */
     match /products/{productId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow read, list: if true;
+      allow write: if false;
     }
 
     /**
      * @description Rules for items within a user's shopping cart.
      * @path /users/{userId}/cartItems/{cartItemId}
-     * @allow (create) An authenticated user can add an item to their own cart. auth.uid: "user_abc", path: "/users/user_abc/cartItems/item_123"
-     * @allow (list) An authenticated user can list items in their own cart.
-     * @deny (get) A user cannot get a cart item from another user's cart. auth.uid: "user_xyz", path: "/users/user_abc/cartItems/item_123"
-     * @deny (create) A user cannot add an item to another user's cart. auth.uid: "user_xyz", path: "/users/user_abc/cartItems/item_456"
-     * @principle Enforces document ownership and validates that the nested data correctly references the parent user.
+     * @principle Enforces document ownership. Only the user can manage their own cart.
      */
     match /users/{userId}/cartItems/{cartItemId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+      allow read, list, write: if isOwner(userId);
     }
 
     /**
-     * @description Rules for a user's orders. Orders are considered immutable after creation.
+     * @description Rules for a user's orders. Admins can update status.
      * @path /users/{userId}/orders/{orderId}
-     * @allow (create) An authenticated user can create an order for themselves. auth.uid: "user_abc", path: "/users/user_abc/orders/order_123"
-     * @allow (get) An authenticated user can read their own order details.
-     * @deny (update) No user can update an order after it has been placed.
-     * @deny (delete) No user can delete an order.
-     * @principle Enforces ownership and ensures the immutability of historical order data.
+     * @principle Enforces ownership for creation, but allows admins to read and update any order.
      */
     match /users/{userId}/orders/{orderId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
+      allow get, list: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if false;
+      allow update: if isAdmin() && request.resource.data.keys().hasOnly(['status']); // Admins can ONLY update the status field.
       allow delete: if false;
 
       /**
-       * @description Rules for items within an order. These are also immutable.
+       * @description Rules for items within an order.
        * @path /users/{userId}/orders/{orderId}/orderItems/{orderItemId}
-       * @allow (create) An authenticated user can create order items as part of their own order.
-       * @allow (get) An authenticated user can read their own order items.
-       * @deny (update) No user can update an order item after it has been placed.
-       * @deny (delete) No user can delete an order item.
-       * @principle Inherits ownership from the parent path and ensures relational integrity with the parent order.
+       * @principle Read access mirrors the parent order. No modifications allowed after creation.
        */
       match /orderItems/{orderItemId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) && request.resource.data.orderId == orderId;
-        allow update: if false;
-        allow delete: if false;
+        allow update, delete: if false;
       }
     }
     
     /**
      * @description Rules for the user feedback collection.
      * @path /feedback/{feedbackId}
-     * @allow (create) Any authenticated user can submit feedback.
-     * @deny (read) No user can read feedback submitted by others.
-     * @principle Allows any signed-in user to contribute feedback but keeps submissions private.
+     * @principle Allows any signed-in user to submit feedback, but only admins can read it.
      */
     match /feedback/{feedbackId} {
-      allow read, list: if false;
+      allow read, list: if isAdmin();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if false;
-      allow delete: if false;
+      allow update, delete: if false;
     }
   }
 }

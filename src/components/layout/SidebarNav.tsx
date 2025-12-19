@@ -10,19 +10,32 @@ import {
   Settings,
   ShoppingCart,
   User,
+  Shield,
+  MessageSquare,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
+import { useAdmin } from '@/hooks/use-admin';
+import { Separator } from '../ui/separator';
 
 const navItems = [
   { href: '/home', icon: Home, label: 'Home' },
   { href: '/products', icon: BookOpen, label: 'Products' },
   { href: '/cart', icon: ShoppingCart, label: 'Cart' },
   { href: '/orders', icon: Package, label: 'Orders' },
+];
+
+const adminNavItems = [
+  { href: '/admin/orders', icon: Shield, label: 'Admin Orders' },
+  { href: '/admin/feedback', icon: MessageSquare, label: 'Admin Feedback' },
+];
+
+const bottomNavItems = [
   { href: '/login', icon: User, label: 'Account' },
   { href: '/settings', icon: Settings, label: 'Settings' },
   { href: '/help', icon: HelpCircle, label: 'Help' },
 ];
+
 
 interface SidebarNavProps {
   onLinkClick?: () => void;
@@ -30,26 +43,47 @@ interface SidebarNavProps {
 
 export function SidebarNav({ onLinkClick }: SidebarNavProps) {
   const pathname = usePathname();
+  const { isAdmin, isAuthLoading } = useAdmin();
+
+  const renderNavItem = (item: { href: string; icon: React.ElementType; label: string }) => (
+    <Link key={item.href} href={item.href} passHref>
+      <Button
+        variant={pathname === item.href ? 'secondary' : 'ghost'}
+        className="w-full justify-start gap-3"
+        onClick={onLinkClick}
+      >
+        <item.icon className="h-5 w-5" />
+        {item.label}
+      </Button>
+    </Link>
+  );
 
   return (
-    <nav className="grid items-start gap-2 px-4 pt-6 text-sm font-medium">
-      <div className="mb-4 flex h-16 items-center px-2">
-        <Link href="/home" className="flex items-center gap-2 font-semibold" onClick={onLinkClick}>
-          <em className="font-headline text-lg">ShopWithGiddy📚</em>
-        </Link>
+    <nav className="flex h-full flex-col justify-between">
+      <div>
+        <div className="grid items-start gap-2 px-4 pt-6 text-sm font-medium">
+          <div className="mb-4 flex h-16 items-center px-2">
+            <Link href="/home" className="flex items-center gap-2 font-semibold" onClick={onLinkClick}>
+              <em className="font-headline text-lg">ShopWithGiddy📚</em>
+            </Link>
+          </div>
+          {navItems.map(renderNavItem)}
+        </div>
+        {!isAuthLoading && isAdmin && (
+          <>
+            <Separator className="my-4" />
+            <div className="grid items-start gap-2 px-4 text-sm font-medium">
+              <p className="px-2 text-xs font-semibold uppercase text-muted-foreground">Admin</p>
+              {adminNavItems.map(renderNavItem)}
+            </div>
+          </>
+        )}
       </div>
-      {navItems.map(item => (
-        <Link key={item.href} href={item.href} passHref>
-          <Button
-            variant={pathname === item.href ? 'secondary' : 'ghost'}
-            className="w-full justify-start gap-3"
-            onClick={onLinkClick}
-          >
-            <item.icon className="h-5 w-5" />
-            {item.label}
-          </Button>
-        </Link>
-      ))}
+
+      <div className="grid items-start gap-2 px-4 pb-6 text-sm font-medium">
+         <Separator className="my-4" />
+        {bottomNavItems.map(renderNavItem)}
+      </div>
     </nav>
   );
 }
