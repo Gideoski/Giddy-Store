@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { usePaystackPayment } from 'react-paystack';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, addDoc, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
 
 const hasPaystackKey =
@@ -68,58 +68,68 @@ export default function CheckoutPage() {
     if (!user || !firestore) return;
     setIsSubmitting(true);
 
-    try {
-      const ordersCollection = collection(firestore, `users/${user.uid}/orders`);
-      const orderDocRef = doc(ordersCollection); // Create a reference with a new ID
+    const ordersCollection = collection(firestore, `users/${user.uid}/orders`);
+    const orderDocRef = doc(ordersCollection); // Create a reference with a new ID
+    const batch = writeBatch(firestore);
 
-      const batch = writeBatch(firestore);
+    const orderData = {
+      userId: user.uid,
+      orderDate: serverTimestamp(),
+      totalAmount: total,
+      deliveryAddress: `${address}, ${city}, ${state}`,
+      status: 'Processing',
+      paymentReference: paymentReference || 'N/A',
+    };
 
-      // 1. Set the main order document
-      batch.set(orderDocRef, {
-        userId: user.uid,
-        orderDate: serverTimestamp(),
-        totalAmount: total,
-        deliveryAddress: `${address}, ${city}, ${state}`,
-        orderStatus: 'Processing',
-        paymentReference: paymentReference || 'N/A',
-      });
+    // 1. Set the main order document
+    batch.set(orderDocRef, orderData);
 
-      // 2. Add each cart item to the order's "items" subcollection
-      const itemsCollection = collection(orderDocRef, 'items');
-      for (const item of cartItems) {
-        const itemDocRef = doc(itemsCollection); // Create a reference for each item
-        batch.set(itemDocRef, {
-          orderId: orderDocRef.id,
-          productId: item.product.id,
-          quantity: item.quantity,
-          unitPrice: item.product.price,
-          productName: item.product.name,
-        });
-      }
+    // 2. Add each cart item to the order's "orderItems" subcollection
+    const orderItemsCollectionPath = `users/${user.uid}/orders/${orderDocRef.id}/orderItems`;
+    const itemsCollection = collection(firestore, orderItemsCollectionPath);
 
-      // Commit the batch
-      await batch.commit();
-
-      // 3. Clear the cart and navigate
-      clearCart();
-      
-      toast({
-        title: 'Order Placed!',
-        description: `Thank you for your purchase. Your order is being processed.`,
-      });
-      
-      router.push('/orders');
-
-    } catch (error) {
-      console.error('Error placing order: ', error);
-      toast({
-        variant: 'destructive',
-        title: 'Order Failed',
-        description: 'There was an error saving your order. Please try again.',
-      });
-    } finally {
-      setIsSubmitting(false);
+    for (const item of cartItems) {
+      const itemDocRef = doc(itemsCollection); // Create a reference for each item
+      const itemData = {
+        orderId: orderDocRef.id,
+        productId: item.product.id,
+        quantity: item.quantity,
+        price: item.product.price, // Use price from product at time of order
+        name: item.product.name,
+      };
+      batch.set(itemDocRef, itemData);
     }
+
+    // Commit the batch
+    batch.commit()
+      .then(() => {
+        // 3. Clear the cart and navigate on success
+        clearCart();
+        toast({
+          title: 'Order Placed!',
+          description: `Thank you for your purchase. Your order is being processed.`,
+        });
+        router.push('/orders');
+      })
+      .catch((error) => {
+        console.error('Error placing order: ', error);
+        
+        // Emit a detailed error for debugging
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: orderDocRef.path,
+          operation: 'create',
+          requestResourceData: orderData
+        }));
+
+        toast({
+          variant: 'destructive',
+          title: 'Order Failed',
+          description: 'There was an error saving your order. Please try again.',
+        });
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
   };
 
   const onPaymentSuccess = (reference?: any) => {
