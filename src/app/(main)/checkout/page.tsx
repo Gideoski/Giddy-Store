@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { usePaystackPayment } from 'react-paystack';
 import { useUser, useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp, doc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
 
 const hasPaystackKey =
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
@@ -69,9 +69,13 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
 
     try {
-      // 1. Create the main order document
       const ordersCollection = collection(firestore, `users/${user.uid}/orders`);
-      const orderDocRef = await addDoc(ordersCollection, {
+      const orderDocRef = doc(ordersCollection); // Create a reference with a new ID
+
+      const batch = writeBatch(firestore);
+
+      // 1. Set the main order document
+      batch.set(orderDocRef, {
         userId: user.uid,
         orderDate: serverTimestamp(),
         totalAmount: total,
@@ -83,21 +87,29 @@ export default function CheckoutPage() {
       // 2. Add each cart item to the order's "items" subcollection
       const itemsCollection = collection(orderDocRef, 'items');
       for (const item of cartItems) {
-        await addDoc(itemsCollection, {
+        const itemDocRef = doc(itemsCollection); // Create a reference for each item
+        batch.set(itemDocRef, {
           orderId: orderDocRef.id,
           productId: item.product.id,
           quantity: item.quantity,
           unitPrice: item.product.price,
-          productName: item.product.name, // denormalize for easier display
+          productName: item.product.name,
         });
       }
 
+      // Commit the batch
+      await batch.commit();
+
+      // 3. Clear the cart and navigate
+      clearCart();
+      
       toast({
         title: 'Order Placed!',
         description: `Thank you for your purchase. Your order is being processed.`,
       });
-      clearCart();
+      
       router.push('/orders');
+
     } catch (error) {
       console.error('Error placing order: ', error);
       toast({
@@ -144,11 +156,14 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (cartItems.length === 0 && !isSubmitting) {
-      router.push('/home');
+       // Only redirect if not in the middle of submitting.
+       // This prevents redirecting away while the order is being saved after cart is cleared.
+       const onCheckoutPage = window.location.pathname.includes('/checkout');
+       if(!onCheckoutPage) router.push('/home');
     }
   }, [cartItems, router, isSubmitting]);
 
-  if (cartItems.length === 0) {
+  if (cartItems.length === 0 && !isSubmitting) {
     return null;
   }
 
