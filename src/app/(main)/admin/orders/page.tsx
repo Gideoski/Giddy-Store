@@ -75,7 +75,7 @@ export default function AdminOrdersPage() {
     return query(collectionGroup(firestore, 'orders'), orderBy('orderDate', 'desc'));
   }, [firestore, isAdmin]);
 
-  const { data: orders, isLoading: isOrdersLoading } = useCollection<Omit<Order, 'id'>>(ordersQuery);
+  const { data: orders, isLoading: isOrdersLoading } = useCollection<Order>(ordersQuery);
   
   const handleStatusChange = async (orderId: string, userId: string, newStatus: OrderStatus) => {
     if (!firestore) return;
@@ -85,7 +85,7 @@ export default function AdminOrdersPage() {
       .then(() => {
         toast({
           title: 'Status Updated',
-          description: `Order ${orderId} is now ${newStatus}.`,
+          description: `Order status has been updated to ${newStatus}.`,
         });
       })
       .catch((err) => {
@@ -160,7 +160,7 @@ export default function AdminOrdersPage() {
             </TableHeader>
             <TableBody>
               {orders &&
-                orders.map((order: any) => (
+                orders.map((order) => (
                   <TableRow key={order.id}>
                     <TableCell className="max-w-xs truncate font-medium">{order.id}</TableCell>
                     <TableCell>{formatDateTime(order.orderDate)}</TableCell>
