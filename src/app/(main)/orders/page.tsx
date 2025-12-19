@@ -19,11 +19,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Package, User, PackageSearch } from 'lucide-react';
+import { Loader2, PackageSearch, User, Eye } from 'lucide-react';
 import { collection, orderBy, query, Timestamp } from 'firebase/firestore';
-import { useMemo } from 'react';
 
-// Define the type for an order based on what we save in Firestore
 type Order = {
   id: string;
   orderDate: Timestamp;
@@ -31,7 +29,6 @@ type Order = {
   orderStatus: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 };
 
-// Helper to format Firestore Timestamp to a readable date and time
 const formatDateTime = (timestamp: Timestamp) => {
   if (!timestamp) return 'N/A';
   return timestamp.toDate().toLocaleString('en-US', {
@@ -57,13 +54,13 @@ const getStatusVariant = (status: Order['orderStatus']) => {
     default:
       return 'default';
   }
-}
+};
 
 export default function OrderHistoryPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
-  
+
   const ordersQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
     return query(collection(firestore, `users/${user.uid}/orders`), orderBy('orderDate', 'desc'));
@@ -72,6 +69,10 @@ export default function OrderHistoryPage() {
   const { data: orders, isLoading: isOrdersLoading } = useCollection<Order>(ordersQuery);
 
   const isLoading = isUserLoading || isOrdersLoading;
+
+  const handleViewOrder = (orderId: string) => {
+    router.push(`/orders/${orderId}`);
+  };
 
   if (isLoading) {
     return (
@@ -113,7 +114,7 @@ export default function OrderHistoryPage() {
         <CardHeader>
           <CardTitle>Order History</CardTitle>
           <CardDescription>
-            Here is a list of your past orders.
+            Here is a list of your past orders. Click &quot;View&quot; to see details and track.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -124,23 +125,27 @@ export default function OrderHistoryPage() {
                 <TableHead>Date & Time</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Total</TableHead>
+                <TableHead className="w-[100px] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {orders && orders.map(order => (
-                <TableRow key={order.id}>
-                  <TableCell className="font-medium truncate max-w-xs">{order.id}</TableCell>
-                  <TableCell>{formatDateTime(order.orderDate)}</TableCell>
-                  <TableCell>
-                    <Badge variant={getStatusVariant(order.orderStatus)}>
-                      {order.orderStatus}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    ₦{order.totalAmount.toFixed(2)}
-                  </TableCell>
-                </TableRow>
-              ))}
+              {orders &&
+                orders.map(order => (
+                  <TableRow key={order.id}>
+                    <TableCell className="max-w-xs truncate font-medium">{order.id}</TableCell>
+                    <TableCell>{formatDateTime(order.orderDate)}</TableCell>
+                    <TableCell>
+                      <Badge variant={getStatusVariant(order.orderStatus)}>{order.orderStatus}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">₦{order.totalAmount.toFixed(2)}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.id)}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        View
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
             </TableBody>
           </Table>
         </CardContent>
