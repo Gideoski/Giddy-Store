@@ -86,6 +86,8 @@ export default function AdminOrderDetailsPage() {
     );
   }
   
+  const totalAmount = order.totalAmount || 0;
+
   return (
     <div className="container mx-auto max-w-4xl">
       <div className="mb-6 flex items-center gap-4">
@@ -108,17 +110,21 @@ export default function AdminOrderDetailsPage() {
                 </div>
               ) : items && items.length > 0 ? (
                 <ul className="divide-y divide-border">
-                  {items.map(item => (
+                  {items.map(item => {
+                    const unitPrice = item.unitPrice || 0;
+                    const quantity = item.quantity || 0;
+                    const itemTotal = unitPrice * quantity;
+                    return (
                     <li key={item.id} className="flex justify-between py-4">
                       <div>
                         <p className="font-medium">{item.productName}</p>
-                        <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
+                        <p className="text-sm text-muted-foreground">Quantity: {quantity}</p>
                       </div>
                       <p className="font-medium">
-                        ₦{(item.unitPrice * item.quantity).toFixed(2)}
+                        ₦{itemTotal.toFixed(2)}
                       </p>
                     </li>
-                  ))}
+                  )})}
                 </ul>
               ) : (
                 <p className="py-4 text-center text-sm text-muted-foreground">No items found for this order.</p>
@@ -145,7 +151,7 @@ export default function AdminOrderDetailsPage() {
               <Separator />
               <div className="flex justify-between text-sm font-medium">
                 <span>Total Amount</span>
-                <span>₦{order.totalAmount.toFixed(2)}</span>
+                <span>₦{totalAmount.toFixed(2)}</span>
               </div>
               <Separator />
               <div>

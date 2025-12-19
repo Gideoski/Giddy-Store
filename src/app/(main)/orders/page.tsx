@@ -130,14 +130,16 @@ export default function OrderHistoryPage() {
             </TableHeader>
             <TableBody>
               {orders &&
-                orders.map(order => (
+                orders.map(order => {
+                  const totalAmount = order.totalAmount || 0;
+                  return (
                   <TableRow key={order.id}>
                     <TableCell className="max-w-xs truncate font-medium">{order.id}</TableCell>
                     <TableCell>{formatDateTime(order.orderDate)}</TableCell>
                     <TableCell>
                       <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                     </TableCell>
-                    <TableCell className="text-right">₦{order.totalAmount.toFixed(2)}</TableCell>
+                    <TableCell className="text-right">₦{totalAmount.toFixed(2)}</TableCell>
                     <TableCell className="text-right">
                       <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.id)}>
                         <Eye className="mr-2 h-4 w-4" />
@@ -145,7 +147,7 @@ export default function OrderHistoryPage() {
                       </Button>
                     </TableCell>
                   </TableRow>
-                ))}
+                )})}
             </TableBody>
           </Table>
         </CardContent>

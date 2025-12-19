@@ -59,6 +59,9 @@ export function CartView() {
             <ul className="divide-y divide-border">
               {cartItems.map(item => {
                 const placeholder = PlaceHolderImages.find(p => p.id === item.product.imageId);
+                const itemPrice = item.product.price || 0;
+                const itemTotal = itemPrice * (item.quantity || 0);
+
                 return (
                   <li key={item.product.id} className="flex items-center gap-4 p-4">
                     <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
@@ -74,7 +77,7 @@ export function CartView() {
                     </div>
                     <div className="flex-grow">
                       <p className="font-semibold">{item.product.name}</p>
-                      <p className="text-sm text-muted-foreground">₦{item.product.price.toFixed(2)}</p>
+                      <p className="text-sm text-muted-foreground">₦{itemPrice.toFixed(2)}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <Button size="icon" variant="outline" onClick={() => updateQuantity(item.product.id, item.quantity - 1)}>
@@ -90,7 +93,7 @@ export function CartView() {
                         <Plus className="h-4 w-4" />
                       </Button>
                     </div>
-                    <p className="w-20 text-right font-semibold">₦{(item.product.price * item.quantity).toFixed(2)}</p>
+                    <p className="w-20 text-right font-semibold">₦{itemTotal.toFixed(2)}</p>
                     <Button size="icon" variant="ghost" className="text-muted-foreground hover:text-destructive" onClick={() => removeFromCart(item.product.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>

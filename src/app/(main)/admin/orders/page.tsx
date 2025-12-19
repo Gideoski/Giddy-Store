@@ -165,7 +165,9 @@ export default function AdminOrdersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {allOrders.map(order => (
+            {allOrders.map(order => {
+              const totalAmount = order.totalAmount || 0;
+              return (
               <TableRow key={`${order.userId}-${order.id}`}>
                 <TableCell className="max-w-xs truncate font-mono text-xs">{order.userId}</TableCell>
                  <TableCell className="font-mono text-xs">{order.id}</TableCell>
@@ -173,7 +175,7 @@ export default function AdminOrdersPage() {
                 <TableCell>
                   <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                 </TableCell>
-                <TableCell className="text-right">₦{order.totalAmount.toFixed(2)}</TableCell>
+                <TableCell className="text-right">₦{totalAmount.toFixed(2)}</TableCell>
                 <TableCell className="text-right space-x-2">
                    <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.userId, order.id)}>
                         <Eye className="mr-2 h-4 w-4" />
@@ -195,7 +197,7 @@ export default function AdminOrdersPage() {
                   </DropdownMenu>
                 </TableCell>
               </TableRow>
-            ))}
+            )})}
           </TableBody>
         </Table>
       </CardContent>

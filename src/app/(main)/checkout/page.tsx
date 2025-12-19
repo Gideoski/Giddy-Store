@@ -20,6 +20,7 @@ const hasPaystackKey =
 // A component for the real payment button, to conditionally use the hook
 function PaystackButton({ config, onPaymentSuccess, onPaymentClose, validateForm }: any) {
   const initializePayment = usePaystackPayment(config);
+  const totalAmount = (config.amount || 0) / 100;
 
   const handlePayment = () => {
     if (!validateForm()) {
@@ -30,7 +31,7 @@ function PaystackButton({ config, onPaymentSuccess, onPaymentClose, validateForm
 
   return (
     <Button onClick={handlePayment} className="w-full">
-      Pay with Paystack - ₦{config.amount / 100}
+      Pay with Paystack - ₦{totalAmount.toFixed(2)}
     </Button>
   );
 }
@@ -85,7 +86,6 @@ export default function CheckoutPage() {
     const itemsCollectionRef = collection(firestore, `users/${user.uid}/orders/${orderDocRef.id}/orderItems`);
 
     for (const item of cartItems) {
-      const itemDocRef = doc(itemsCollectionRef);
       const itemData = {
         orderId: orderDocRef.id,
         productId: item.product.id,
@@ -94,6 +94,7 @@ export default function CheckoutPage() {
         productName: item.product.name, // denormalizing product name
         unitPrice: item.product.price, // denormalizing unit price
       };
+      const itemDocRef = doc(itemsCollectionRef);
       batch.set(itemDocRef, itemData);
     }
     
@@ -207,12 +208,16 @@ export default function CheckoutPage() {
               <CardTitle>Order Summary</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4">
-              {cartItems.map(item => (
-                <div key={item.product.id} className="flex justify-between text-sm">
-                  <span>{item.product.name} x {item.quantity}</span>
-                  <span>₦{(item.product.price * item.quantity).toFixed(2)}</span>
-                </div>
-              ))}
+              {cartItems.map(item => {
+                const itemPrice = item.product.price || 0;
+                const itemTotal = itemPrice * (item.quantity || 0);
+                return (
+                  <div key={item.product.id} className="flex justify-between text-sm">
+                    <span>{item.product.name} x {item.quantity}</span>
+                    <span>₦{itemTotal.toFixed(2)}</span>
+                  </div>
+                );
+              })}
               <Separator />
               <div className="flex justify-between font-semibold">
                 <span>Total</span>
