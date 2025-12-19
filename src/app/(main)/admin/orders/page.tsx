@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useFirestore, useMemoFirebase } from '@/firebase';
 import { useAdmin } from '@/hooks/use-admin';
-import { collection, collectionGroup, doc, getDocs, updateDoc, query, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, collectionGroup, doc, getDocs, updateDoc, query, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,9 +51,10 @@ export default function AdminOrdersPage() {
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // The query no longer sorts by date to avoid the need for a composite index.
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collectionGroup(firestore, 'orders'), orderBy('orderDate', 'desc'));
+    return query(collectionGroup(firestore, 'orders'));
   }, [firestore]);
 
   const fetchAllOrders = async () => {
@@ -166,7 +167,7 @@ export default function AdminOrdersPage() {
                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Processing')}>Mark as Processing</DropdownMenuItem>
                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Shipped')}>Mark as Shipped</DropdownMenuItem>
                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Delivered')}>Mark as Delivered</DropdownMenuItem>
-                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Cancelled')} className="text-destructive">Cancel Order</DropdownMenuItem>
+                       <DropdownMenuItem onClick={() => updateOrderStatus(order.userId, order.id, 'Cancelled')} className="text-destructive">Cancel Order</-DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
