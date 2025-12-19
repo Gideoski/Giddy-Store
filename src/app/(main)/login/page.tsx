@@ -61,9 +61,12 @@ export default function AccountPage() {
             You are currently logged in.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="grid gap-2">
           <p className="text-sm">
             <strong>Email:</strong> {user.email || 'Not available'}
+          </p>
+           <p className="text-sm">
+            <strong>User ID:</strong> <code className="text-xs">{user.uid}</code>
           </p>
         </CardContent>
         <CardFooter>
