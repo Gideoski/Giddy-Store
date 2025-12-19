@@ -46,9 +46,13 @@ export default function AdminFeedbackPage() {
   const router = useRouter();
 
   const feedbackQuery = useMemoFirebase(() => {
-    if (!firestore || !isAdmin) return null;
+    // CRITICAL FIX: Do not return null while isAdmin is loading. Only
+    // proceed when loading is complete AND the user is an admin.
+    if (isAdminLoading || !isAdmin || !firestore) {
+      return null;
+    }
     return query(collection(firestore, 'feedback'), orderBy('submittedAt', 'desc'));
-  }, [firestore, isAdmin]);
+  }, [firestore, isAdmin, isAdminLoading]);
 
   const { data: feedback, isLoading: isFeedbackLoading } = useCollection<Feedback>(feedbackQuery);
 
