@@ -76,7 +76,7 @@ export default function CheckoutPage() {
       orderDate: serverTimestamp(),
       totalAmount: total,
       deliveryAddress: `${address}, ${city}, ${state}`,
-      status: 'Processing',
+      status: 'Processing', // **FIX: Explicitly set default status**
       paymentReference: paymentReference || 'N/A',
     };
 
