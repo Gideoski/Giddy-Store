@@ -166,7 +166,7 @@ export default function OrderDetailsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Order Summary</CardTitle>
-              <CardDescription>Order ID: {order.id}</CardDescription>
+              <CardDescription>Order ID: {orderId}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
                <div className="flex justify-between text-sm">
