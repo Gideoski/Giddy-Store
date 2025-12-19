@@ -8,7 +8,7 @@ import { doc, collection, Timestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, ArrowLeft, AlertCircle } from 'lucide-react';
+import { Loader2, ArrowLeft, AlertCircle, Banknote } from 'lucide-react';
 import { useAdmin } from '@/hooks/use-admin';
 
 type Order = {
@@ -18,6 +18,7 @@ type Order = {
   status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
   deliveryAddress: string;
   userId: string;
+  paymentReference?: string;
 };
 
 type OrderItem = {
@@ -151,6 +152,17 @@ export default function AdminOrderDetailsPage() {
                 <h4 className="mb-2 text-sm font-medium">Shipping Address</h4>
                 <p className="text-sm text-muted-foreground">{order.deliveryAddress}</p>
               </div>
+               <Separator />
+               <div>
+                <h4 className="mb-2 text-sm font-medium">Payment Information</h4>
+                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                   <Banknote className="h-4 w-4" />
+                   <span className="font-mono text-xs">{order.paymentReference || 'N/A'}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Use this reference to verify the payment with the payment provider.
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -158,4 +170,3 @@ export default function AdminOrderDetailsPage() {
     </div>
   );
 }
-
