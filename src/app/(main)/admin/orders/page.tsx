@@ -11,7 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, MoreHorizontal, PackageSearch } from 'lucide-react';
+import { Loader2, MoreHorizontal, PackageSearch, Eye } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 
@@ -48,6 +49,7 @@ export default function AdminOrdersPage() {
   const { isAdmin } = useAdmin();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
 
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -114,6 +116,10 @@ export default function AdminOrdersPage() {
       });
   };
 
+  const handleViewOrder = (userId: string, orderId: string) => {
+    router.push(`/admin/orders/${orderId}?userId=${userId}`);
+  };
+
   if (isLoading) {
     return (
       <div className="flex min-h-[20rem] items-center justify-center">
@@ -151,7 +157,7 @@ export default function AdminOrdersPage() {
               <TableHead>Date</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Total</TableHead>
-              <TableHead className="w-[100px] text-right">Actions</TableHead>
+              <TableHead className="w-[180px] text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -164,7 +170,11 @@ export default function AdminOrdersPage() {
                   <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                 </TableCell>
                 <TableCell className="text-right">₦{order.totalAmount.toFixed(2)}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right space-x-2">
+                   <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.userId, order.id)}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        View
+                      </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="h-8 w-8 p-0">
