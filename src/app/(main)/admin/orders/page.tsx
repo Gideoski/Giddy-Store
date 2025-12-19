@@ -2,9 +2,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useFirestore, useMemoFirebase } from '@/firebase';
+import { useFirestore, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { useAdmin } from '@/hooks/use-admin';
-import { collection, collectionGroup, doc, getDocs, updateDoc, query, Timestamp } from 'firebase/firestore';
+import { collectionGroup, doc, getDocs, updateDoc, query, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -89,21 +89,29 @@ export default function AdminOrdersPage() {
   const updateOrderStatus = async (userId: string, orderId: string, status: OrderStatus) => {
     if (!firestore) return;
     const orderRef = doc(firestore, `users/${userId}/orders`, orderId);
-    try {
-      await updateDoc(orderRef, { status });
-      toast({
-        title: 'Order Updated',
-        description: `Order ${orderId} has been marked as ${status}.`,
+    const orderUpdateData = { status };
+    
+    updateDoc(orderRef, orderUpdateData)
+      .then(() => {
+          toast({
+            title: 'Order Updated',
+            description: `Order ${orderId} has been marked as ${status}.`,
+          });
+          fetchAllOrders(); // Refresh the list
+      })
+      .catch((error) => {
+        console.error("Error updating order status:", error);
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: orderRef.path,
+          operation: 'update',
+          requestResourceData: orderUpdateData,
+        }));
+        toast({
+          variant: 'destructive',
+          title: 'Update Failed',
+          description: 'Could not update the order status.',
+        });
       });
-      fetchAllOrders(); // Refresh the list
-    } catch (error) {
-      console.error("Error updating order status:", error);
-      toast({
-        variant: 'destructive',
-        title: 'Update Failed',
-        description: 'Could not update the order status.',
-      });
-    }
   };
 
   if (isLoading) {
