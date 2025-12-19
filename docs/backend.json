@@ -20,6 +20,10 @@
           "type": "string",
           "description": "Preferred theme of the user (light, dark, or system).",
           "format": "string"
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "Indicates if the user has administrative privileges."
         }
       },
       "required": [
