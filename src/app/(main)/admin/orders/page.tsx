@@ -70,6 +70,10 @@ export default function AdminOrdersPage() {
         userId: doc.data().userId,
         ...(doc.data() as Omit<Order, 'id' | 'userId'>)
       }));
+
+      // Sort orders by date client-side (oldest first)
+      orders.sort((a, b) => a.orderDate.toMillis() - b.orderDate.toMillis());
+
       setAllOrders(orders);
     } catch (error) {
       console.error("Error fetching all orders:", error);
