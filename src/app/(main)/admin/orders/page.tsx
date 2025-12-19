@@ -199,9 +199,9 @@ export default function AdminOrdersPage() {
               {orders &&
                 orders.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell className="max-w-xs truncate font-medium">{order.id}</TableCell>
+                    <TableCell><code className="font-mono text-sm">{order.id}</code></TableCell>
                     <TableCell>{formatDateTime(order.orderDate)}</TableCell>
-                    <TableCell className="max-w-[100px] truncate">{order.userId}</TableCell>
+                    <TableCell><code className="font-mono text-sm">{order.userId}</code></TableCell>
                     <TableCell>
                       <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                     </TableCell>
