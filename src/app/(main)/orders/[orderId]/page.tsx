@@ -97,7 +97,7 @@ export default function OrderDetailsPage() {
   const { data: order, isLoading: isOrderLoading } = useDoc<Order>(orderRef);
   const { data: items, isLoading: areItemsLoading } = useCollection<OrderItem>(itemsRef);
 
-  const isLoading = isUserLoading || isOrderLoading || areItemsLoading;
+  const isLoading = isUserLoading || isOrderLoading;
 
   if (isLoading) {
     return (
@@ -136,7 +136,7 @@ export default function OrderDetailsPage() {
               <CardTitle>Track Order</CardTitle>
             </CardHeader>
             <CardContent>
-              {order.status && <OrderTracker currentStatus={order.status} />}
+              {order.status ? <OrderTracker currentStatus={order.status} /> : <p className="text-sm text-muted-foreground">Status not available.</p>}
             </CardContent>
           </Card>
           
@@ -145,19 +145,27 @@ export default function OrderDetailsPage() {
               <CardTitle>Items Ordered</CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="divide-y divide-border">
-                {items?.map(item => (
-                  <li key={item.id} className="flex justify-between py-4">
-                    <div>
-                      <p className="font-medium">{item.productName}</p>
-                      <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
-                    </div>
-                    <p className="font-medium">
-                      ₦{(item.unitPrice * item.quantity).toFixed(2)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+              {areItemsLoading ? (
+                <div className="flex items-center justify-center py-4">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                </div>
+              ) : items && items.length > 0 ? (
+                <ul className="divide-y divide-border">
+                  {items.map(item => (
+                    <li key={item.id} className="flex justify-between py-4">
+                      <div>
+                        <p className="font-medium">{item.productName}</p>
+                        <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
+                      </div>
+                      <p className="font-medium">
+                        ₦{(item.unitPrice * item.quantity).toFixed(2)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="py-4 text-center text-sm text-muted-foreground">No items found for this order.</p>
+              )}
             </CardContent>
           </Card>
         </div>
