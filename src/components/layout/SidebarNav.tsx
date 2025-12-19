@@ -6,12 +6,12 @@ import {
   BookOpen,
   HelpCircle,
   Home,
-  MessageSquare,
   Package,
   Settings,
   Shield,
   ShoppingCart,
   User,
+  PanelTop,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
@@ -22,13 +22,13 @@ const navItems = [
   { href: '/products', icon: BookOpen, label: 'Products', admin: false },
   { href: '/cart', icon: ShoppingCart, label: 'Cart', admin: false },
   { href: '/orders', icon: Package, label: 'Orders', admin: false },
-  { href: '/feedback', icon: MessageSquare, label: 'Feedback', admin: false },
   { href: '/login', icon: User, label: 'Account', admin: false },
   { href: '/settings', icon: Settings, label: 'Settings', admin: false },
   { href: '/help', icon: HelpCircle, label: 'Help', admin: false },
 ];
 
 const adminNavItems = [
+  { href: '/admin/orders', icon: PanelTop, label: 'Admin Orders' },
   { href: '/admin/feedback', icon: Shield, label: 'Admin Feedback' },
 ];
 
