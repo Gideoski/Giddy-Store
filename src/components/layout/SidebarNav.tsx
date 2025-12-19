@@ -33,8 +33,13 @@ interface SidebarNavProps {
 export function SidebarNav({ onLinkClick }: SidebarNavProps) {
   const pathname = usePathname();
 
-  const commonNav = (
-    <nav className="grid items-start gap-2 px-4 text-sm font-medium">
+  return (
+    <nav className="grid items-start gap-2 px-4 pt-6 text-sm font-medium">
+      <div className="mb-4 flex h-16 items-center px-2">
+        <Link href="/home" className="flex items-center gap-2 font-semibold" onClick={onLinkClick}>
+          <em className="font-headline text-lg">ShopWithGiddy📚</em>
+        </Link>
+      </div>
       {navItems.map(item => (
         <Link key={item.href} href={item.href} passHref>
           <Button
@@ -48,26 +53,5 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
         </Link>
       ))}
     </nav>
-  );
-
-  return (
-    <>
-      {/* Mobile Nav displayed in Sheet */}
-      <div className="md:hidden">
-        {commonNav}
-      </div>
-
-      {/* Desktop Sidebar */}
-      <aside className="hidden h-full border-r bg-card md:block">
-        <div className="flex h-full max-h-screen flex-col gap-2">
-          <div className="flex h-16 items-center border-b px-6">
-            <Link href="/home" className="flex items-center gap-2 font-semibold" onClick={onLinkClick}>
-              <em className="font-headline text-lg">ShopWithGiddy📚</em>
-            </Link>
-          </div>
-          {commonNav}
-        </div>
-      </aside>
-    </>
   );
 }

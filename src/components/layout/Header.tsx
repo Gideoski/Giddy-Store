@@ -23,19 +23,17 @@ export function Header() {
         <div className="flex items-center gap-4">
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="shrink-0 md:hidden">
+              <Button variant="outline" size="icon" className="shrink-0">
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="p-0">
                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-               <nav className="grid items-start gap-2 px-4 pt-6 text-sm font-medium">
-                <SidebarNav onLinkClick={handleLinkClick} />
-               </nav>
+               <SidebarNav onLinkClick={handleLinkClick} />
             </SheetContent>
           </Sheet>
-          <Link href="/home" className="hidden text-2xl font-bold tracking-tight md:block">
+          <Link href="/home" className="text-2xl font-bold tracking-tight">
             <em className="font-headline">ShopWithGiddy📚</em>
           </Link>
         </div>
