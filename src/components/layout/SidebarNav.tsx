@@ -11,6 +11,7 @@ import {
   User,
   Shield,
   MessageSquare,
+  MessageCircleQuestion,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
@@ -33,6 +34,7 @@ const bottomNavItems = [
   { href: '/login', icon: User, label: 'Account' },
   { href: '/settings', icon: Settings, label: 'Settings' },
   { href: '/feedback', icon: MessageSquare, label: 'Feedback' },
+  { href: '/help', icon: MessageCircleQuestion, label: 'Help' },
 ];
 
 
