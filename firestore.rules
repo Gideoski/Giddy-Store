@@ -66,7 +66,7 @@ service cloud.firestore {
      * @principle Enforces that the product catalog is public for reading but protected from any client-side modification.
      */
     match /products/{productId} {
-      allow read, list: if true;
+      allow read: if true;
       allow write: if false;
     }
 
@@ -76,7 +76,7 @@ service cloud.firestore {
      * @principle Enforces document ownership. Only the user can manage their own cart.
      */
     match /users/{userId}/cartItems/{cartItemId} {
-      allow read, list, write: if isOwner(userId);
+      allow read, write: if isOwner(userId);
     }
 
     /**
