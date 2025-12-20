@@ -20,18 +20,12 @@ const HelpWithFAQOutputSchema = z.object({
 });
 export type HelpWithFAQOutput = z.infer<typeof HelpWithFAQOutputSchema>;
 
-const helpUserWithFAQFlow = ai.defineFlow(
-  {
-    name: 'helpUserWithFAQFlow',
-    inputSchema: HelpWithFAQInputSchema,
-    outputSchema: HelpWithFAQOutputSchema,
-  },
-  async (input) => {
-    const prompt = ai.definePrompt({
-      name: 'helpUserWithFAQPrompt',
-      input: { schema: HelpWithFAQInputSchema },
-      output: { schema: HelpWithFAQOutputSchema },
-      prompt: `You are Gemini, a friendly and helpful AI assistant for ShopWithGiddy, an online store for school supplies.
+// Define the prompt at the top level, not inside the flow.
+const helpUserWithFAQPrompt = ai.definePrompt({
+  name: 'helpUserWithFAQPrompt',
+  input: { schema: HelpWithFAQInputSchema },
+  output: { schema: HelpWithFAQOutputSchema },
+  prompt: `You are Gemini, a friendly and helpful AI assistant for ShopWithGiddy, an online store for school supplies.
 Your goal is to answer user questions based on the following store policies.
 Keep your answers concise and directly related to the user's question.
 
@@ -43,9 +37,17 @@ STORE POLICIES:
 
 User's Question:
 "{{{question}}}"`,
-    });
-    
-    const { output } = await prompt(input);
+});
+
+const helpUserWithFAQFlow = ai.defineFlow(
+  {
+    name: 'helpUserWithFAQFlow',
+    inputSchema: HelpWithFAQInputSchema,
+    outputSchema: HelpWithFAQOutputSchema,
+  },
+  async (input) => {
+    // Use the pre-defined prompt.
+    const { output } = await helpUserWithFAQPrompt(input);
     return output!;
   }
 );
