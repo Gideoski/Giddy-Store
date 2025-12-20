@@ -69,7 +69,7 @@ export default function HelpPage() {
                   <AvatarFallback>AI</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 space-y-2 pt-1">
-                  <p className="font-semibold">GiddyBot</p>
+                  <p className="font-semibold">Gemini</p>
                   <p className="text-sm">{answer}</p>
                 </div>
               </div>

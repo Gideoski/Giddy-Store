@@ -10,12 +10,12 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-export const HelpWithFAQInputSchema = z.object({
+const HelpWithFAQInputSchema = z.object({
   question: z.string().describe('The question the user is asking.'),
 });
 export type HelpWithFAQInput = z.infer<typeof HelpWithFAQInputSchema>;
 
-export const HelpWithFAQOutputSchema = z.object({
+const HelpWithFAQOutputSchema = z.object({
   answer: z.string().describe("The AI's answer to the user's question."),
 });
 export type HelpWithFAQOutput = z.infer<typeof HelpWithFAQOutputSchema>;
