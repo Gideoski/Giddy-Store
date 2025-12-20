@@ -8,7 +8,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit/zod';
+import { z } from 'zod';
 
 export const HelpWithFAQInputSchema = z.object({
   question: z.string().describe('The question the user is asking.'),
