@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A general-purpose AI chatbot.
+ * @fileOverview A general-purpose AI chatbot named Giddy.
  *
  * - helpWithFAQ - A function that handles user questions.
  * - HelpWithFAQInput - The input type for the helpWithFAQ function.
