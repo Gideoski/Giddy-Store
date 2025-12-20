@@ -9,38 +9,17 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { usePaystackPayment } from 'react-paystack';
-import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { collection, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
+import { useUser } from '@/firebase';
+import { Loader2 } from 'lucide-react';
 
 const hasPaystackKey =
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here';
 
-// A component for the real payment button, to conditionally use the hook
-function PaystackButton({ config, onPaymentSuccess, onPaymentClose, validateForm }: any) {
-  const initializePayment = usePaystackPayment(config);
-  const totalAmount = (config.amount || 0) / 100;
-
-  const handlePayment = () => {
-    if (!validateForm()) {
-      return;
-    }
-    initializePayment({ onSuccess: onPaymentSuccess, onClose: onPaymentClose });
-  };
-
-  return (
-    <Button onClick={handlePayment} className="w-full">
-      Pay with Paystack - ₦{totalAmount.toFixed(2)}
-    </Button>
-  );
-}
-
 // Main Checkout Page Component
 export default function CheckoutPage() {
-  const { cartItems, getCartTotal, clearCart } = useCart();
+  const { cartItems, getCartTotal } = useCart();
   const { user } = useUser();
-  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const total = getCartTotal();
@@ -58,86 +37,6 @@ export default function CheckoutPage() {
     }
   }, [user]);
 
-  const paystackConfig = {
-    reference: (new Date()).getTime().toString(),
-    email,
-    amount: Math.round(total * 100), // Amount in kobo
-    publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
-  };
-
-  const saveOrder = async (paymentReference?: string) => {
-    if (!user || !firestore) return;
-    setIsSubmitting(true);
-
-    const orderDocRef = doc(collection(firestore, `users/${user.uid}/orders`));
-    const batch = writeBatch(firestore);
-    
-    const orderData = {
-      userId: user.uid,
-      orderDate: serverTimestamp(),
-      totalAmount: total,
-      deliveryAddress: `${address}, ${city}, ${state}`,
-      status: 'Processing',
-      paymentReference: paymentReference || 'N/A',
-    };
-
-    batch.set(orderDocRef, orderData);
-
-    const itemsCollectionRef = collection(firestore, `users/${user.uid}/orders/${orderDocRef.id}/orderItems`);
-
-    for (const item of cartItems) {
-      const itemData = {
-        orderId: orderDocRef.id,
-        productId: item.product.id,
-        quantity: item.quantity,
-        productName: item.product.name, // denormalizing product name
-        unitPrice: item.product.price, // denormalizing unit price
-      };
-      const itemDocRef = doc(itemsCollectionRef);
-      batch.set(itemDocRef, itemData);
-    }
-    
-    batch.commit()
-      .then(() => {
-        clearCart();
-        toast({
-          title: 'Order Placed!',
-          description: `Thank you for your purchase. Your order is being processed.`,
-        });
-        router.push('/orders');
-      })
-      .catch((error) => {
-        console.error('Error placing order: ', error);
-        
-        errorEmitter.emit('permission-error', new FirestorePermissionError({
-          path: orderDocRef.path,
-          operation: 'create',
-          requestResourceData: orderData
-        }));
-
-        toast({
-          variant: 'destructive',
-          title: 'Order Failed',
-          description: 'There was an error saving your order. Please try again.',
-        });
-      })
-      .finally(() => {
-        setIsSubmitting(false);
-      });
-  };
-
-  const onPaymentSuccess = (reference?: any) => {
-    saveOrder(reference?.reference);
-  };
-  
-  const onPaymentClose = () => {
-    toast({
-      variant: 'destructive',
-      title: 'Payment Closed',
-      description: 'The payment modal was closed.',
-    });
-  };
-
   const validateForm = () => {
     if (!email || !name || !address || !city || !state) {
       toast({
@@ -150,11 +49,66 @@ export default function CheckoutPage() {
     return true;
   };
   
-  const handleDummyPayment = () => {
+  const handlePaymentRedirect = async () => {
     if (!validateForm()) {
       return;
     }
-    saveOrder('dummy-payment-reference');
+    setIsSubmitting(true);
+  
+    // Store delivery info and cart in localStorage to retrieve on the verification page
+    const checkoutData = {
+      deliveryInfo: { name, email, address, city, state },
+      cartItems,
+      total,
+    };
+    localStorage.setItem('checkoutData', JSON.stringify(checkoutData));
+
+    try {
+      const response = await fetch('/api/paystack', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          amount: Math.round(total * 100), // Amount in kobo
+        }),
+      });
+
+      const { authorization_url, error } = await response.json();
+
+      if (error) {
+        throw new Error(error);
+      }
+
+      if (authorization_url) {
+        router.push(authorization_url); // Redirect to Paystack
+      }
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Payment Initialization Failed',
+        description: error.message || 'Could not connect to payment gateway.',
+      });
+      setIsSubmitting(false);
+      localStorage.removeItem('checkoutData');
+    }
+  };
+
+  const handleDummyPayment = () => {
+     if (!validateForm()) {
+      return;
+    }
+    setIsSubmitting(true);
+    // Store delivery info and cart in localStorage
+    const checkoutData = {
+      deliveryInfo: { name, email, address, city, state },
+      cartItems,
+      total,
+    };
+    localStorage.setItem('checkoutData', JSON.stringify(checkoutData));
+    // Redirect to verification with a dummy reference
+    router.push('/verify-payment?reference=dummy-payment-reference');
   };
 
   useEffect(() => {
@@ -225,12 +179,9 @@ export default function CheckoutPage() {
             </CardContent>
             <CardFooter>
               {hasPaystackKey ? (
-                <PaystackButton
-                  config={paystackConfig}
-                  onPaymentSuccess={onPaymentSuccess}
-                  onPaymentClose={onPaymentClose}
-                  validateForm={validateForm}
-                />
+                 <Button onClick={handlePaymentRedirect} className="w-full" disabled={isSubmitting}>
+                   {isSubmitting ? (<><Loader2 className="animate-spin" /> Processing...</>) : `Pay with Paystack - ₦${total.toFixed(2)}`}
+                 </Button>
               ) : (
                 <Button onClick={handleDummyPayment} className="w-full" disabled={isSubmitting}>
                   {isSubmitting ? 'Placing Order...' : `Complete Order - ₦${total.toFixed(2)}`}
@@ -240,7 +191,7 @@ export default function CheckoutPage() {
           </Card>
           {!hasPaystackKey && (
             <p className="text-center text-sm text-muted-foreground">
-              Payment processing is in demo mode. No payment will be processed.
+              Payment processing is in demo mode. No real payment will be processed.
             </p>
           )}
         </div>
