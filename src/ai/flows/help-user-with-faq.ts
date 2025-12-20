@@ -20,17 +20,18 @@ const HelpWithFAQOutputSchema = z.object({
 });
 export type HelpWithFAQOutput = z.infer<typeof HelpWithFAQOutputSchema>;
 
-export async function helpWithFAQ(
-  input: HelpWithFAQInput
-): Promise<HelpWithFAQOutput> {
-  return helpUserWithFAQFlow(input);
-}
-
-const prompt = ai.definePrompt({
-  name: 'helpUserWithFAQPrompt',
-  input: { schema: HelpWithFAQInputSchema },
-  output: { schema: HelpWithFAQOutputSchema },
-  prompt: `You are Gemini, a friendly and helpful AI assistant for ShopWithGiddy, an online store for school supplies.
+const helpUserWithFAQFlow = ai.defineFlow(
+  {
+    name: 'helpUserWithFAQFlow',
+    inputSchema: HelpWithFAQInputSchema,
+    outputSchema: HelpWithFAQOutputSchema,
+  },
+  async (input) => {
+    const prompt = ai.definePrompt({
+      name: 'helpUserWithFAQPrompt',
+      input: { schema: HelpWithFAQInputSchema },
+      output: { schema: HelpWithFAQOutputSchema },
+      prompt: `You are Gemini, a friendly and helpful AI assistant for ShopWithGiddy, an online store for school supplies.
 Your goal is to answer user questions based on the following store policies.
 Keep your answers concise and directly related to the user's question.
 
@@ -42,16 +43,15 @@ STORE POLICIES:
 
 User's Question:
 "{{{question}}}"`,
-});
-
-const helpUserWithFAQFlow = ai.defineFlow(
-  {
-    name: 'helpUserWithFAQFlow',
-    inputSchema: HelpWithFAQInputSchema,
-    outputSchema: HelpWithFAQOutputSchema,
-  },
-  async (input) => {
+    });
+    
     const { output } = await prompt(input);
     return output!;
   }
 );
+
+export async function helpWithFAQ(
+  input: HelpWithFAQInput
+): Promise<HelpWithFAQOutput> {
+  return helpUserWithFAQFlow(input);
+}
