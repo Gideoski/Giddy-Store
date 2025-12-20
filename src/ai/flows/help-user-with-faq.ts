@@ -25,7 +25,7 @@ const helpUserWithFAQPrompt = ai.definePrompt({
   name: 'helpUserWithFAQPrompt',
   input: { schema: HelpWithFAQInputSchema },
   output: { schema: HelpWithFAQOutputSchema },
-  prompt: `You are Gemini, a helpful and friendly AI assistant. Answer the user's question.
+  prompt: `You are Giddy, a helpful and friendly AI assistant. Answer the user's question.
 
 User's Question:
 "{{{question}}}"`,
