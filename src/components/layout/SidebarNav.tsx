@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BookOpen,
-  HelpCircle,
   Home,
   Package,
   Settings,
@@ -34,7 +33,6 @@ const bottomNavItems = [
   { href: '/login', icon: User, label: 'Account' },
   { href: '/settings', icon: Settings, label: 'Settings' },
   { href: '/feedback', icon: MessageSquare, label: 'Feedback' },
-  { href: '/help', icon: HelpCircle, label: 'Help' },
 ];
 
 
