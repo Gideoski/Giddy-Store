@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview A help center AI agent to assist users with frequently asked questions.
+ * @fileOverview A general-purpose AI chatbot.
  *
- * - helpWithFAQ - A function that handles user questions based on store policies.
+ * - helpWithFAQ - A function that handles user questions.
  * - HelpWithFAQInput - The input type for the helpWithFAQ function.
  * - HelpWithFAQOutput - The return type for the helpWithFAQ function.
  */
@@ -25,15 +25,7 @@ const helpUserWithFAQPrompt = ai.definePrompt({
   name: 'helpUserWithFAQPrompt',
   input: { schema: HelpWithFAQInputSchema },
   output: { schema: HelpWithFAQOutputSchema },
-  prompt: `You are Gemini, a friendly and helpful AI assistant for ShopWithGiddy, an online store for school supplies.
-Your goal is to answer user questions based on the following store policies.
-Keep your answers concise and directly related to the user's question.
-
-STORE POLICIES:
-- Shipping: We offer free standard shipping on all orders. Standard shipping takes 3-5 business days. We do not offer expedited shipping at this time.
-- Returns: We accept returns within 30 days of purchase. The item must be unused and in its original packaging. To initiate a return, please contact support through the Feedback page.
-- Payments: We accept payments via Paystack. This includes credit/debit cards and other local payment methods supported by Paystack.
-- Product Information: All available product information is listed on the product's page. We currently do not have information beyond what is displayed.
+  prompt: `You are Gemini, a helpful and friendly AI assistant. Answer the user's question.
 
 User's Question:
 "{{{question}}}"`,
