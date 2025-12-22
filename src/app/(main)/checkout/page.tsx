@@ -56,15 +56,16 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
   
     const checkoutData = {
-      deliveryInfo: { name, email, address, city, state },
+      email: email, // Email at the top level
+      total: total,
+      userId: user?.uid,
+      deliveryInfo: { name, address, city, state }, // Email is no longer here
       cartItems: cartItems.map(item => ({ 
         id: item.product.id,
         name: item.product.name,
         price: item.product.price,
         quantity: item.quantity,
       })),
-      total,
-      userId: user?.uid,
     };
 
     try {
@@ -104,15 +105,16 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
     // In dummy mode, we can't pass data via a real gateway, so we still use localStorage
     const checkoutData = {
-      deliveryInfo: { name, email, address, city, state },
+      email: email,
+      total: total,
+      userId: user?.uid,
+      deliveryInfo: { name, address, city, state },
       cartItems: cartItems.map(item => ({ 
         id: item.product.id,
         name: item.product.name,
         price: item.product.price,
         quantity: item.quantity,
       })),
-      total,
-      userId: user?.uid,
     };
     
     try {
