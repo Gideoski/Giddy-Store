@@ -97,7 +97,7 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleDummyPayment = () => {
+  const handleDummyPayment = async () => {
      if (!validateForm()) {
       return;
     }
@@ -114,10 +114,31 @@ export default function CheckoutPage() {
       total,
       userId: user?.uid,
     };
-    localStorage.setItem('checkoutData', JSON.stringify(checkoutData));
-    // Clear cart and redirect
-    clearCart();
-    router.push('/verify-payment?reference=dummy-payment-ref&status=success');
+    
+    try {
+        const response = await fetch('/api/verify-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reference: 'dummy-payment-ref', checkoutData, isDummy: true }),
+        });
+
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+            clearCart();
+            router.push(`/verify-payment?reference=dummy-payment-ref&status=success`);
+        } else {
+            throw new Error(result.error || 'Failed to create dummy order.');
+        }
+
+    } catch(error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Order Placement Failed',
+            description: error.message || 'Could not place the dummy order.',
+        });
+        setIsSubmitting(false);
+    }
   };
 
   useEffect(() => {

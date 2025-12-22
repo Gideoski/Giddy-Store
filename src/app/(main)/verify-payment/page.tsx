@@ -13,11 +13,10 @@ function VerifyPaymentContent() {
   const { toast } = useToast();
 
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
-  const [message, setMessage] = useState('Verifying payment and creating your order...');
+  const [message, setMessage] = useState('Verifying your transaction and creating your order...');
 
   useEffect(() => {
     const reference = searchParams.get('reference');
-    const paystack_status = searchParams.get('status');
     const trxref = searchParams.get('trxref'); // Paystack also uses trxref
 
     const finalRef = reference || trxref;
@@ -28,41 +27,7 @@ function VerifyPaymentContent() {
       return;
     }
     
-    // For dummy payments, we bypass the server verification.
-    if (finalRef === 'dummy-payment-ref' && paystack_status === 'success') {
-      const saveDummyOrder = async () => {
-         const storedData = localStorage.getItem('checkoutData');
-         if(!storedData) {
-            setStatus('error');
-            setMessage('Your session expired. Could not retrieve order details.');
-            return;
-         }
-
-        // The order creation logic is now moved to the API route for real payments.
-        // We are just simulating success here. In a real app, you might want to 
-        // still hit an API to create the order even for dummy payments.
-        try {
-          // This is where you would call your backend to save the dummy order
-          // using the data from localStorage.
-          // For now, we'll just simulate success.
-           await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
-           localStorage.removeItem('checkoutData');
-           setStatus('success');
-           setMessage('Your order has been placed successfully!');
-           toast({
-             title: 'Order Placed!',
-             description: 'Thank you for your purchase.',
-           });
-        } catch(error) {
-            setStatus('error');
-            setMessage('There was an error saving your order. Please contact support.');
-        }
-      }
-      saveDummyOrder();
-      return;
-    }
-
-    // For real payments, we call our new API route to verify on the server.
+    // For both real and dummy payments, we call our API route to verify on the server.
     const verifyOnServer = async () => {
       try {
         const response = await fetch('/api/verify-payment', {
@@ -90,7 +55,18 @@ function VerifyPaymentContent() {
       }
     };
     
-    verifyOnServer();
+    // This handles the redirect from the dummy payment button
+    if (finalRef === 'dummy-payment-ref' && searchParams.get('status') === 'success') {
+        setStatus('success');
+        setMessage('Your order has been placed successfully!');
+         toast({
+             title: 'Order Placed!',
+             description: 'Thank you for your purchase.',
+           });
+    } else if (finalRef !== 'dummy-payment-ref') {
+        verifyOnServer();
+    }
+
 
   }, [searchParams, router, toast]);
 

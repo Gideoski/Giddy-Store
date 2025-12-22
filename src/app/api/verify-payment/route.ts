@@ -20,10 +20,65 @@ if (!getApps().length) {
 
 const db = getFirestore();
 
+async function createOrderInFirestore(
+  userId: string,
+  cartItems: any[],
+  deliveryInfo: any,
+  total: number,
+  reference: string
+) {
+  if (!userId || !cartItems || !deliveryInfo || !total) {
+    throw new Error('Transaction metadata is incomplete.');
+  }
+
+  const orderRef = db.collection(`users/${userId}/orders`).doc();
+  const batch = db.batch();
+
+  // Create the main order document
+  batch.set(orderRef, {
+    userId: userId,
+    orderDate: new Date(),
+    totalAmount: total,
+    deliveryAddress: `${deliveryInfo.address}, ${deliveryInfo.city}, ${deliveryInfo.state}`,
+    status: 'Processing',
+    paymentReference: reference,
+  });
+
+  // Create documents for each item in the order
+  for (const item of cartItems) {
+    const itemRef = orderRef.collection('orderItems').doc(); // Auto-generate ID for each item
+    batch.set(itemRef, {
+      orderId: orderRef.id,
+      productId: item.id,
+      productName: item.name,
+      unitPrice: item.price,
+      quantity: item.quantity,
+    });
+  }
+
+  // Commit all writes to Firestore
+  await batch.commit();
+
+  return orderRef.id;
+}
+
+
 // The main POST handler for this route
 export async function POST(request: Request) {
-  const { reference } = await request.json();
+  const { reference, isDummy, checkoutData } = await request.json();
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
+
+  if (isDummy) {
+      try {
+        const { userId, cartItems, deliveryInfo, total } = checkoutData;
+        const orderId = await createOrderInFirestore(userId, cartItems, deliveryInfo, total, reference);
+        return NextResponse.json({ success: true, message: 'Dummy order created successfully!', orderId });
+      } catch (error: any) {
+        console.error('Dummy order creation failed:', error);
+        return NextResponse.json({ error: error.message || 'An internal server error occurred.' }, { status: 500 });
+      }
+  }
+
 
   if (!secretKey || !reference) {
     return NextResponse.json({ error: 'Missing secret key or payment reference.' }, { status: 400 });
@@ -48,40 +103,10 @@ export async function POST(request: Request) {
     const { metadata } = verifyData.data;
     const { userId, cartItems, deliveryInfo, total } = metadata;
 
-    if (!userId || !cartItems || !deliveryInfo || !total) {
-      return NextResponse.json({ error: 'Transaction metadata is incomplete.' }, { status: 400 });
-    }
-
-    const orderRef = db.collection(`users/${userId}/orders`).doc();
-    const batch = db.batch();
-
-    // Create the main order document
-    batch.set(orderRef, {
-      userId: userId,
-      orderDate: new Date(),
-      totalAmount: total,
-      deliveryAddress: `${deliveryInfo.address}, ${deliveryInfo.city}, ${deliveryInfo.state}`,
-      status: 'Processing',
-      paymentReference: reference,
-    });
-
-    // Create documents for each item in the order
-    for (const item of cartItems) {
-      const itemRef = orderRef.collection('orderItems').doc();
-      batch.set(itemRef, {
-        orderId: orderRef.id,
-        productId: item.id,
-        productName: item.name,
-        unitPrice: item.price,
-        quantity: item.quantity,
-      });
-    }
-
-    // Commit all writes to Firestore
-    await batch.commit();
+    const orderId = await createOrderInFirestore(userId, cartItems, deliveryInfo, total, reference);
 
     // 3. Return a success response
-    return NextResponse.json({ success: true, message: 'Your order has been placed successfully!', orderId: orderRef.id });
+    return NextResponse.json({ success: true, message: 'Your order has been placed successfully!', orderId });
 
   } catch (error: any) {
     console.error('Verification and order creation failed:', error);
