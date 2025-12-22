@@ -18,7 +18,7 @@ const hasPaystackKey =
 
 // Main Checkout Page Component
 export default function CheckoutPage() {
-  const { cartItems, getCartTotal } = useCart();
+  const { cartItems, getCartTotal, clearCart } = useCart();
   const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
@@ -55,13 +55,17 @@ export default function CheckoutPage() {
     }
     setIsSubmitting(true);
   
-    // Store delivery info and cart in localStorage to retrieve on the verification page
     const checkoutData = {
       deliveryInfo: { name, email, address, city, state },
-      cartItems,
+      cartItems: cartItems.map(item => ({ 
+        id: item.product.id,
+        name: item.product.name,
+        price: item.product.price,
+        quantity: item.quantity,
+      })),
       total,
+      userId: user?.uid,
     };
-    localStorage.setItem('checkoutData', JSON.stringify(checkoutData));
 
     try {
       const response = await fetch('/api/paystack', {
@@ -69,10 +73,7 @@ export default function CheckoutPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          email,
-          amount: Math.round(total * 100), // Amount in kobo
-        }),
+        body: JSON.stringify(checkoutData),
       });
 
       const { authorization_url, error } = await response.json();
@@ -82,6 +83,8 @@ export default function CheckoutPage() {
       }
 
       if (authorization_url) {
+        // Clear cart before redirecting
+        clearCart();
         router.push(authorization_url); // Redirect to Paystack
       }
     } catch (error: any) {
@@ -91,7 +94,6 @@ export default function CheckoutPage() {
         description: error.message || 'Could not connect to payment gateway.',
       });
       setIsSubmitting(false);
-      localStorage.removeItem('checkoutData');
     }
   };
 
@@ -100,15 +102,22 @@ export default function CheckoutPage() {
       return;
     }
     setIsSubmitting(true);
-    // Store delivery info and cart in localStorage
+    // In dummy mode, we can't pass data via a real gateway, so we still use localStorage
     const checkoutData = {
       deliveryInfo: { name, email, address, city, state },
-      cartItems,
+      cartItems: cartItems.map(item => ({ 
+        id: item.product.id,
+        name: item.product.name,
+        price: item.product.price,
+        quantity: item.quantity,
+      })),
       total,
+      userId: user?.uid,
     };
     localStorage.setItem('checkoutData', JSON.stringify(checkoutData));
-    // Redirect to verification with a dummy reference
-    router.push('/verify-payment?reference=dummy-payment-reference');
+    // Clear cart and redirect
+    clearCart();
+    router.push('/verify-payment?reference=dummy-payment-ref&status=success');
   };
 
   useEffect(() => {

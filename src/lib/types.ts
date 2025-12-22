@@ -11,3 +11,12 @@ export type CartItem = {
   product: Product;
   quantity: number;
 };
+
+
+// For storing simplified cart data in Paystack metadata
+export type MetadataCartItem = {
+  id: string;
+  name: string;
+  price: number;
+  quantity: number;
+}

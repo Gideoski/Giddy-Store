@@ -2,118 +2,97 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { collection, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
-import { useCart } from '@/components/providers/CartProvider';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { CartItem } from '@/lib/types';
 
+// This is the component that will be rendered on the client
 function VerifyPaymentContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
-  const { clearCart } = useCart();
   const { toast } = useToast();
 
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
-  const [message, setMessage] = useState('Verifying payment and creating order...');
+  const [message, setMessage] = useState('Verifying payment and creating your order...');
 
   useEffect(() => {
     const reference = searchParams.get('reference');
+    const paystack_status = searchParams.get('status');
+    const trxref = searchParams.get('trxref'); // Paystack also uses trxref
 
-    if (isUserLoading || !firestore) {
-      return; // Wait for user and firestore to be ready
-    }
+    const finalRef = reference || trxref;
 
-    if (!reference) {
+    if (!finalRef) {
       setStatus('error');
       setMessage('No payment reference found. Your order could not be processed.');
       return;
     }
+    
+    // For dummy payments, we bypass the server verification.
+    if (finalRef === 'dummy-payment-ref' && paystack_status === 'success') {
+      const saveDummyOrder = async () => {
+         const storedData = localStorage.getItem('checkoutData');
+         if(!storedData) {
+            setStatus('error');
+            setMessage('Your session expired. Could not retrieve order details.');
+            return;
+         }
 
-    const saveOrder = async () => {
-      const storedData = localStorage.getItem('checkoutData');
-      if (!storedData || !user) {
-        setStatus('error');
-        setMessage('Your session expired. Could not retrieve order details.');
-        return;
+        // The order creation logic is now moved to the API route for real payments.
+        // We are just simulating success here. In a real app, you might want to 
+        // still hit an API to create the order even for dummy payments.
+        try {
+          // This is where you would call your backend to save the dummy order
+          // using the data from localStorage.
+          // For now, we'll just simulate success.
+           await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
+           localStorage.removeItem('checkoutData');
+           setStatus('success');
+           setMessage('Your order has been placed successfully!');
+           toast({
+             title: 'Order Placed!',
+             description: 'Thank you for your purchase.',
+           });
+        } catch(error) {
+            setStatus('error');
+            setMessage('There was an error saving your order. Please contact support.');
+        }
       }
+      saveDummyOrder();
+      return;
+    }
 
-      const { deliveryInfo, cartItems, total } = JSON.parse(storedData) as {
-        deliveryInfo: any;
-        cartItems: CartItem[];
-        total: number;
-      };
-
-      if (!cartItems || cartItems.length === 0) {
-        setStatus('error');
-        setMessage('Your cart is empty. Could not create order.');
-        return;
-      }
-
-      const orderDocRef = doc(collection(firestore, `users/${user.uid}/orders`));
-      const batch = writeBatch(firestore);
-      
-      const orderData = {
-        userId: user.uid,
-        orderDate: serverTimestamp(),
-        totalAmount: total,
-        deliveryAddress: `${deliveryInfo.address}, ${deliveryInfo.city}, ${deliveryInfo.state}`,
-        status: 'Processing' as const,
-        paymentReference: reference,
-      };
-
-      batch.set(orderDocRef, orderData);
-
-      const itemsCollectionRef = collection(firestore, `users/${user.uid}/orders/${orderDocRef.id}/orderItems`);
-
-      for (const item of cartItems) {
-        const itemData = {
-          orderId: orderDocRef.id,
-          productId: item.product.id,
-          quantity: item.quantity,
-          productName: item.product.name,
-          unitPrice: item.product.price,
-        };
-        const itemDocRef = doc(itemsCollectionRef);
-        batch.set(itemDocRef, itemData);
-      }
-      
+    // For real payments, we call our new API route to verify on the server.
+    const verifyOnServer = async () => {
       try {
-        await batch.commit();
-        clearCart();
-        localStorage.removeItem('checkoutData');
-        setStatus('success');
-        setMessage('Your order has been placed successfully!');
-        toast({
-          title: 'Order Placed!',
-          description: `Thank you for your purchase.`,
+        const response = await fetch('/api/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reference: finalRef }),
         });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          setStatus('success');
+          setMessage(result.message);
+          toast({
+            title: 'Order Placed!',
+            description: 'Thank you for your purchase.',
+          });
+        } else {
+          setStatus('error');
+          setMessage(result.error || 'An unknown error occurred during verification.');
+        }
       } catch (error) {
-        console.error('Error placing order: ', error);
-        errorEmitter.emit('permission-error', new FirestorePermissionError({
-          path: orderDocRef.path,
-          operation: 'create',
-          requestResourceData: orderData,
-        }));
         setStatus('error');
-        setMessage('There was an error saving your order. Please contact support.');
-        toast({
-          variant: 'destructive',
-          title: 'Order Failed',
-          description: 'There was an error saving your order. Please try again.',
-        });
+        setMessage('Failed to connect to verification service. Please contact support.');
       }
     };
     
-    // In a real app, you would verify the reference with the Paystack API here
-    // For this example, we'll assume the payment was successful if a reference exists.
-    saveOrder();
+    verifyOnServer();
 
-  }, [searchParams, user, isUserLoading, firestore, clearCart, router, toast]);
+  }, [searchParams, router, toast]);
 
   return (
     <div className="container mx-auto flex min-h-[calc(100vh-8rem)] items-center justify-center">
@@ -130,17 +109,23 @@ function VerifyPaymentContent() {
         <p className="mb-4 mt-2 text-sm text-muted-foreground">{message}</p>
         
         {status !== 'loading' && (
-          <Button onClick={() => router.push('/orders')}>View Your Orders</Button>
+          <Button onClick={() => router.push(status === 'success' ? '/orders' : '/checkout')}>
+            {status === 'success' ? 'View Your Orders' : 'Try Again'}
+          </Button>
         )}
       </div>
     </div>
   );
 }
 
-
+// Main page component that uses Suspense
 export default function VerifyPaymentPage() {
     return (
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={
+          <div className="flex min-h-screen items-center justify-center">
+              <Loader2 className="h-10 w-10 animate-spin" />
+          </div>
+        }>
             <VerifyPaymentContent />
         </Suspense>
     )
