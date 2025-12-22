@@ -1,10 +1,7 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useFirestore, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { useAdmin } from '@/hooks/use-admin';
-import { collectionGroup, doc, getDocs, updateDoc, query, Timestamp, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,21 +11,21 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, MoreHorizontal, PackageSearch, Eye, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-
+import { mockOrders } from '@/lib/mock-data';
 
 type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 
 type Order = {
   id: string;
   userId: string;
-  orderDate: Timestamp;
+  orderDate: Date;
   totalAmount: number;
   status: OrderStatus;
 };
 
-const formatDateTime = (timestamp: Timestamp) => {
-  if (!timestamp) return 'N/A';
-  return timestamp.toDate().toLocaleString('en-US', {
+const formatDateTime = (date: Date) => {
+  if (!date) return 'N/A';
+  return date.toLocaleString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -49,103 +46,47 @@ const getStatusVariant = (status: Order['status']) => {
 
 export default function AdminOrdersPage() {
   const { isAdmin } = useAdmin();
-  const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
 
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const ordersQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collectionGroup(firestore, 'orders'));
-  }, [firestore]);
-
-  const fetchAllOrders = async () => {
-    if (!ordersQuery) return;
+  const fetchAllOrders = () => {
+    // In a real app, this would be an API call. Here we use mock data.
     setIsLoading(true);
-    try {
-      const ordersSnapshot = await getDocs(ordersQuery);
-      const orders = ordersSnapshot.docs.map(doc => ({
-        id: doc.id,
-        userId: doc.data().userId,
-        ...(doc.data() as Omit<Order, 'id' | 'userId'>)
-      }));
-
-      orders.sort((a, b) => a.orderDate.toMillis() - b.orderDate.toMillis());
-
-      setAllOrders(orders);
-    } catch (error) {
-      console.error("Error fetching all orders:", error);
-      toast({
-        variant: 'destructive',
-        title: 'Error Fetching Orders',
-        description: 'Could not retrieve orders. Check console for details.',
-      });
-    }
-    setIsLoading(false);
+    setTimeout(() => {
+      setAllOrders(mockOrders.sort((a, b) => b.orderDate.getTime() - a.orderDate.getTime()));
+      setIsLoading(false);
+    }, 500); // Simulate network delay
   };
   
   useEffect(() => {
-    if (isAdmin && firestore) {
+    if (isAdmin) {
       fetchAllOrders();
+    } else {
+        setIsLoading(false);
     }
-  }, [isAdmin, firestore]);
+  }, [isAdmin]);
 
-  const updateOrderStatus = async (userId: string, orderId: string, status: OrderStatus) => {
-    if (!firestore) return;
-    const orderRef = doc(firestore, `users/${userId}/orders`, orderId);
-    const orderUpdateData = { status };
-    
-    updateDoc(orderRef, orderUpdateData)
-      .then(() => {
-          toast({
-            title: 'Order Updated',
-            description: `Order ${orderId} has been marked as ${status}.`,
-          });
-          fetchAllOrders(); 
-      })
-      .catch((error) => {
-        console.error("Error updating order status:", error);
-        errorEmitter.emit('permission-error', new FirestorePermissionError({
-          path: orderRef.path,
-          operation: 'update',
-          requestResourceData: orderUpdateData,
-        }));
-        toast({
-          variant: 'destructive',
-          title: 'Update Failed',
-          description: 'Could not update the order status.',
-        });
-      });
+  const updateOrderStatus = (userId: string, orderId: string, status: OrderStatus) => {
+    // This is now a mock update
+    console.log(`Updating order ${orderId} for user ${userId} to ${status}`);
+    setAllOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, status } : o));
+    toast({
+        title: 'Order Updated (Mock)',
+        description: `Order ${orderId} has been marked as ${status}.`,
+    });
   };
 
-  const deleteOrder = async (userId: string, orderId: string) => {
-    if (!firestore) return;
-    const orderRef = doc(firestore, `users/${userId}/orders`, orderId);
-    
-    // Note: This does not delete subcollections like orderItems.
-    // A more complex implementation (e.g., a Cloud Function) is needed for cascading deletes.
-    deleteDoc(orderRef)
-      .then(() => {
-        toast({
-          title: 'Order Deleted',
-          description: `Order ${orderId} has been permanently deleted.`,
-        });
-        fetchAllOrders(); // Refresh the list
-      })
-      .catch((error) => {
-        console.error("Error deleting order:", error);
-        errorEmitter.emit('permission-error', new FirestorePermissionError({
-          path: orderRef.path,
-          operation: 'delete',
-        }));
-        toast({
-          variant: 'destructive',
-          title: 'Delete Failed',
-          description: 'Could not delete the order.',
-        });
-      });
+  const deleteOrder = (userId: string, orderId: string) => {
+    // This is now a mock delete
+    console.log(`Deleting order ${orderId} for user ${userId}`);
+    setAllOrders(prevOrders => prevOrders.filter(o => o.id !== orderId));
+    toast({
+        title: 'Order Deleted (Mock)',
+        description: `Order ${orderId} has been removed.`,
+    });
   };
 
   const handleViewOrder = (userId: string, orderId: string) => {

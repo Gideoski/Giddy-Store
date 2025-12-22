@@ -10,13 +10,13 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
-import { useUser } from '@/firebase';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
 
 export function CartView() {
   const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart();
   const total = getCartTotal();
-  const { user } = useUser();
+  const { user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 

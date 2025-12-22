@@ -10,10 +10,10 @@ import AdminOrdersPage from './orders/page';
 import FeedbackClient from './feedback/FeedbackClient';
 
 export default function AdminDashboard() {
-  const { isAdmin, isAuthLoading } = useAdmin();
+  const { isAdmin, isLoading } = useAdmin();
   const router = useRouter();
 
-  if (isAuthLoading) {
+  if (isLoading) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />

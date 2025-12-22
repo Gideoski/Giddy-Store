@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@/firebase';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { Loader2 } from 'lucide-react';
 
 const hasPaystackKey =
@@ -19,7 +19,7 @@ const hasPaystackKey =
 // Main Checkout Page Component
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
-  const { user } = useUser();
+  const { user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
   const total = getCartTotal();
@@ -56,10 +56,10 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
   
     const checkoutData = {
-      email: email, // Email at the top level
+      email: email,
       total: total,
       userId: user?.uid,
-      deliveryInfo: { name, address, city, state }, // Email is no longer here
+      deliveryInfo: { name, address, city, state },
       cartItems: cartItems.map(item => ({ 
         id: item.product.id,
         name: item.product.name,
@@ -84,9 +84,8 @@ export default function CheckoutPage() {
       }
 
       if (authorization_url) {
-        // Clear cart before redirecting
         clearCart();
-        router.push(authorization_url); // Redirect to Paystack
+        router.push(authorization_url);
       }
     } catch (error: any) {
       toast({
@@ -103,7 +102,6 @@ export default function CheckoutPage() {
       return;
     }
     setIsSubmitting(true);
-    // In dummy mode, we can't pass data via a real gateway, so we still use localStorage
     const checkoutData = {
       email: email,
       total: total,

@@ -1,19 +1,32 @@
-
 'use client';
 
 import { useMemo } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection, Timestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Loader2, ArrowLeft, AlertCircle, Banknote } from 'lucide-react';
 import { useAdmin } from '@/hooks/use-admin';
+import { mockOrders } from '@/lib/mock-data';
+
+// Note: In a real app, you would fetch a single order by ID from your API
+const getMockOrderById = (orderId?: string) => {
+  if (!orderId) return undefined;
+  return mockOrders.find(o => o.id === orderId);
+};
+
+const getMockOrderItems = (orderId?: string) => {
+  if (!orderId) return [];
+  // For simplicity, returning a static list. In a real app, this would be specific to the order.
+  return [
+    { id: 'item1', productName: 'Hardcover Notebooks (3-Pack)', quantity: 1, unitPrice: 23985.00 },
+    { id: 'item2', productName: 'Premium Ballpoint Pens (12-Pack)', quantity: 2, unitPrice: 12750.00 },
+  ];
+};
 
 type Order = {
   id: string;
-  orderDate: Timestamp;
+  orderDate: Date;
   totalAmount: number;
   status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
   deliveryAddress: string;
@@ -28,9 +41,9 @@ type OrderItem = {
   unitPrice: number;
 };
 
-const formatDateTime = (timestamp: Timestamp) => {
-  if (!timestamp) return 'N/A';
-  return timestamp.toDate().toLocaleString('en-US', {
+const formatDateTime = (date: Date) => {
+  if (!date) return 'N/A';
+  return date.toLocaleString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -39,7 +52,6 @@ const formatDateTime = (timestamp: Timestamp) => {
   });
 };
 
-
 export default function AdminOrderDetailsPage() {
   const router = useRouter();
   const params = useParams();
@@ -47,21 +59,13 @@ export default function AdminOrderDetailsPage() {
   const orderId = params.orderId as string;
   const userId = searchParams.get('userId');
 
-  const { isAdmin, isAuthLoading: isAdminLoading } = useAdmin();
-  const firestore = useFirestore();
-
-  const orderRef = useMemoFirebase(() => {
-    if (!isAdmin || !firestore || !orderId || !userId) return null;
-    return doc(firestore, `users/${userId}/orders`, orderId);
-  }, [isAdmin, firestore, orderId, userId]);
-
-  const itemsRef = useMemoFirebase(() => {
-    if (!orderRef) return null;
-    return collection(orderRef, 'orderItems');
-  }, [orderRef]);
-
-  const { data: order, isLoading: isOrderLoading } = useDoc<Order>(orderRef);
-  const { data: items, isLoading: areItemsLoading } = useCollection<OrderItem>(itemsRef);
+  const { isAdmin, isLoading: isAdminLoading } = useAdmin();
+  
+  // Mock fetching data
+  const order = useMemo(() => getMockOrderById(orderId), [orderId]);
+  const items = useMemo(() => getMockOrderItems(orderId), [orderId]);
+  const isOrderLoading = false;
+  const areItemsLoading = false;
 
   const isLoading = isAdminLoading || isOrderLoading;
 

@@ -1,26 +1,9 @@
 // src/app/api/verify-payment/route.ts
 
 import { NextResponse } from 'next/server';
-import { initializeApp, getApp, getApps } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-import { firebaseConfig } from '@/firebase/config';
+// Firebase Admin SDK is removed. Order creation will be mocked.
 
-// Initialize Firebase Admin SDK
-// This is necessary for server-side operations.
-const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
-  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
-  : undefined;
-
-if (!getApps().length) {
-  initializeApp({
-    credential: serviceAccount ? require('firebase-admin').credential.cert(serviceAccount) : undefined,
-    databaseURL: `https://${firebaseConfig.projectId}.firebaseio.com`,
-  });
-}
-
-const db = getFirestore();
-
-async function createOrderInFirestore(
+async function createOrderMock(
   userId: string,
   cartItems: any[],
   deliveryInfo: any,
@@ -31,35 +14,18 @@ async function createOrderInFirestore(
     throw new Error('Transaction metadata is incomplete.');
   }
 
-  const orderRef = db.collection(`users/${userId}/orders`).doc();
-  const batch = db.batch();
-
-  // Create the main order document
-  batch.set(orderRef, {
-    userId: userId,
-    orderDate: new Date(),
-    totalAmount: total,
-    deliveryAddress: `${deliveryInfo.address}, ${deliveryInfo.city}, ${deliveryInfo.state}`,
-    status: 'Processing',
-    paymentReference: reference,
-  });
-
-  // Create documents for each item in the order
-  for (const item of cartItems) {
-    const itemRef = orderRef.collection('orderItems').doc(); // Auto-generate ID for each item
-    batch.set(itemRef, {
-      orderId: orderRef.id,
-      productId: item.id,
-      productName: item.name,
-      unitPrice: item.price,
-      quantity: item.quantity,
-    });
-  }
-
-  // Commit all writes to Firestore
-  await batch.commit();
-
-  return orderRef.id;
+  // This is now a mock function. It just logs the data.
+  // In a real Vercel deployment, you would save this to a database (e.g., Vercel Postgres, Neon, etc.)
+  console.log('--- MOCK ORDER CREATION ---');
+  console.log('User ID:', userId);
+  console.log('Reference:', reference);
+  console.log('Total:', total);
+  console.log('Delivery Info:', deliveryInfo);
+  console.log('Cart Items:', cartItems);
+  console.log('---------------------------');
+  
+  // Return a mock order ID
+  return `mock-order-${reference}`;
 }
 
 
@@ -71,7 +37,7 @@ export async function POST(request: Request) {
   if (isDummy) {
       try {
         const { userId, cartItems, deliveryInfo, total } = checkoutData;
-        const orderId = await createOrderInFirestore(userId, cartItems, deliveryInfo, total, reference);
+        const orderId = await createOrderMock(userId, cartItems, deliveryInfo, total, reference);
         return NextResponse.json({ success: true, message: 'Dummy order created successfully!', orderId });
       } catch (error: any) {
         console.error('Dummy order creation failed:', error);
@@ -99,11 +65,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Payment verification failed.' }, { status: 402 });
     }
 
-    // 2. Extract metadata and create the order in Firestore
+    // 2. Extract metadata and create the order (mocked)
     const { metadata } = verifyData.data;
     const { userId, cartItems, deliveryInfo, total } = metadata;
 
-    const orderId = await createOrderInFirestore(userId, cartItems, deliveryInfo, total, reference);
+    const orderId = await createOrderMock(userId, cartItems, deliveryInfo, total, reference);
 
     // 3. Return a success response
     return NextResponse.json({ success: true, message: 'Your order has been placed successfully!', orderId });

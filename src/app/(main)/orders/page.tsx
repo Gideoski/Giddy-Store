@@ -1,37 +1,25 @@
 'use client';
 
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, PackageSearch, User, Eye } from 'lucide-react';
-import { collection, orderBy, query, Timestamp } from 'firebase/firestore';
+import { useState, useEffect } from 'react';
+import { mockOrders } from '@/lib/mock-data';
 
 type Order = {
   id: string;
-  orderDate: Timestamp;
+  orderDate: Date;
   totalAmount: number;
   status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 };
 
-const formatDateTime = (timestamp: Timestamp) => {
-  if (!timestamp) return 'N/A';
-  return timestamp.toDate().toLocaleString('en-US', {
+const formatDateTime = (date: Date) => {
+  if (!date) return 'N/A';
+  return date.toLocaleString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -57,16 +45,25 @@ const getStatusVariant = (status: Order['status']) => {
 };
 
 export default function OrderHistoryPage() {
-  const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
+  const { user, isLoading: isUserLoading } = useAuth();
   const router = useRouter();
 
-  const ordersQuery = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
-    return query(collection(firestore, `users/${user.uid}/orders`), orderBy('orderDate', 'desc'));
-  }, [user, firestore]);
+  // In a real app, this would be a custom hook that fetches data from your API
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isOrdersLoading, setIsOrdersLoading] = useState(true);
 
-  const { data: orders, isLoading: isOrdersLoading } = useCollection<Order>(ordersQuery);
+  useEffect(() => {
+    if (user) {
+      // Simulate fetching user-specific orders
+      setIsOrdersLoading(true);
+      setTimeout(() => {
+        setOrders(mockOrders.filter(o => o.userId === user.uid).sort((a,b) => b.orderDate.getTime() - a.orderDate.getTime()));
+        setIsOrdersLoading(false);
+      }, 500);
+    } else if (!isUserLoading) {
+        setIsOrdersLoading(false);
+    }
+  }, [user, isUserLoading]);
 
   const isLoading = isUserLoading || isOrdersLoading;
 

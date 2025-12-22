@@ -1,37 +1,35 @@
-
 'use client';
 
 import { useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection, Timestamp } from 'firebase/firestore';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
 import { Loader2, Package, ArrowLeft, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { mockOrders } from '@/lib/mock-data';
+
+// Mock data fetching. In a real app, this would be an API call.
+const getMockOrderById = (orderId?: string) => {
+  if (!orderId) return undefined;
+  return mockOrders.find(o => o.id === orderId);
+};
+
+const getMockOrderItems = (orderId?: string) => {
+  if (!orderId) return [];
+  // For simplicity, returning a static list. In a real app, this would be specific to the order.
+  return [
+    { id: 'item1', productName: 'Hardcover Notebooks (3-Pack)', quantity: 1, unitPrice: 23985.00 },
+    { id: 'item2', productName: 'Premium Ballpoint Pens (12-Pack)', quantity: 2, unitPrice: 12750.00 },
+  ];
+};
 
 type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 
-type Order = {
-  id: string;
-  orderDate: Timestamp;
-  totalAmount: number;
-  status: OrderStatus;
-  deliveryAddress: string;
-};
-
-type OrderItem = {
-  id: string;
-  productName: string;
-  quantity: number;
-  unitPrice: number;
-};
-
-const formatDateTime = (timestamp: Timestamp) => {
-  if (!timestamp) return 'N/A';
-  return timestamp.toDate().toLocaleString('en-US', {
+const formatDateTime = (date: Date) => {
+  if (!date) return 'N/A';
+  return date.toLocaleString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -81,21 +79,13 @@ export default function OrderDetailsPage() {
   const params = useParams();
   const orderId = params.orderId as string;
 
-  const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
-
-  const orderRef = useMemoFirebase(() => {
-    if (!user || !firestore || !orderId) return null;
-    return doc(firestore, `users/${user.uid}/orders`, orderId);
-  }, [user, firestore, orderId]);
-
-  const itemsRef = useMemoFirebase(() => {
-    if (!orderRef) return null;
-    return collection(orderRef, 'orderItems');
-  }, [orderRef]);
-
-  const { data: order, isLoading: isOrderLoading } = useDoc<Order>(orderRef);
-  const { data: items, isLoading: areItemsLoading } = useCollection<OrderItem>(itemsRef);
+  const { isLoading: isUserLoading } = useAuth();
+  
+  // Mock fetching data
+  const order = useMemo(() => getMockOrderById(orderId), [orderId]);
+  const items = useMemo(() => getMockOrderItems(orderId), [orderId]);
+  const isOrderLoading = false; // Simulate loading completion
+  const areItemsLoading = false;
 
   const isLoading = isUserLoading || isOrderLoading;
 

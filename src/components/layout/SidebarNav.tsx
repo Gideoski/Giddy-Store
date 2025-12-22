@@ -44,7 +44,7 @@ interface SidebarNavProps {
 
 export function SidebarNav({ onLinkClick }: SidebarNavProps) {
   const pathname = usePathname();
-  const { isAdmin, isAuthLoading } = useAdmin();
+  const { isAdmin, isLoading } = useAdmin();
 
   const renderNavItem = (item: { href: string; icon: React.ElementType; label: string }) => (
     <Link key={item.href} href={item.href} passHref>
@@ -71,7 +71,7 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
             </div>
             {navItems.map(renderNavItem)}
           </div>
-          {!isAuthLoading && isAdmin && (
+          {!isLoading && isAdmin && (
             <>
               <Separator className="my-4" />
               <div className="grid items-start gap-2 px-4 text-sm font-medium">

@@ -1,22 +1,27 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useAdmin } from '@/hooks/use-admin';
-import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
 import { Loader2, Inbox } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { useAuth } from '@/components/providers/AuthProvider';
+
+// Mock data, as we removed Firebase
+const mockFeedback = [
+  { id: '1', content: 'This is a great store, but I wish there were more product categories.', email: 'user1@example.com', submittedAt: new Date(Date.now() - 86400000) },
+  { id: '2', content: 'The checkout process was smooth and easy. Thank you!', email: 'user2@example.com', submittedAt: new Date(Date.now() - 172800000) },
+];
 
 type Feedback = {
   id: string;
   content: string;
   email: string;
-  submittedAt: Timestamp;
+  submittedAt: Date;
 };
 
-const formatDateTime = (timestamp: Timestamp) => {
-  if (!timestamp) return 'N/A';
-  return timestamp.toDate().toLocaleString('en-US', {
+const formatDateTime = (date: Date) => {
+  if (!date) return 'N/A';
+  return date.toLocaleString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -31,17 +36,10 @@ const getInitials = (email: string) => {
 };
 
 export default function FeedbackClient() {
-  const { isAdmin, isAuthLoading: isAdminLoading } = useAdmin();
-  const firestore = useFirestore();
+  const { isAdmin, isLoading: isAdminLoading } = useAdmin();
 
-  const feedbackQuery = useMemoFirebase(() => {
-    if (isAdminLoading || !isAdmin || !firestore) {
-      return null;
-    }
-    return query(collection(firestore, 'feedback'), orderBy('submittedAt', 'desc'));
-  }, [firestore, isAdmin, isAdminLoading]);
-
-  const { data: feedback, isLoading: isFeedbackLoading } = useCollection<Feedback>(feedbackQuery);
+  // In a real app without Firebase, you'd fetch this from your own backend API
+  const { data: feedback, isLoading: isFeedbackLoading } = { data: mockFeedback, isLoading: false };
 
   const isLoading = isAdminLoading || (isAdmin && isFeedbackLoading);
 

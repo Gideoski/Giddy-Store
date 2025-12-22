@@ -1,9 +1,8 @@
 'use client';
 
-import { useUser, useAuth } from '@/firebase';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { LoginForm } from '@/components/auth/LoginForm';
 import { Button } from '@/components/ui/button';
-import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -17,14 +16,13 @@ import {
 import { Loader2 } from 'lucide-react';
 
 export default function AccountPage() {
-  const { user, isUserLoading } = useUser();
-  const auth = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      await logout();
       toast({
         title: 'Logged Out',
         description: 'You have been successfully logged out.',
@@ -40,7 +38,7 @@ export default function AccountPage() {
     }
   };
 
-  if (isUserLoading) {
+  if (isLoading) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
