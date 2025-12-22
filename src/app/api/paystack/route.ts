@@ -5,9 +5,9 @@ export async function POST(request: Request) {
   const { email, amount } = await request.json();
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
 
-  if (!secretKey) {
+  if (!secretKey || secretKey === 'your_paystack_secret_key_here') {
     return NextResponse.json(
-      { error: 'Paystack secret key is not configured.' },
+      { error: 'Paystack secret key is not configured or is invalid. Please check your .env file.' },
       { status: 500 }
     );
   }
