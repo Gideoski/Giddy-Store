@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -17,9 +18,15 @@ export default function WelcomePage() {
   return (
     <main className="flex h-screen w-full flex-col items-center justify-center bg-background">
       <div className="animate-fade-in-out">
-        <h1 className="text-5xl font-bold tracking-tighter md:text-7xl">
-          <em className="font-headline italic uppercase text-foreground">BORNWITHSWAGGG</em>
-        </h1>
+        <div className="relative h-40 w-80 md:h-60 md:w-[500px]">
+          <Image 
+            src="/images/BWS logo.jpeg" 
+            alt="BORNWITHSWAGGG" 
+            fill
+            className="object-contain"
+            priority
+          />
+        </div>
       </div>
     </main>
   );

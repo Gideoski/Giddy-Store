@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
   Home,
@@ -64,9 +65,14 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
       <nav className="flex h-full flex-col justify-between py-6">
         <div>
           <div className="grid items-start gap-2 px-4 text-sm font-medium">
-            <div className="mb-4 flex h-16 items-center px-2">
-              <Link href="/home" className="flex items-center gap-2 font-black uppercase italic" onClick={onLinkClick}>
-                <em className="font-headline text-lg text-foreground">BORNWITHSWAGGG</em>
+            <div className="mb-8 flex h-20 items-center px-2">
+              <Link href="/home" className="relative h-12 w-full" onClick={onLinkClick}>
+                <Image 
+                  src="/images/BWS logo.jpeg" 
+                  alt="BORNWITHSWAGGG" 
+                  fill
+                  className="object-contain object-left"
+                />
               </Link>
             </div>
             {navItems.map(renderNavItem)}

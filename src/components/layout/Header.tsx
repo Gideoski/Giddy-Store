@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -33,8 +34,16 @@ export function Header() {
                <SidebarNav onLinkClick={handleLinkClick} />
             </SheetContent>
           </Sheet>
-          <Link href="/home" className="flex items-center text-xl font-black tracking-tighter sm:text-2xl">
-            <em className="font-headline uppercase italic text-foreground">BORNWITHSWAGGG</em>
+          <Link href="/home" className="flex items-center">
+            <div className="relative h-10 w-40">
+              <Image 
+                src="/images/BWS logo.jpeg" 
+                alt="BORNWITHSWAGGG" 
+                fill
+                className="object-contain object-left"
+                priority
+              />
+            </div>
           </Link>
         </div>
 
