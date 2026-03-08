@@ -98,25 +98,34 @@
 
 .brand-shine {
   display: inline-block;
-  /* More dramatic silver/white gradient for better visibility */
+  /* Sea blue metallic gradient: Deep blue edges, cyan-white sharp center glint */
   background: linear-gradient(
     110deg,
-    #94a3b8 30%,
-    #ffffff 45%,
-    #ffffff 55%,
-    #94a3b8 70%
+    #006699 35%,
+    #00ccff 48%,
+    #ffffff 50%,
+    #00ccff 52%,
+    #006699 65%
   );
   background-size: 200% auto;
   color: transparent;
   background-clip: text;
   -webkit-background-clip: text;
-  animation: text-shine 2s linear infinite;
-  /* Increase padding and use negative margin to prevent the italic 'G' from being cut off */
-  padding-right: 0.5em;
-  margin-right: -0.5em;
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.2));
+  animation: text-shine 2.5s linear infinite;
+  /* Prevent italic 'G' from being clipped */
+  padding-right: 0.15em;
+  margin-right: -0.15em;
+  filter: drop-shadow(0 0 1px rgba(0, 168, 232, 0.2));
 }
 
 .dark .brand-shine {
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.1));
+  background: linear-gradient(
+    110deg,
+    #38bdf8 35%,
+    #7dd3fc 48%,
+    #ffffff 50%,
+    #7dd3fc 52%,
+    #38bdf8 65%
+  );
+  filter: drop-shadow(0 0 2px rgba(56, 189, 248, 0.3));
 }
