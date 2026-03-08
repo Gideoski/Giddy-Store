@@ -17,16 +17,19 @@ export default function WelcomePage() {
 
   return (
     <main className="flex h-screen w-full flex-col items-center justify-center bg-background">
-      <div className="animate-fade-in-out">
-        <div className="relative h-40 w-80 md:h-60 md:w-[500px]">
+      <div className="animate-fade-in-out flex flex-col items-center gap-6">
+        <div className="relative h-48 w-48 overflow-hidden rounded-full border-4 border-primary md:h-64 md:w-64">
           <Image 
             src="/images/BWS logo.jpeg" 
-            alt="BORNWITHSWAGGG" 
+            alt="BORNWITHSWAGGG Logo" 
             fill
-            className="object-contain"
+            className="object-cover"
             priority
           />
         </div>
+        <h1 className="text-4xl font-black italic tracking-tighter text-foreground md:text-6xl">
+          BORNWITHSWAGGG
+        </h1>
       </div>
     </main>
   );

@@ -65,14 +65,19 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
       <nav className="flex h-full flex-col justify-between py-6">
         <div>
           <div className="grid items-start gap-2 px-4 text-sm font-medium">
-            <div className="mb-8 flex h-20 items-center px-2">
-              <Link href="/home" className="relative h-12 w-full" onClick={onLinkClick}>
-                <Image 
-                  src="/images/BWS logo.jpeg" 
-                  alt="BORNWITHSWAGGG" 
-                  fill
-                  className="object-contain object-left"
-                />
+            <div className="mb-8 flex flex-col items-center justify-center gap-4 px-2">
+              <Link href="/home" className="flex flex-col items-center gap-2" onClick={onLinkClick}>
+                <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-primary">
+                  <Image 
+                    src="/images/BWS logo.jpeg" 
+                    alt="BWS Logo" 
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <span className="text-xl font-black italic tracking-tighter text-foreground">
+                  BORNWITHSWAGGG
+                </span>
               </Link>
             </div>
             {navItems.map(renderNavItem)}
