@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -35,16 +34,7 @@ export function Header() {
             </SheetContent>
           </Sheet>
           <Link href="/home" className="flex items-center gap-2">
-            <div className="relative h-10 w-10 overflow-hidden rounded-full border">
-              <Image 
-                src="/images/BWS logo.jpeg" 
-                alt="BWS Logo" 
-                fill
-                className="object-cover"
-                priority
-              />
-            </div>
-            <span className="animate-text-glow hidden text-xl font-black italic tracking-tighter text-foreground sm:block">
+            <span className="animate-text-glow text-xl font-black italic tracking-tighter text-foreground">
               BORNWITHSWAGGG
             </span>
           </Link>
