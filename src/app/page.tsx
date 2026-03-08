@@ -16,9 +16,11 @@ export default function WelcomePage() {
 
   return (
     <main className="flex h-screen w-full flex-col items-center justify-center bg-background">
-      <h1 className="animate-fade-in-out text-5xl font-bold tracking-tighter md:text-7xl">
-        <em className="font-headline italic uppercase">BORNWITHSWAGGG 🔥</em>
-      </h1>
+      <div className="animate-fade-in-out">
+        <h1 className="text-5xl font-bold tracking-tighter md:text-7xl">
+          <em className="font-headline italic uppercase brand-shine">BORNWITHSWAGGG 🔥</em>
+        </h1>
+      </div>
     </main>
   );
 }
