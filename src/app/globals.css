@@ -97,6 +97,7 @@
 }
 
 .brand-shine {
+  display: inline-block;
   background: linear-gradient(
     to right,
     hsl(var(--foreground)) 20%,
@@ -110,4 +111,6 @@
   background-clip: text;
   -webkit-background-clip: text;
   animation: text-shine 4s linear infinite;
+  padding-right: 0.1em;
+  margin-right: -0.1em;
 }
