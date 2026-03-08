@@ -27,7 +27,7 @@ export default function WelcomePage() {
             priority
           />
         </div>
-        <h1 className="text-4xl font-black italic tracking-tighter text-foreground md:text-6xl">
+        <h1 className="animate-text-glow text-4xl font-black italic tracking-tighter text-foreground md:text-6xl">
           BORNWITHSWAGGG
         </h1>
       </div>

@@ -83,6 +83,19 @@
   }
 }
 
+@keyframes glow {
+  from {
+    text-shadow: 0 0 4px hsl(var(--foreground)), 0 0 8px hsl(var(--foreground));
+  }
+  to {
+    text-shadow: 0 0 12px hsl(var(--foreground)), 0 0 24px hsl(var(--foreground));
+  }
+}
+
 .animate-fade-in-out {
   animation: fade-in-out 5s ease-in-out forwards;
+}
+
+.animate-text-glow {
+  animation: glow 2s ease-in-out infinite alternate;
 }

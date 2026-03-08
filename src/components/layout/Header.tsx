@@ -44,7 +44,7 @@ export function Header() {
                 priority
               />
             </div>
-            <span className="hidden text-xl font-black italic tracking-tighter text-foreground sm:block">
+            <span className="animate-text-glow hidden text-xl font-black italic tracking-tighter text-foreground sm:block">
               BORNWITHSWAGGG
             </span>
           </Link>

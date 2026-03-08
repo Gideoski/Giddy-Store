@@ -75,7 +75,7 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
                     className="object-cover"
                   />
                 </div>
-                <span className="text-xl font-black italic tracking-tighter text-foreground">
+                <span className="animate-text-glow text-xl font-black italic tracking-tighter text-foreground">
                   BORNWITHSWAGGG
                 </span>
               </Link>
