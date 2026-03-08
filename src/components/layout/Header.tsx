@@ -33,7 +33,7 @@ export function Header() {
                <SidebarNav onLinkClick={handleLinkClick} />
             </SheetContent>
           </Sheet>
-          <Link href="/home" className="text-xl font-black tracking-tighter sm:text-2xl">
+          <Link href="/home" className="flex items-center text-xl font-black tracking-tighter sm:text-2xl">
             <em className="font-headline uppercase italic brand-shine">BORNWITHSWAGGG</em>
           </Link>
         </div>
