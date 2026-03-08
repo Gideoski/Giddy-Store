@@ -66,7 +66,7 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
           <div className="grid items-start gap-2 px-4 text-sm font-medium">
             <div className="mb-4 flex h-16 items-center px-2">
               <Link href="/home" className="flex items-center gap-2 font-black uppercase italic" onClick={onLinkClick}>
-                <em className="font-headline text-lg brand-shine">BORNWITHSWAGGG</em>
+                <em className="font-headline text-lg brand-shine">BORNWITHSWAGGG 🔥</em>
               </Link>
             </div>
             {navItems.map(renderNavItem)}
