@@ -101,9 +101,9 @@
   background: linear-gradient(
     to right,
     hsl(var(--foreground)) 20%,
-    hsl(var(--muted-foreground)) 40%,
-    hsl(var(--foreground)) 50%,
-    hsl(var(--muted-foreground)) 60%,
+    #ff0000 40%,
+    #ff4d4d 50%,
+    #ff0000 60%,
     hsl(var(--foreground)) 80%
   );
   background-size: 200% auto;
@@ -111,6 +111,6 @@
   background-clip: text;
   -webkit-background-clip: text;
   animation: text-shine 4s linear infinite;
-  padding-right: 0.1em;
-  margin-right: -0.1em;
+  padding-right: 0.15em;
+  margin-right: -0.15em;
 }
