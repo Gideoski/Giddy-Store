@@ -34,7 +34,7 @@ export function Header() {
             </SheetContent>
           </Sheet>
           <Link href="/home" className="flex items-center text-xl font-black tracking-tighter sm:text-2xl">
-            <em className="font-headline uppercase italic brand-shine">BORNWITHSWAGGG</em>
+            <em className="font-headline uppercase italic text-foreground">BORNWITHSWAGGG</em>
           </Link>
         </div>
 
