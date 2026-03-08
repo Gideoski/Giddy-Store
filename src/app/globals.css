@@ -101,9 +101,9 @@
   background: linear-gradient(
     to right,
     hsl(var(--foreground)) 20%,
-    #ff0000 40%,
-    #ff4d4d 50%,
-    #ff0000 60%,
+    hsl(var(--primary)) 40%,
+    #ffffff 50%,
+    hsl(var(--primary)) 60%,
     hsl(var(--foreground)) 80%
   );
   background-size: 200% auto;

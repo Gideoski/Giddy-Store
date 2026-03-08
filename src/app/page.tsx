@@ -18,7 +18,7 @@ export default function WelcomePage() {
     <main className="flex h-screen w-full flex-col items-center justify-center bg-background">
       <div className="animate-fade-in-out">
         <h1 className="text-5xl font-bold tracking-tighter md:text-7xl">
-          <em className="font-headline italic uppercase brand-shine">BORNWITHSWAGGG 🔥</em>
+          <em className="font-headline italic uppercase brand-shine">BORNWITHSWAGGG</em>
         </h1>
       </div>
     </main>
