@@ -1,40 +1,40 @@
 {
   "placeholderImages": [
     {
-      "id": "notebooks",
-      "description": "A stack of colorful notebooks.",
-      "imageUrl": "https://images.unsplash.com/photo-1651491634583-5f4d56404c61?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxub3RlYm9va3MlMjBzY2hvb2x8ZW58MHx8fHwxNzY1ODI0MjM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "notebooks school"
+      "id": "hoodie",
+      "description": "Premium oversized black streetwear hoodie.",
+      "imageUrl": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHJlZXR3ZWFyJTIwaG9vZGllfGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "streetwear hoodie"
     },
     {
-      "id": "pens",
-      "description": "A cup full of various pens and pencils.",
-      "imageUrl": "https://images.unsplash.com/photo-1648323140660-e070104b9912?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZW5zJTIwcGVuY2lsc3xlbnwwfHx8fDE3NjU4MjQyMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "pens pencils"
+      "id": "tshirt",
+      "description": "Graphic boxy t-shirt with vintage vibes.",
+      "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHJlZXR3ZWFyJTIwdHNoaXJ0fGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "streetwear tshirt"
     },
     {
-      "id": "math_set",
-      "description": "A geometry set with compass and protractor.",
-      "imageUrl": "https://images.unsplash.com/photo-1746468658969-6a7b51a294e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxnZW9tZXRyeSUyMG1hdGh8ZW58MHx8fHwxNzY1ODI0MjM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "geometry math"
+      "id": "pants",
+      "description": "Multi-pocket cargo pants in olive green.",
+      "imageUrl": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjYXJnbyUyMHBhbnRzfGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cargo pants"
     },
     {
-      "id": "school_bag",
-      "description": "A stylish and durable school backpack.",
-      "imageUrl": "https://images.unsplash.com/photo-1535982330050-f1c2fb79ff78?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiYWNrcGFjayUyMHNjaG9vbHxlbnwwfHx8fDE3NjU4MjQyMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "backpack school"
+      "id": "cap",
+      "description": "Embroidered trucker hat with mesh back.",
+      "imageUrl": "https://images.unsplash.com/photo-1588850561447-417f3378d4d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0cnVja2VyJTIwaGF0fGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "trucker hat"
     },
     {
-      "id": "books",
-      "description": "A pile of textbooks for different subjects.",
-      "imageUrl": "https://images.unsplash.com/photo-1604866830893-c13cafa515d5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxib29rcyUyMGxpYnJhcnl8ZW58MHx8fHwxNzY1Nzg3MzMxfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "books library"
+      "id": "jacket",
+      "description": "Vintage wash denim jacket with distressed details.",
+      "imageUrl": "https://images.unsplash.com/photo-1576871333020-003661201538?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkZW5pbSUyMGphY2tldHxlbnwwfHx8fDE3NjU4MzIwMDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "denim jacket"
     },
     {
-      "id": "accessories",
-      "description": "A collection of school accessories including erasers, rulers, and sharpeners.",
-      "imageUrl": "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzY2hvb2wlMjBzdXBwbGllc3xlbnwwfHx8fDE3NjU3MzEzNzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "school supplies"
+      "id": "bag",
+      "description": "Canvas tote bag with bold BWS branding.",
+      "imageUrl": "https://images.unsplash.com/photo-1544816153-12ad5d7133a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0b3RlJTIwYmFnfGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tote bag"
     }
   ]
 }

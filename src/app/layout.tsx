@@ -9,8 +9,8 @@ import { AuthProvider } from '@/components/providers/AuthProvider';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'GiddyStore',
-  description: 'Your one-stop shop for school materials.',
+  title: 'BORNWITHSWAGGG',
+  description: 'Premium streetwear and urban fashion.',
 };
 
 export default function RootLayout({
