@@ -19,6 +19,15 @@ function VerifyPaymentContent() {
   useEffect(() => {
     const reference = searchParams.get('reference');
     const trxref = searchParams.get('trxref');
+    const existingOrderId = searchParams.get('orderId');
+
+    // If we already have an orderId (e.g. from dummy flow), skip verification
+    if (existingOrderId) {
+      setStatus('success');
+      setMessage('Your order has been placed successfully!');
+      setOrderId(existingOrderId);
+      return;
+    }
 
     const finalRef = reference || trxref;
 
@@ -56,12 +65,7 @@ function VerifyPaymentContent() {
       }
     };
     
-    // For dummy payments in dev/demo mode
-    if (finalRef === 'dummy-payment-ref') {
-        verifyOnServer();
-    } else {
-        verifyOnServer();
-    }
+    verifyOnServer();
   }, [searchParams, toast]);
 
   const copyToClipboard = () => {

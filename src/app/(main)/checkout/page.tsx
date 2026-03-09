@@ -132,7 +132,8 @@ export default function CheckoutPage() {
         
         if (response.ok && result.success) {
             clearCart();
-            router.push(`/verify-payment?reference=dummy-payment-ref&status=success`);
+            // Pass the orderId directly to the verify-payment page to skip redundant verification
+            router.push(`/verify-payment?orderId=${result.orderId}&status=success`);
         } else {
             throw new Error(result.error || 'Failed to create dummy order.');
         }
