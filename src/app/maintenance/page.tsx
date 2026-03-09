@@ -1,14 +1,9 @@
-
 'use client';
 
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
 import { Hammer } from 'lucide-react';
 
 export default function MaintenancePage() {
-  const router = useRouter();
-
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-6 text-center">
       <div className="flex flex-col items-center gap-8 max-w-md">
@@ -35,14 +30,6 @@ export default function MaintenancePage() {
             Check back with us shortly!
           </p>
         </div>
-
-        <Button 
-          variant="outline" 
-          onClick={() => router.push('/login')}
-          className="font-bold uppercase tracking-widest text-xs"
-        >
-          Admin Login
-        </Button>
       </div>
     </main>
   );
