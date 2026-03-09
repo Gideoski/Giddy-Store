@@ -26,12 +26,43 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import { products } from '@/lib/products';
+import { products as initialProducts } from '@/lib/products';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminProductsPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [products, setProducts] = useState(initialProducts);
+  const { toast } = useToast();
+
+  const filteredProducts = products.filter(p => 
+    p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.category.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleDelete = (id: string) => {
+    setProducts(prev => prev.filter(p => p.id !== id));
+    toast({
+      title: "Product Deleted",
+      description: "The product has been removed from your inventory.",
+      variant: "destructive"
+    });
+  };
+
+  const handleAddProduct = () => {
+    toast({
+      title: "Mock Action",
+      description: "In a real app, this would open a product creation form.",
+    });
+  };
+
+  const handleEdit = (name: string) => {
+    toast({
+      title: "Edit Product",
+      description: `Opening editor for ${name}...`,
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -40,7 +71,7 @@ export default function AdminProductsPage() {
           <h1 className="text-3xl font-bold tracking-tight">Products</h1>
           <p className="text-muted-foreground">Manage your store's inventory and details.</p>
         </div>
-        <Button className="gap-2">
+        <Button className="gap-2" onClick={handleAddProduct}>
           <Plus className="h-4 w-4" /> Add Product
         </Button>
       </div>
@@ -55,7 +86,7 @@ export default function AdminProductsPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <Button variant="outline" className="gap-2">
+        <Button variant="outline" className="gap-2" onClick={() => toast({ title: "Filters", description: "Filter dialog would appear here." })}>
           <Filter className="h-4 w-4" /> Filter
         </Button>
       </div>
@@ -74,9 +105,8 @@ export default function AdminProductsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {products.map((product) => {
+            {filteredProducts.map((product) => {
               const placeholder = PlaceHolderImages.find(p => p.id === product.imageId);
-              const isLowStock = false; // Mock
               return (
                 <TableRow key={product.id}>
                   <TableCell>
@@ -106,10 +136,10 @@ export default function AdminProductsPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="gap-2">
+                        <DropdownMenuItem className="gap-2" onClick={() => handleEdit(product.name)}>
                           <Edit className="h-4 w-4" /> Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2 text-destructive">
+                        <DropdownMenuItem className="gap-2 text-destructive" onClick={() => handleDelete(product.id)}>
                           <Trash2 className="h-4 w-4" /> Delete
                         </DropdownMenuItem>
                       </DropdownMenuContent>

@@ -15,7 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Save, Shield, CreditCard, Truck, Store } from 'lucide-react';
+import { Save, Shield, CreditCard, Truck, Store, Plus } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
@@ -30,6 +31,13 @@ export default function AdminSettingsPage() {
         description: "Your store configuration has been updated successfully.",
       });
     }, 1000);
+  };
+
+  const handleAddZone = () => {
+    toast({
+      title: "Add Shipping Zone",
+      description: "Opening shipping configuration modal...",
+    });
   };
 
   return (
@@ -100,6 +108,11 @@ export default function AdminSettingsPage() {
                 <Input type="password" value="pk_live_xxxxxxxxxxxxxxxxxxxxxx" readOnly />
               </div>
             </CardContent>
+            <CardFooter className="border-t pt-6">
+              <Button onClick={handleSave} disabled={isSaving} className="gap-2">
+                <Save className="h-4 w-4" /> Save Configuration
+              </Button>
+            </CardFooter>
           </Card>
         </TabsContent>
 
@@ -121,10 +134,36 @@ export default function AdminSettingsPage() {
                 </div>
                 <div className="flex items-center justify-between p-3 border rounded-md bg-green-500/10 border-green-500/20">
                   <span className="font-medium">Free Shipping (Orders over ₦100k)</span>
-                  <Badge variant="default">Enabled</Badge>
+                  <Badge variant="default" className="bg-green-600">Enabled</Badge>
                 </div>
               </div>
-              <Button variant="outline" className="w-full">Add Shipping Zone</Button>
+              <Button variant="outline" className="w-full gap-2" onClick={handleAddZone}>
+                <Plus className="h-4 w-4" /> Add Shipping Zone
+              </Button>
+            </CardContent>
+            <CardFooter className="border-t pt-6">
+              <Button onClick={handleSave} disabled={isSaving} className="gap-2">
+                <Save className="h-4 w-4" /> Save Shipping Settings
+              </Button>
+            </CardFooter>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="security">
+          <Card>
+            <CardHeader>
+              <CardTitle>Security Settings</CardTitle>
+              <CardDescription>Manage administrative access and roles.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+               <div className="grid gap-2">
+                <Label>Two-Factor Authentication</Label>
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                   <p className="text-sm text-muted-foreground">Add an extra layer of security to your account.</p>
+                   <Switch />
+                </div>
+              </div>
+              <Button variant="outline" className="w-full" onClick={() => toast({ title: "Passwords", description: "Password change dialog requested." })}>Change Admin Password</Button>
             </CardContent>
           </Card>
         </TabsContent>

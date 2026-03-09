@@ -26,8 +26,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { 
-  BarChart, 
-  Bar, 
   XAxis, 
   YAxis, 
   CartesianGrid, 
@@ -36,6 +34,7 @@ import {
   AreaChart,
   Area
 } from 'recharts';
+import { useRouter } from 'next/navigation';
 
 const chartData = [
   { name: 'Mon', sales: 4000 },
@@ -62,6 +61,8 @@ const recentOrders = [
 ];
 
 export default function AdminDashboardOverview() {
+  const router = useRouter();
+
   return (
     <div className="space-y-8">
       <div>
@@ -134,7 +135,13 @@ export default function AdminDashboardOverview() {
                   <Badge variant="outline" className="text-destructive font-bold">{item.stock} left</Badge>
                 </div>
               ))}
-              <Button variant="ghost" className="w-full text-xs" onClick={() => {}}>View All Inventory</Button>
+              <Button 
+                variant="ghost" 
+                className="w-full text-xs" 
+                onClick={() => router.push('/admin/products')}
+              >
+                View All Inventory
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -146,7 +153,12 @@ export default function AdminDashboardOverview() {
             <CardTitle>Recent Orders</CardTitle>
             <CardDescription>Most recent customer purchases.</CardDescription>
           </div>
-          <Button variant="outline" size="sm" className="gap-2">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="gap-2"
+            onClick={() => router.push('/admin/orders')}
+          >
             View All <ArrowUpRight className="h-4 w-4" />
           </Button>
         </CardHeader>
@@ -162,7 +174,7 @@ export default function AdminDashboardOverview() {
             </TableHeader>
             <TableBody>
               {recentOrders.map((order) => (
-                <TableRow key={order.id}>
+                <TableRow key={order.id} className="cursor-pointer hover:bg-muted/50" onClick={() => router.push('/admin/orders')}>
                   <TableCell className="font-mono text-xs">{order.id}</TableCell>
                   <TableCell>{order.customer}</TableCell>
                   <TableCell>

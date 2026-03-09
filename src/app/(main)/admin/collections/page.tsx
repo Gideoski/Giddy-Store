@@ -27,8 +27,10 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
-const mockCollections = [
+const initialCollections = [
   { id: 'col_1', name: 'New Arrivals', description: 'The latest drops from BWS.', count: 12, status: 'Active' },
   { id: 'col_2', name: 'Best Sellers', description: 'Our most popular pieces.', count: 8, status: 'Active' },
   { id: 'col_3', name: 'Summer Essentials', description: 'Lightweight fabrics for the heat.', count: 15, status: 'Archived' },
@@ -37,10 +39,29 @@ const mockCollections = [
 
 export default function AdminCollectionsPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [collections, setCollections] = useState(initialCollections);
+  const { toast } = useToast();
+  const router = useRouter();
 
-  const filteredCollections = mockCollections.filter(c => 
+  const filteredCollections = collections.filter(c => 
     c.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const handleDelete = (id: string) => {
+    setCollections(prev => prev.filter(c => c.id !== id));
+    toast({
+      title: "Collection Removed",
+      description: "The collection has been deleted.",
+      variant: "destructive"
+    });
+  };
+
+  const handleCreate = () => {
+    toast({
+      title: "Create Collection",
+      description: "In a real app, this would open the collection builder.",
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -49,7 +70,7 @@ export default function AdminCollectionsPage() {
           <h1 className="text-3xl font-bold tracking-tight">Collections</h1>
           <p className="text-muted-foreground">Group your products into curated categories.</p>
         </div>
-        <Button className="gap-2">
+        <Button className="gap-2" onClick={handleCreate}>
           <Plus className="h-4 w-4" /> Create Collection
         </Button>
       </div>
@@ -96,7 +117,12 @@ export default function AdminCollectionsPage() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
-                    <Button variant="ghost" size="icon" title="View on Store">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      title="View on Store"
+                      onClick={() => router.push('/products')}
+                    >
                       <ExternalLink className="h-4 w-4" />
                     </Button>
                     <DropdownMenu>
@@ -106,13 +132,13 @@ export default function AdminCollectionsPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="gap-2">
+                        <DropdownMenuItem className="gap-2" onClick={() => toast({ title: "Edit", description: `Editing ${collection.name}...` })}>
                           <Edit className="h-4 w-4" /> Edit Details
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2">
+                        <DropdownMenuItem className="gap-2" onClick={() => toast({ title: "Manage", description: "Opening product selection..." })}>
                           <Layers className="h-4 w-4" /> Manage Products
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2 text-destructive">
+                        <DropdownMenuItem className="gap-2 text-destructive" onClick={() => handleDelete(collection.id)}>
                           <Trash2 className="h-4 w-4" /> Delete Collection
                         </DropdownMenuItem>
                       </DropdownMenuContent>
