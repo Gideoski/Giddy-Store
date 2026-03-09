@@ -20,11 +20,20 @@ export const products: Product[] = [
     status: 'In Stock' 
   },
   { 
-    id: 'prod_polo_group', 
+    id: 'prod_lv1_polo', 
     name: 'BWS  LV1  POLO', 
     price: 32000, 
     description: '', 
-    imageIds: ['polo-1', 'polo-2', 'polo-3'], 
+    imageIds: ['polo-1'], 
+    category: 'Tops', 
+    status: 'In Stock' 
+  },
+  { 
+    id: 'prod_bws_polo', 
+    name: 'BWS POLO', 
+    price: 32000, 
+    description: '', 
+    imageIds: ['polo-2', 'polo-3'], 
     category: 'Tops', 
     status: 'In Stock' 
   },
