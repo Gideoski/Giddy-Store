@@ -1,49 +1,37 @@
-
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
-import { useState, useMemo, useCallback } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { products } from '@/lib/products';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/components/providers/CartProvider';
-import { ShoppingCart, ArrowLeft, Check, Zap, Ban, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ShoppingCart, ArrowLeft, Check, Zap, Ban } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import useEmblaCarousel from 'embla-carousel-react';
 
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 
 export default function ProductDetailPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const { addToCart } = useCart();
   const [selectedSize, setSelectedSize] = useState<string>('');
 
   const productId = params.productId as string;
+  const versionParam = searchParams.get('v');
+  const versionIndex = versionParam !== null ? parseInt(versionParam, 10) : 0;
+
   const product = useMemo(() => products.find(p => p.id === productId), [productId]);
-  
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
 
-  const scrollPrev = useCallback(() => {
-    if (emblaApi) emblaApi.scrollPrev();
-  }, [emblaApi]);
-
-  const scrollNext = useCallback(() => {
-    if (emblaApi) emblaApi.scrollNext();
-  }, [emblaApi]);
-
-  const allImageIds = useMemo(() => {
-    if (!product) return [];
-    if (product.imageIds && product.imageIds.length > 0) return product.imageIds;
-    if (product.imageId) return [product.imageId];
-    return [];
-  }, [product]);
-
-  const productImages = useMemo(() => {
-    return allImageIds.map(id => PlaceHolderImages.find(p => p.id === id)).filter(Boolean);
-  }, [allImageIds]);
+  const selectedImage = useMemo(() => {
+    if (!product) return null;
+    const imageIds = product.imageIds || (product.imageId ? [product.imageId] : []);
+    const id = imageIds[versionIndex] || imageIds[0];
+    return PlaceHolderImages.find(p => p.id === id);
+  }, [product, versionIndex]);
 
   if (!product) {
     return (
@@ -80,46 +68,21 @@ export default function ProductDetailPage() {
       </Button>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-xl border bg-accent/50 group">
-          {productImages.length > 1 ? (
-            <div className="h-full w-full overflow-hidden" ref={emblaRef}>
-              <div className="flex h-full">
-                {productImages.map((img, idx) => (
-                  <div className="relative h-full w-full flex-[0_0_100%]" key={idx}>
-                    <Image
-                      src={img!.imageUrl}
-                      alt={product.name}
-                      fill
-                      className={cn("object-cover", isSoldOut && "grayscale-[0.3]")}
-                      priority={idx === 0}
-                      data-ai-hint={img!.imageHint}
-                    />
-                  </div>
-                ))}
-              </div>
-              <button
-                onClick={scrollPrev}
-                className="absolute left-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <ChevronLeft className="h-6 w-6" />
-              </button>
-              <button
-                onClick={scrollNext}
-                className="absolute right-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <ChevronRight className="h-6 w-6" />
-              </button>
-            </div>
-          ) : productImages.length === 1 ? (
+        <div className="relative aspect-square overflow-hidden rounded-xl border bg-accent/50">
+          {selectedImage ? (
             <Image
-              src={productImages[0]!.imageUrl}
+              src={selectedImage.imageUrl}
               alt={product.name}
               fill
               className={cn("object-cover", isSoldOut && "grayscale-[0.3]")}
               priority
-              data-ai-hint={productImages[0]!.imageHint}
+              data-ai-hint={selectedImage.imageHint}
             />
-          ) : null}
+          ) : (
+            <div className="flex h-full items-center justify-center text-muted-foreground">
+              No Image Available
+            </div>
+          )}
           
           {isSoldOut && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">

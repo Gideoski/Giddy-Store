@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +20,19 @@ interface ProductCardProps {
 export function ProductCard({ product, showAddToCart = false }: ProductCardProps) {
   const isSoldOut = product.status === 'Sold Out';
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on('select', onSelect);
+    emblaApi.on('reInit', onSelect);
+  }, [emblaApi, onSelect]);
 
   const scrollPrev = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -52,7 +65,7 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
   };
 
   return (
-    <Link href={`/products/${product.id}`}>
+    <Link href={`/products/${product.id}?v=${selectedIndex}`}>
       <Card className={cn(
         "flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-xl bg-accent border-none rounded-none",
         isSoldOut && "opacity-75"
