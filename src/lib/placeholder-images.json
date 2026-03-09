@@ -107,6 +107,18 @@
       "description": "BWS TEES 2",
       "imageUrl": "/images/BWS TEES 2.jpeg",
       "imageHint": "streetwear tee"
+    },
+    {
+      "id": "tees-3",
+      "description": "BWS TEES 3",
+      "imageUrl": "/images/BWS TEES 3.jpeg",
+      "imageHint": "streetwear tee"
+    },
+    {
+      "id": "tees-4",
+      "description": "BWS TEES 4",
+      "imageUrl": "/images/BWS TEES 4.jpeg",
+      "imageHint": "streetwear tee"
     }
   ]
 }

@@ -20,4 +20,6 @@ export const products: Product[] = [
   { id: 'prod_016', name: 'BWS Starface Alt', price: 20000, description: '', imageId: 'starface-alt', category: 'Tops', status: 'In Stock' },
   { id: 'prod_017', name: 'BWS Essential Tees', price: 18000, description: '', imageId: 'tees-1', category: 'Tops', status: 'In Stock' },
   { id: 'prod_018', name: 'BWS Essential Tees v2', price: 18000, description: '', imageId: 'tees-2', category: 'Tops', status: 'In Stock' },
+  { id: 'prod_019', name: 'BWS Essential Tees v3', price: 18000, description: '', imageId: 'tees-3', category: 'Tops', status: 'In Stock' },
+  { id: 'prod_020', name: 'BWS Essential Tees v4', price: 18000, description: '', imageId: 'tees-4', category: 'Tops', status: 'In Stock' },
 ];
