@@ -95,7 +95,7 @@ export default function ProductDetailPage() {
 
         <div className="flex flex-col gap-6">
           <div className="space-y-2">
-            <h1 className="text-4xl font-black italic tracking-tighter text-foreground uppercase">
+            <h1 className="text-4xl font-black italic tracking-tight text-foreground uppercase">
               {product.name}
             </h1>
             <div className="flex items-center gap-4">
