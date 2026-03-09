@@ -69,17 +69,19 @@ export default function AdminProductsPage() {
   };
 
   const handleToggleStatus = (id: string) => {
-    setProducts(prev => prev.map(p => {
-      if (p.id === id) {
-        const newStatus = p.status === 'Sold Out' ? 'In Stock' : 'Sold Out';
-        toast({
-          title: "Status Updated",
-          description: `${p.name} is now ${newStatus}.`,
-        });
-        return { ...p, status: newStatus };
-      }
-      return p;
-    }));
+    const product = products.find(p => p.id === id);
+    if (!product) return;
+
+    const nextStatus = product.status === 'Sold Out' ? 'In Stock' : 'Sold Out';
+    
+    setProducts(prev => prev.map(p => 
+      p.id === id ? { ...p, status: nextStatus } : p
+    ));
+
+    toast({
+      title: "Status Updated",
+      description: `${product.name} is now ${nextStatus}.`,
+    });
   };
 
   const handleOpenAddDialog = () => {
