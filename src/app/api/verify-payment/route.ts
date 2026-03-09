@@ -21,7 +21,6 @@ async function createOrderMock(
 
   const orderId = generateOrderId();
 
-  // This is now a mock function. In a real app, you'd save this to Firestore.
   console.log('--- MOCK ORDER CREATION ---');
   console.log('Order ID:', orderId);
   console.log('User ID:', userId || 'Guest');
@@ -35,7 +34,6 @@ async function createOrderMock(
 }
 
 
-// The main POST handler for this route
 export async function POST(request: Request) {
   const { reference, isDummy, checkoutData } = await request.json();
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
@@ -44,7 +42,7 @@ export async function POST(request: Request) {
       try {
         const { userId, cartItems, deliveryInfo, total } = checkoutData;
         const orderId = await createOrderMock(userId, cartItems, deliveryInfo, total, reference);
-        return NextResponse.json({ success: true, message: 'Dummy order created successfully!', orderId });
+        return NextResponse.json({ success: true, message: 'Order created successfully!', orderId });
       } catch (error: any) {
         console.error('Dummy order creation failed:', error);
         return NextResponse.json({ error: error.message || 'An internal server error occurred.' }, { status: 500 });
@@ -57,7 +55,6 @@ export async function POST(request: Request) {
   }
 
   try {
-    // 1. Verify the transaction with Paystack
     const verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${reference}`, {
       method: 'GET',
       headers: {
@@ -71,13 +68,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Payment verification failed.' }, { status: 402 });
     }
 
-    // 2. Extract metadata and create the order (mocked)
     const { metadata } = verifyData.data;
     const { userId, cartItems, deliveryInfo, total } = metadata;
 
     const orderId = await createOrderMock(userId, cartItems, deliveryInfo, total, reference);
 
-    // 3. Return a success response
     return NextResponse.json({ success: true, message: 'Your order has been placed successfully!', orderId });
 
   } catch (error: any) {

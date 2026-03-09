@@ -9,7 +9,7 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 
 export function SignupForm() {
   const { signup } = useAuth();
@@ -38,7 +38,7 @@ export function SignupForm() {
       
       toast({
         title: 'Account Created',
-        description: 'Your account has been successfully created.',
+        description: 'Your account has been successfully created. Welcome to the BWS family.',
       });
       router.push(redirect);
     } catch (err: any) {
@@ -48,20 +48,30 @@ export function SignupForm() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
-      <Card className="mx-auto w-full max-w-sm">
+    <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center p-4">
+      <div className="mb-6 w-full max-w-sm">
+        <Button 
+          variant="ghost" 
+          onClick={() => router.push('/home')} 
+          className="flex items-center gap-2 font-bold uppercase italic text-xs tracking-widest"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to Store
+        </Button>
+      </div>
+
+      <Card className="mx-auto w-full max-w-sm border-2">
         <CardHeader>
-          <CardTitle className="text-2xl">Sign Up</CardTitle>
-          <CardDescription>Enter your information to create an account</CardDescription>
+          <CardTitle className="text-3xl font-black italic uppercase tracking-tighter">Sign Up</CardTitle>
+          <CardDescription>Join the community and manage your orders effortlessly.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignup} className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest">Email</Label>
+              <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} className="font-medium" />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" size="sm" className="text-[10px] font-bold uppercase tracking-widest">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -69,7 +79,7 @@ export function SignupForm() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pr-10"
+                  className="pr-10 font-medium"
                 />
                 <Button
                   type="button"
@@ -87,7 +97,7 @@ export function SignupForm() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="confirm-password">Confirm Password</Label>
+              <Label htmlFor="confirm-password" size="sm" className="text-[10px] font-bold uppercase tracking-widest">Confirm Password</Label>
               <div className="relative">
                 <Input
                   id="confirm-password"
@@ -95,7 +105,7 @@ export function SignupForm() {
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="pr-10"
+                  className="pr-10 font-medium"
                 />
                 <Button
                   type="button"
@@ -112,14 +122,14 @@ export function SignupForm() {
                 </Button>
               </div>
             </div>
-            {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-            <Button type="submit" className="w-full">
-              Create an account
+            {error && <p className="text-xs font-bold text-destructive uppercase tracking-tight">{error}</p>}
+            <Button type="submit" className="w-full font-bold uppercase italic h-12">
+              Create Account
             </Button>
           </form>
-          <div className="mt-4 text-center text-sm">
+          <div className="mt-6 text-center text-xs font-bold uppercase tracking-widest">
             Already have an account?{' '}
-            <Link href={redirect !== '/home' ? `/login?redirect=${redirect}` : '/login'} className="underline">
+            <Link href={redirect !== '/home' ? `/login?redirect=${redirect}` : '/login'} className="text-foreground underline underline-offset-4">
               Login
             </Link>
           </div>

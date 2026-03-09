@@ -15,10 +15,11 @@ import {
   HelpWithFAQInput,
   helpWithFAQ,
 } from '@/ai/flows/help-user-with-faq';
-import { Loader2, Send, User, Bot } from 'lucide-react';
+import { Loader2, Send, User, Bot, ArrowLeft } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useRouter } from 'next/navigation';
 
 type Message = {
   role: 'user' | 'bot';
@@ -26,6 +27,7 @@ type Message = {
 };
 
 export default function HelpPage() {
+  const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -68,22 +70,32 @@ export default function HelpPage() {
 
   return (
     <div className="container mx-auto flex h-[calc(100vh-8rem)] max-h-[700px] max-w-2xl flex-col">
-      <Card className="flex flex-1 flex-col">
+      <div className="mb-4">
+        <Button 
+          variant="ghost" 
+          onClick={() => router.back()} 
+          className="flex items-center gap-2 font-bold uppercase italic text-xs tracking-widest"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back
+        </Button>
+      </div>
+
+      <Card className="flex flex-1 flex-col overflow-hidden">
         <CardHeader className="text-center">
-          <CardTitle>Chat with our Assistant</CardTitle>
+          <CardTitle className="text-2xl font-black italic uppercase tracking-tighter">BWS Assistant</CardTitle>
           <CardDescription>
-            Ask me anything! I&apos;m here to help you with your questions.
+            Ask me anything! I&apos;m here to help you with your order, the drip, and more.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex-1 overflow-hidden">
           <ScrollArea className="h-full" ref={scrollAreaRef}>
             <div className="space-y-4 pr-4">
               {messages.length === 0 ? (
-                 <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-12 text-center h-full">
+                 <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-12 text-center h-full bg-muted/10">
                     <Bot className="mx-auto h-12 w-12 text-muted-foreground" />
-                    <h3 className="mt-4 text-xl font-semibold">Start a Conversation</h3>
+                    <h3 className="mt-4 text-xl font-bold italic uppercase">Start a Conversation</h3>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      Ask a question below to get started.
+                      Ask Giddy a question to get started.
                     </p>
                   </div>
               ) : (
@@ -96,19 +108,18 @@ export default function HelpPage() {
                     )}
                   >
                     {message.role === 'bot' && (
-                      <Avatar className="h-8 w-8 border">
-                        <AvatarImage src="/gemini.png" alt="AI" />
+                      <Avatar className="h-8 w-8 border bg-primary/10">
                         <AvatarFallback>
-                          <Bot />
+                          <Bot className="h-4 w-4" />
                         </AvatarFallback>
                       </Avatar>
                     )}
                     <div
                       className={cn(
-                        'max-w-xs rounded-lg px-4 py-2 text-sm md:max-w-md',
+                        'max-w-xs rounded-lg px-4 py-2 text-sm md:max-w-md font-medium',
                         message.role === 'user'
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted'
+                          ? 'bg-foreground text-background'
+                          : 'bg-muted border'
                       )}
                     >
                       <p>{message.content}</p>
@@ -116,7 +127,7 @@ export default function HelpPage() {
                     {message.role === 'user' && (
                       <Avatar className="h-8 w-8 border">
                         <AvatarFallback>
-                          <User />
+                          <User className="h-4 w-4" />
                         </AvatarFallback>
                       </Avatar>
                     )}
@@ -125,10 +136,9 @@ export default function HelpPage() {
               )}
                {isLoading && (
                 <div className="flex items-start gap-3">
-                  <Avatar className="h-8 w-8 border">
-                    <AvatarImage src="/gemini.png" alt="AI" />
+                  <Avatar className="h-8 w-8 border bg-primary/10">
                      <AvatarFallback>
-                        <Bot />
+                        <Bot className="h-4 w-4" />
                       </AvatarFallback>
                   </Avatar>
                   <div className="rounded-lg bg-muted px-4 py-2 text-sm">
@@ -139,7 +149,7 @@ export default function HelpPage() {
             </div>
           </ScrollArea>
         </CardContent>
-        <CardFooter className="pt-4">
+        <CardFooter className="pt-4 border-t">
           <form
             onSubmit={handleQuestionSubmit}
             className="flex w-full items-center space-x-2"
@@ -147,13 +157,13 @@ export default function HelpPage() {
             <Input
               id="message"
               placeholder="Type your message..."
-              className="flex-1"
+              className="flex-1 font-medium"
               autoComplete="off"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isLoading}
             />
-            <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
+            <Button type="submit" size="icon" disabled={isLoading || !input.trim()} className="bg-foreground text-background hover:bg-foreground/90">
               <Send className="h-4 w-4" />
               <span className="sr-only">Send</span>
             </Button>

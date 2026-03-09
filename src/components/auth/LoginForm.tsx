@@ -9,7 +9,7 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 
 export function LoginForm() {
   const { login } = useAuth();
@@ -30,7 +30,7 @@ export function LoginForm() {
       await login(email, password);
       toast({
         title: 'Login Successful',
-        description: "You've been logged in.",
+        description: "Welcome back to BORNWITHSWAGGG.",
       });
       router.push(redirect);
     } catch (err: any) {
@@ -40,23 +40,33 @@ export function LoginForm() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
-      <Card className="mx-auto w-full max-w-sm">
+    <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center p-4">
+      <div className="mb-6 w-full max-w-sm">
+        <Button 
+          variant="ghost" 
+          onClick={() => router.push('/home')} 
+          className="flex items-center gap-2 font-bold uppercase italic text-xs tracking-widest"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to Store
+        </Button>
+      </div>
+
+      <Card className="mx-auto w-full max-w-sm border-2">
         <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>Enter your email below to login to your account</CardDescription>
+          <CardTitle className="text-3xl font-black italic uppercase tracking-tighter">Login</CardTitle>
+          <CardDescription>Welcome back. Secure your drip and access your account.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest">Email</Label>
+              <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} className="font-medium" />
             </div>
             <div className="grid gap-2">
               <div className="flex items-center">
-                <Label htmlFor="password">Password</Label>
-                <Link href="/forgot-password" className="ml-auto inline-block text-sm underline">
-                  Forgot your password?
+                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest">Password</Label>
+                <Link href="/forgot-password" size="sm" className="ml-auto inline-block text-[10px] font-bold uppercase tracking-widest underline underline-offset-4">
+                  Forgot?
                 </Link>
               </div>
               <div className="relative">
@@ -66,7 +76,7 @@ export function LoginForm() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pr-10"
+                  className="pr-10 font-medium"
                 />
                 <Button
                   type="button"
@@ -83,14 +93,14 @@ export function LoginForm() {
                 </Button>
               </div>
             </div>
-            {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-            <Button type="submit" className="w-full">
-              Login
+            {error && <p className="text-xs font-bold text-destructive uppercase tracking-tight">{error}</p>}
+            <Button type="submit" className="w-full font-bold uppercase italic h-12">
+              Sign In
             </Button>
           </form>
-          <div className="mt-4 text-center text-sm">
+          <div className="mt-6 text-center text-xs font-bold uppercase tracking-widest">
             Don&apos;t have an account?{' '}
-            <Link href={redirect !== '/home' ? `/signup?redirect=${redirect}` : '/signup'} className="underline">
+            <Link href={redirect !== '/home' ? `/signup?redirect=${redirect}` : '/signup'} className="text-foreground underline underline-offset-4">
               Sign up
             </Link>
           </div>

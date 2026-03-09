@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ArrowLeft } from 'lucide-react';
 
 const SHIPPING_FEE = 6000;
 
@@ -18,7 +18,6 @@ const hasPaystackKey =
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here';
 
-// Main Checkout Page Component
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
   const { user } = useAuth();
@@ -132,7 +131,6 @@ export default function CheckoutPage() {
         
         if (response.ok && result.success) {
             clearCart();
-            // Pass the orderId directly to the verify-payment page to skip redundant verification
             router.push(`/verify-payment?orderId=${result.orderId}&status=success`);
         } else {
             throw new Error(result.error || 'Failed to create dummy order.');
@@ -161,32 +159,45 @@ export default function CheckoutPage() {
 
   return (
     <div className="container mx-auto max-w-4xl">
-      <h1 className="mb-8 text-3xl font-bold tracking-tight">Checkout</h1>
+      <div className="mb-6">
+        <Button 
+          variant="ghost" 
+          onClick={() => router.back()} 
+          className="flex items-center gap-2 font-bold uppercase italic text-xs tracking-widest"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to Cart
+        </Button>
+      </div>
+      
+      <h1 className="mb-8 text-3xl font-black italic tracking-tighter text-foreground uppercase">
+        Checkout
+      </h1>
+      
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
         <Card>
           <CardHeader>
-            <CardTitle>Delivery Information</CardTitle>
+            <CardTitle className="text-xl font-bold uppercase italic">Delivery Information</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-widest">Full Name</Label>
               <Input id="name" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} disabled={isSubmitting}/>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest">Email</Label>
               <Input id="email" type="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={isSubmitting}/>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address" className="text-[10px] font-bold uppercase tracking-widest">Address</Label>
               <Input id="address" placeholder="123 Giddy Lane" required value={address} onChange={(e) => setAddress(e.target.value)} disabled={isSubmitting}/>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="city">City</Label>
+                <Label htmlFor="city" className="text-[10px] font-bold uppercase tracking-widest">City</Label>
                 <Input id="city" placeholder="Lagos" required value={city} onChange={(e) => setCity(e.target.value)} disabled={isSubmitting}/>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="state">State</Label>
+                <Label htmlFor="state" className="text-[10px] font-bold uppercase tracking-widest">State</Label>
                 <Input id="state" placeholder="Lagos" required value={state} onChange={(e) => setState(e.target.value)} disabled={isSubmitting}/>
               </div>
             </div>
@@ -195,7 +206,7 @@ export default function CheckoutPage() {
         <div className="flex flex-col gap-8">
           <Card>
             <CardHeader>
-              <CardTitle>Order Summary</CardTitle>
+              <CardTitle className="text-xl font-bold uppercase italic">Order Summary</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4">
               {cartItems.map(item => {
@@ -203,35 +214,35 @@ export default function CheckoutPage() {
                 const itemTotal = itemPrice * (item.quantity || 0);
                 return (
                   <div key={`${item.product.id}-${item.size}`} className="flex justify-between text-sm">
-                    <span>{item.product.name} ({item.size}) x {item.quantity}</span>
-                    <span>₦{itemTotal.toFixed(2)}</span>
+                    <span className="font-medium">{item.product.name} ({item.size}) x {item.quantity}</span>
+                    <span className="font-bold">₦{itemTotal.toFixed(2)}</span>
                   </div>
                 );
               })}
-              <div className="flex justify-between text-sm text-muted-foreground">
+              <div className="flex justify-between text-sm text-muted-foreground italic">
                 <span>Shipping Fee</span>
                 <span>₦{SHIPPING_FEE.toFixed(2)}</span>
               </div>
               <Separator />
-              <div className="flex justify-between font-semibold">
+              <div className="flex justify-between text-xl font-black italic tracking-tighter">
                 <span>Total</span>
                 <span>₦{total.toFixed(2)}</span>
               </div>
             </CardContent>
             <CardFooter>
               {hasPaystackKey ? (
-                 <Button onClick={handlePaymentRedirect} className="w-full" disabled={isSubmitting}>
+                 <Button onClick={handlePaymentRedirect} className="w-full h-12 text-lg font-bold uppercase italic" disabled={isSubmitting}>
                    {isSubmitting ? (<><Loader2 className="animate-spin" /> Processing...</>) : `Pay with Paystack - ₦${total.toFixed(2)}`}
                  </Button>
               ) : (
-                <Button onClick={handleDummyPayment} className="w-full" disabled={isSubmitting}>
+                <Button onClick={handleDummyPayment} className="w-full h-12 text-lg font-bold uppercase italic" disabled={isSubmitting}>
                   {isSubmitting ? 'Placing Order...' : `Complete Order - ₦${total.toFixed(2)}`}
                 </Button>
               )}
             </CardFooter>
           </Card>
           {!hasPaystackKey && (
-            <p className="text-center text-sm text-muted-foreground">
+            <p className="text-center text-xs font-bold uppercase tracking-widest text-muted-foreground italic">
               Payment processing is in demo mode. No real payment will be processed.
             </p>
           )}

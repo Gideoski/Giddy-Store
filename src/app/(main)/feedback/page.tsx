@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, Send, ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function FeedbackPage() {
@@ -40,7 +40,6 @@ export default function FeedbackPage() {
 
     setIsSubmitting(true);
     
-    // In a real app, you'd send this to your own backend API.
     console.log('--- MOCK FEEDBACK SUBMISSION ---');
     console.log('User:', user.email);
     console.log('Feedback:', feedback);
@@ -59,17 +58,27 @@ export default function FeedbackPage() {
 
   return (
     <div className="container mx-auto max-w-2xl">
+      <div className="mb-6">
+        <Button 
+          variant="ghost" 
+          onClick={() => router.back()} 
+          className="flex items-center gap-2 font-bold uppercase italic text-xs tracking-widest"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back
+        </Button>
+      </div>
+
       <Card>
         <CardHeader>
-          <CardTitle>Submit Feedback</CardTitle>
+          <CardTitle className="text-2xl font-black italic uppercase tracking-tighter">Submit Feedback</CardTitle>
           <CardDescription>
-            We would love to hear your thoughts on how we can improve.
+            We would love to hear your thoughts on how we can improve the BWS experience.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="feedback">Your Message</Label>
+              <Label htmlFor="feedback" className="text-[10px] font-bold uppercase tracking-widest">Your Message</Label>
               <Textarea
                 id="feedback"
                 placeholder="Tell us what you think..."
@@ -78,9 +87,10 @@ export default function FeedbackPage() {
                 rows={5}
                 required
                 disabled={isSubmitting}
+                className="font-medium"
               />
             </div>
-            <Button type="submit" disabled={isSubmitting || !feedback.trim()}>
+            <Button type="submit" disabled={isSubmitting || !feedback.trim()} className="font-bold uppercase italic">
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
