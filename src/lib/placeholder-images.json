@@ -1,40 +1,52 @@
 {
   "placeholderImages": [
     {
-      "id": "hoodie",
-      "description": "Premium oversized black streetwear hoodie.",
-      "imageUrl": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHJlZXR3ZWFyJTIwaG9vZGllfGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "streetwear hoodie"
+      "id": "sweatpants",
+      "description": "BWS double waist sweatpants",
+      "imageUrl": "/images/BWS double waist sweatpants.jpeg",
+      "imageHint": "streetwear sweatpants"
     },
     {
-      "id": "tshirt",
-      "description": "Graphic boxy t-shirt with vintage vibes.",
-      "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHJlZXR3ZWFyJTIwdHNoaXJ0fGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "streetwear tshirt"
+      "id": "longsleeve",
+      "description": "BWS Longsleeve Tee",
+      "imageUrl": "/images/BWS LONGSLEEVE.jpeg",
+      "imageHint": "streetwear longsleeve"
     },
     {
-      "id": "pants",
-      "description": "Multi-pocket cargo pants in olive green.",
-      "imageUrl": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjYXJnbyUyMHBhbnRzfGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "cargo pants"
+      "id": "polo",
+      "description": "BWS LV1 Polo Shirt",
+      "imageUrl": "/images/BWS LV1 polo.jpeg",
+      "imageHint": "streetwear polo"
     },
     {
-      "id": "cap",
-      "description": "Embroidered trucker hat with mesh back.",
-      "imageUrl": "https://images.unsplash.com/photo-1588850561447-417f3378d4d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0cnVja2VyJTIwaGF0fGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "trucker hat"
+      "id": "jersey",
+      "description": "BWS Save America Jersey",
+      "imageUrl": "/images/BWS SAVE AMERICA JERSEY.jpeg",
+      "imageHint": "streetwear jersey"
     },
     {
-      "id": "jacket",
-      "description": "Vintage wash denim jacket with distressed details.",
-      "imageUrl": "https://images.unsplash.com/photo-1576871333020-003661201538?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkZW5pbSUyMGphY2tldHxlbnwwfHx8fDE3NjU4MzIwMDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "denim jacket"
+      "id": "shorts",
+      "description": "BWS Streetwear Shorts",
+      "imageUrl": "/images/BWS SHORTS 1.jpeg",
+      "imageHint": "streetwear shorts"
     },
     {
-      "id": "bag",
-      "description": "Canvas tote bag with bold BWS branding.",
-      "imageUrl": "https://images.unsplash.com/photo-1544816153-12ad5d7133a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0b3RlJTIwYmFnfGVufDB8fHx8MTc2NTgzMjAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "tote bag"
+      "id": "starface",
+      "description": "BWS Starface Tee",
+      "imageUrl": "/images/BWS STARFACE TEE.jpeg",
+      "imageHint": "streetwear tee"
+    },
+    {
+      "id": "tees",
+      "description": "BWS Essential Tees",
+      "imageUrl": "/images/BWS TEES.jpeg",
+      "imageHint": "streetwear tee"
+    },
+    {
+      "id": "starface-alt",
+      "description": "BWS Starface Alternative",
+      "imageUrl": "/images/BWS STARFACE .jpeg",
+      "imageHint": "streetwear tee"
     }
   ]
 }
