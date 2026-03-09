@@ -10,15 +10,9 @@ export default function HomePage() {
   const featuredProducts = products.slice(0, 6); // Show first 6 as featured
 
   return (
-    <div className="container mx-auto space-y-12">
-      {/* Hero Section */}
-      <section className="flex flex-col items-center justify-center py-16 text-center border-b border-muted/50 pb-20">
-        <h1 className="text-5xl font-black italic tracking-tighter text-foreground sm:text-8xl mb-6 uppercase animate-text-glow">
-          BORNWITHSWAGGG
-        </h1>
-        <p className="max-w-[600px] text-muted-foreground mb-10 font-medium italic text-lg">
-          Premium streetwear and urban fashion designed for those who define the culture.
-        </p>
+    <div className="container mx-auto space-y-8 py-8">
+      {/* Shop Now CTA */}
+      <section className="flex justify-center pb-8 border-b border-muted/50">
         <Link href="/products" passHref>
           <Button size="lg" className="h-16 px-10 text-2xl font-black italic uppercase tracking-widest transition-all hover:scale-105 shadow-xl hover:shadow-primary/20">
             Shop Now <ArrowRight className="ml-3 h-8 w-8" />
