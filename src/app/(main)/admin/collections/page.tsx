@@ -1,0 +1,129 @@
+'use client';
+
+import { useState } from 'react';
+import { 
+  Plus, 
+  Search, 
+  MoreHorizontal, 
+  Edit, 
+  Trash2, 
+  Layers,
+  ExternalLink
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from '@/components/ui/table';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { Badge } from '@/components/ui/badge';
+
+const mockCollections = [
+  { id: 'col_1', name: 'New Arrivals', description: 'The latest drops from BWS.', count: 12, status: 'Active' },
+  { id: 'col_2', name: 'Best Sellers', description: 'Our most popular pieces.', count: 8, status: 'Active' },
+  { id: 'col_3', name: 'Summer Essentials', description: 'Lightweight fabrics for the heat.', count: 15, status: 'Archived' },
+  { id: 'col_4', name: 'Graphic Tees', description: 'Bold prints and vintage washes.', count: 24, status: 'Active' },
+];
+
+export default function AdminCollectionsPage() {
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredCollections = mockCollections.filter(c => 
+    c.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Collections</h1>
+          <p className="text-muted-foreground">Group your products into curated categories.</p>
+        </div>
+        <Button className="gap-2">
+          <Plus className="h-4 w-4" /> Create Collection
+        </Button>
+      </div>
+
+      <div className="relative max-w-md">
+        <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+        <Input 
+          placeholder="Search collections..." 
+          className="pl-10"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
+      <div className="rounded-md border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Collection Name</TableHead>
+              <TableHead>Description</TableHead>
+              <TableHead>Product Count</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredCollections.map((collection) => (
+              <TableRow key={collection.id}>
+                <TableCell className="font-bold uppercase italic tracking-tighter text-foreground">
+                  {collection.name}
+                </TableCell>
+                <TableCell className="max-w-xs truncate text-muted-foreground">
+                  {collection.description}
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline" className="font-mono">
+                    {collection.count} Items
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge variant={collection.status === 'Active' ? 'default' : 'secondary'}>
+                    {collection.status}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-2">
+                    <Button variant="ghost" size="icon" title="View on Store">
+                      <ExternalLink className="h-4 w-4" />
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem className="gap-2">
+                          <Edit className="h-4 w-4" /> Edit Details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="gap-2">
+                          <Layers className="h-4 w-4" /> Manage Products
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="gap-2 text-destructive">
+                          <Trash2 className="h-4 w-4" /> Delete Collection
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}

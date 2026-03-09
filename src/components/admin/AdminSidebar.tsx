@@ -11,7 +11,8 @@ import {
   BarChart3, 
   Settings, 
   LogOut,
-  ChevronLeft
+  ChevronLeft,
+  Home
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -32,12 +33,17 @@ export function AdminSidebar() {
   const { logout } = useAuth();
 
   return (
-    <div className="flex h-screen w-64 flex-col border-r bg-card">
-      <div className="flex h-16 items-center border-b px-6">
-        <Link href="/home" className="flex items-center gap-2">
-          <span className="text-xl font-black italic tracking-tighter text-foreground">
-            BWS ADMIN
+    <div className="flex h-screen w-64 flex-col border-r bg-card shadow-sm">
+      <div className="flex h-16 items-center border-b px-6 justify-between">
+        <Link href="/admin" className="flex items-center gap-2">
+          <span className="text-xl font-black italic tracking-tighter text-foreground uppercase">
+            BWS Admin
           </span>
+        </Link>
+        <Link href="/home">
+           <Button variant="ghost" size="icon" className="h-8 w-8" title="Back to Store">
+              <Home className="h-4 w-4" />
+           </Button>
         </Link>
       </div>
       
@@ -49,8 +55,8 @@ export function AdminSidebar() {
               <Button
                 variant={isActive ? 'secondary' : 'ghost'}
                 className={cn(
-                  'w-full justify-start gap-3 px-3',
-                  isActive && 'font-bold'
+                  'w-full justify-start gap-3 px-3 transition-all duration-200',
+                  isActive && 'font-bold bg-muted'
                 )}
               >
                 <item.icon className={cn('h-5 w-5', isActive ? 'text-foreground' : 'text-muted-foreground')} />
