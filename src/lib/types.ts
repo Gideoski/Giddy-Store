@@ -3,7 +3,8 @@ export type Product = {
   name: string;
   price: number;
   description: string;
-  imageId: string;
+  imageId?: string;
+  imageIds?: string[];
   category: string;
   status?: 'In Stock' | 'Sold Out';
   stockQuantity?: number;

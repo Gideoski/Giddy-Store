@@ -1,10 +1,15 @@
-
 import type { Product } from './types';
 
 export const products: Product[] = [
-  { id: 'prod_001', name: 'BWS Double Waist Sweatpants', price: 45000, description: '', imageId: 'sweatpants-1', category: 'Bottoms', status: 'In Stock' },
-  { id: 'prod_002', name: 'BWS Double Waist Sweatpants v2', price: 45000, description: '', imageId: 'sweatpants-2', category: 'Bottoms', status: 'In Stock' },
-  { id: 'prod_003', name: 'BWS Double Waist Sweatpants v3', price: 45000, description: '', imageId: 'sweatpants-3', category: 'Bottoms', status: 'In Stock' },
+  { 
+    id: 'prod_sweatpants_group', 
+    name: 'BWS DOUBLE WAIST SWEATPANTS', 
+    price: 45000, 
+    description: '', 
+    imageIds: ['sweatpants-1', 'sweatpants-2', 'sweatpants-3'], 
+    category: 'Bottoms', 
+    status: 'In Stock' 
+  },
   { id: 'prod_004', name: 'BWS Longsleeve Tee', price: 28000, description: '', imageId: 'longsleeve-1', category: 'Tops', status: 'In Stock' },
   { id: 'prod_005', name: 'BWS Longsleeve Tee v2', price: 28000, description: '', imageId: 'longsleeve-2', category: 'Tops', status: 'In Stock' },
   { id: 'prod_006', name: 'BWS LV1 Polo', price: 32000, description: '', imageId: 'polo-1', category: 'Tops', status: 'In Stock' },

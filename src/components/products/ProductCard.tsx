@@ -1,15 +1,16 @@
-
 'use client';
 
+import React, { useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Product } from '@/lib/types';
-import { ShoppingCart, Zap } from 'lucide-react';
+import { ShoppingCart, Zap, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import useEmblaCarousel from 'embla-carousel-react';
 
 interface ProductCardProps {
   product: Product;
@@ -17,47 +18,89 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, showAddToCart = false }: ProductCardProps) {
-  const placeholder = PlaceHolderImages.find(p => p.id === product.imageId);
-  const price = product.price || 0;
   const isSoldOut = product.status === 'Sold Out';
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+
+  const scrollPrev = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (emblaApi) emblaApi.scrollNext();
+  }, [emblaApi]);
+
+  const hasMultipleImages = product.imageIds && product.imageIds.length > 1;
+
+  const renderImage = (imageId: string) => {
+    const placeholder = PlaceHolderImages.find(p => p.id === imageId);
+    if (!placeholder) return null;
+    return (
+      <div className="relative aspect-square w-full flex-[0_0_100%]" key={imageId}>
+        <Image
+          src={placeholder.imageUrl}
+          alt={product.name}
+          fill
+          className={cn("object-cover", isSoldOut && "grayscale-[0.5]")}
+          data-ai-hint={placeholder.imageHint}
+        />
+      </div>
+    );
+  };
 
   return (
     <Link href={`/products/${product.id}`}>
       <Card className={cn(
-        "flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1",
+        "flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-xl bg-accent border-none rounded-none",
         isSoldOut && "opacity-75"
       )}>
-        <CardHeader className="p-0 relative">
-          <div className="relative aspect-square w-full">
-            {placeholder && (
-              <Image
-                src={placeholder.imageUrl}
-                alt={product.name}
-                fill
-                className={cn("object-cover", isSoldOut && "grayscale-[0.5]")}
-                data-ai-hint={placeholder.imageHint}
-              />
-            )}
-          </div>
+        <CardHeader className="p-0 relative group">
+          {hasMultipleImages ? (
+            <div className="overflow-hidden" ref={emblaRef}>
+              <div className="flex">
+                {product.imageIds?.map(renderImage)}
+              </div>
+              <button
+                onClick={scrollPrev}
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-20 h-8 w-8 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                onClick={scrollNext}
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-20 h-8 w-8 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          ) : (
+            <div className="relative aspect-square w-full">
+              {renderImage(product.imageId || '')}
+            </div>
+          )}
+          
           {isSoldOut && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+            <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">
               <Badge variant="destructive" className="text-lg font-black italic uppercase scale-125 px-4 py-1">
                 Sold Out
               </Badge>
             </div>
           )}
         </CardHeader>
-        <CardContent className="flex-grow p-4 pb-2">
-          <CardTitle className="mb-1 text-lg font-bold uppercase italic tracking-tighter">
+        <CardContent className="flex-grow p-6 bg-accent">
+          <CardTitle className="mb-6 text-xl font-black italic tracking-tighter text-foreground uppercase leading-none">
             {product.name}
           </CardTitle>
+          <p className="text-2xl font-black text-foreground italic tracking-tighter">₦{product.price.toLocaleString()}</p>
         </CardContent>
-        <CardFooter className="flex flex-col items-start gap-4 p-4 pt-0">
-          <p className="text-xl font-black text-foreground italic">₦{price.toLocaleString()}</p>
-          {showAddToCart && (
+        {showAddToCart && (
+          <CardFooter className="flex flex-col items-start gap-4 p-6 pt-0 bg-accent">
             <div className="grid w-full grid-cols-2 gap-2">
               <Button 
-                className="h-9 px-1 text-[10px] font-bold uppercase italic" 
+                className="h-10 text-xs font-bold uppercase italic border-foreground text-foreground hover:bg-foreground hover:text-accent" 
                 variant="outline"
                 disabled={isSoldOut}
               >
@@ -65,7 +108,7 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
                 Add to Cart
               </Button>
               <Button 
-                className="h-9 px-1 text-[10px] font-bold uppercase italic" 
+                className="h-10 text-xs font-bold uppercase italic bg-foreground text-accent hover:bg-foreground/90" 
                 variant="default"
                 disabled={isSoldOut}
               >
@@ -73,8 +116,8 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
                 Buy Now
               </Button>
             </div>
-          )}
-        </CardFooter>
+          </CardFooter>
+        )}
       </Card>
     </Link>
   );
