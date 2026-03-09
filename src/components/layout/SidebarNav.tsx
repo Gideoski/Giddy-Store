@@ -13,6 +13,7 @@ import {
   MessageSquare,
   MessageCircleQuestion,
   Shirt,
+  Search,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
@@ -23,6 +24,7 @@ import { ScrollArea } from '../ui/scroll-area';
 const navItems = [
   { href: '/home', icon: Home, label: 'Home' },
   { href: '/products', icon: Shirt, label: 'Catalog' },
+  { href: '/track-order', icon: Search, label: 'Track Order' },
   { href: '/cart', icon: ShoppingCart, label: 'My Cart' },
   { href: '/orders', icon: Package, label: 'My Orders' },
 ];

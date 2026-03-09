@@ -65,17 +65,17 @@ export default function AdminDashboardOverview() {
       { title: 'Total Customers', value: totalCustomers.toString(), icon: Users, trend: '+5.4%' },
       { title: 'Total Products', value: totalProducts.toString(), icon: Shirt, trend: '+2' },
     ];
-  }, []);
+  }, [mockOrders, mockCustomers]);
 
   const recentOrders = useMemo(() => {
     return mockOrders.slice(0, 4).map(order => ({
-      id: order.id.replace('mock-order-', 'ORD-'),
+      id: order.id,
       customer: order.customerName || 'Customer',
       status: order.status,
       amount: order.totalAmount.toLocaleString(),
       date: order.orderDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
     }));
-  }, []);
+  }, [mockOrders]);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -239,23 +239,31 @@ export default function AdminDashboardOverview() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recentOrders.map((order) => (
-                <TableRow key={order.id} className="cursor-pointer border-muted/50 hover:bg-muted/30 transition-colors" onClick={() => router.push('/admin/orders')}>
-                  <TableCell className="font-mono text-xs font-bold text-foreground">{order.id}</TableCell>
-                  <TableCell className="font-bold text-foreground">{order.customer}</TableCell>
-                  <TableCell className="text-center text-sm text-muted-foreground">{order.date}</TableCell>
-                  <TableCell className="text-center">
-                    <Badge variant={order.status === 'Delivered' ? 'secondary' : 'outline'} className={cn(
-                      "font-bold uppercase text-[10px] tracking-widest",
-                      order.status === 'Delivered' ? "bg-green-100 text-green-700 border-green-200" : 
-                      order.status === 'Cancelled' ? "bg-red-100 text-red-700 border-red-200" : ""
-                    )}>
-                      {order.status}
-                    </Badge>
+              {recentOrders.length > 0 ? (
+                recentOrders.map((order) => (
+                  <TableRow key={order.id} className="cursor-pointer border-muted/50 hover:bg-muted/30 transition-colors" onClick={() => router.push('/admin/orders')}>
+                    <TableCell className="font-mono text-xs font-bold text-foreground uppercase">{order.id}</TableCell>
+                    <TableCell className="font-bold text-foreground">{order.customer}</TableCell>
+                    <TableCell className="text-center text-sm text-muted-foreground">{order.date}</TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={order.status === 'Delivered' ? 'secondary' : 'outline'} className={cn(
+                        "font-bold uppercase text-[10px] tracking-widest",
+                        order.status === 'Delivered' ? "bg-green-100 text-green-700 border-green-200" : 
+                        order.status === 'Cancelled' ? "bg-red-100 text-red-700 border-red-200" : ""
+                      )}>
+                        {order.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right font-black italic text-lg tracking-tighter text-foreground">₦{order.amount}</TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center text-muted-foreground italic">
+                    No recent orders found.
                   </TableCell>
-                  <TableCell className="text-right font-black italic text-lg tracking-tighter text-foreground">₦{order.amount}</TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
         </CardContent>

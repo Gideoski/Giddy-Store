@@ -2,6 +2,12 @@
 
 import { NextResponse } from 'next/server';
 
+function generateOrderId() {
+  // Generates BWS- followed by 6 random digits
+  const digits = Math.floor(100000 + Math.random() * 900000).toString();
+  return `BWS-${digits}`;
+}
+
 async function createOrderMock(
   userId: string | null | undefined,
   cartItems: any[],
@@ -13,8 +19,11 @@ async function createOrderMock(
     throw new Error('Transaction metadata is incomplete.');
   }
 
-  // This is now a mock function. It just logs the data.
+  const orderId = generateOrderId();
+
+  // This is now a mock function. In a real app, you'd save this to Firestore.
   console.log('--- MOCK ORDER CREATION ---');
+  console.log('Order ID:', orderId);
   console.log('User ID:', userId || 'Guest');
   console.log('Reference:', reference);
   console.log('Total:', total);
@@ -22,8 +31,7 @@ async function createOrderMock(
   console.log('Cart Items:', cartItems);
   console.log('---------------------------');
   
-  // Return a mock order ID
-  return `mock-order-${reference}`;
+  return orderId;
 }
 
 
