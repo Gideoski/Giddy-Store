@@ -24,16 +24,8 @@ export function CartView() {
   const { toast } = useToast();
 
   const handleCheckout = () => {
-    if (user) {
-      router.push('/checkout');
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Authentication Required',
-        description: 'Please log in to proceed to checkout.',
-      });
-      router.push('/login');
-    }
+    // Proceed to checkout regardless of auth status to allow guest checkout
+    router.push('/checkout');
   };
 
   if (cartItems.length === 0) {

@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     );
   }
   
-  if (!email || !total || !cartItems || !userId) {
+  if (!email || !total || !cartItems) {
      return NextResponse.json(
       { error: 'Missing required checkout data.' },
       { status: 400 }
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
         metadata: {
           cartItems,
           deliveryInfo,
-          userId,
+          userId: userId || 'guest',
           total,
         },
       }),

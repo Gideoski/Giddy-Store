@@ -1,23 +1,21 @@
 // src/app/api/verify-payment/route.ts
 
 import { NextResponse } from 'next/server';
-// Firebase Admin SDK is removed. Order creation will be mocked.
 
 async function createOrderMock(
-  userId: string,
+  userId: string | null | undefined,
   cartItems: any[],
   deliveryInfo: any,
   total: number,
   reference: string
 ) {
-  if (!userId || !cartItems || !deliveryInfo || !total) {
+  if (!cartItems || !deliveryInfo || !total) {
     throw new Error('Transaction metadata is incomplete.');
   }
 
   // This is now a mock function. It just logs the data.
-  // In a real Vercel deployment, you would save this to a database (e.g., Vercel Postgres, Neon, etc.)
   console.log('--- MOCK ORDER CREATION ---');
-  console.log('User ID:', userId);
+  console.log('User ID:', userId || 'Guest');
   console.log('Reference:', reference);
   console.log('Total:', total);
   console.log('Delivery Info:', deliveryInfo);
