@@ -8,12 +8,13 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 
 export function SignupForm() {
   const { signup } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,6 +22,8 @@ export function SignupForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
+
+  const redirect = searchParams.get('redirect') || '/home';
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +40,7 @@ export function SignupForm() {
         title: 'Account Created',
         description: 'Your account has been successfully created.',
       });
-      router.push('/home');
+      router.push(redirect);
     } catch (err: any) {
       setError(err.message || 'An unexpected error occurred.');
       console.error(err);
@@ -116,7 +119,7 @@ export function SignupForm() {
           </form>
           <div className="mt-4 text-center text-sm">
             Already have an account?{' '}
-            <Link href="/login" className="underline">
+            <Link href={redirect !== '/home' ? `/login?redirect=${redirect}` : '/login'} className="underline">
               Login
             </Link>
           </div>

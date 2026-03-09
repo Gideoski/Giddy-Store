@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -11,7 +12,13 @@ import { Separator } from '@/components/ui/separator';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const SHIPPING_FEE = 6000;
 
@@ -21,11 +28,14 @@ export function CartView() {
   const total = subtotal + SHIPPING_FEE;
   const { user } = useAuth();
   const router = useRouter();
-  const { toast } = useToast();
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 
   const handleCheckout = () => {
-    // Proceed to checkout regardless of auth status to allow guest checkout
-    router.push('/checkout');
+    if (user) {
+      router.push('/checkout');
+    } else {
+      setIsAuthDialogOpen(true);
+    }
   };
 
   if (cartItems.length === 0) {
@@ -53,7 +63,8 @@ export function CartView() {
           <CardContent className="p-0">
             <ul className="divide-y divide-border">
               {cartItems.map((item, index) => {
-                const placeholder = PlaceHolderImages.find(p => p.id === item.product.imageId);
+                const imageId = item.product.imageId || (item.product.imageIds && item.product.imageIds[0]);
+                const placeholder = PlaceHolderImages.find(p => p.id === imageId);
                 const itemPrice = item.product.price || 0;
                 const itemTotal = itemPrice * (item.quantity || 0);
 
@@ -71,7 +82,7 @@ export function CartView() {
                       )}
                     </div>
                     <div className="flex-grow">
-                      <p className="font-bold uppercase italic">{item.product.name}</p>
+                      <p className="font-bold uppercase italic whitespace-pre-wrap">{item.product.name}</p>
                       {item.size && (
                         <p className="text-xs font-medium text-muted-foreground">Size: <span className="text-foreground">{item.size}</span></p>
                       )}
@@ -129,6 +140,36 @@ export function CartView() {
           </CardFooter>
         </Card>
       </div>
+
+      <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter text-center">Checkout Options</DialogTitle>
+            <DialogDescription className="text-center">
+              Choose how you would like to proceed with your order.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <Button onClick={() => router.push('/checkout')} className="w-full h-12 font-bold uppercase italic">
+              Continue as Guest
+            </Button>
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">Or</span>
+              </div>
+            </div>
+            <Button variant="outline" onClick={() => router.push('/login?redirect=/checkout')} className="w-full h-12 font-bold uppercase italic border-2 border-foreground">
+              Login to Account
+            </Button>
+            <Button variant="ghost" onClick={() => router.push('/signup?redirect=/checkout')} className="w-full h-12 font-bold uppercase italic hover:bg-muted">
+              Create New Account
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
