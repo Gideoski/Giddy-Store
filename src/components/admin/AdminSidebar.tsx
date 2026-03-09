@@ -6,12 +6,10 @@ import {
   LayoutDashboard, 
   Package, 
   Shirt, 
-  Layers, 
   Users, 
   BarChart3, 
   Settings, 
   LogOut,
-  ChevronLeft,
   Home
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -22,7 +20,6 @@ const navItems = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/orders', icon: Package, label: 'Orders' },
   { href: '/admin/products', icon: Shirt, label: 'Products' },
-  { href: '/admin/collections', icon: Layers, label: 'Collections' },
   { href: '/admin/customers', icon: Users, label: 'Customers' },
   { href: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
   { href: '/admin/settings', icon: Settings, label: 'Settings' },
