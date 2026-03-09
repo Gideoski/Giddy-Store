@@ -12,13 +12,7 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Search, Mail, Phone } from 'lucide-react';
-
-const mockCustomers = [
-  { name: 'John Doe', email: 'john@example.com', phone: '+234 801 234 5678', orders: 12, spent: '₦450,000' },
-  { name: 'Sarah Wilson', email: 'sarah.w@gmail.com', phone: '+234 802 345 6789', orders: 5, spent: '₦120,500' },
-  { name: 'Michael Chen', email: 'mchen@tech.co', phone: '+234 803 456 7890', orders: 8, spent: '₦285,000' },
-  { name: 'Amaka Obi', email: 'amaka@design.ng', phone: '+234 804 567 8901', orders: 24, spent: '₦1,240,000' },
-];
+import { mockCustomers } from '@/lib/mock-data';
 
 export default function AdminCustomersPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -80,7 +74,7 @@ export default function AdminCustomersPage() {
                     </div>
                   </TableCell>
                   <TableCell>{customer.orders}</TableCell>
-                  <TableCell className="text-right font-black">{customer.spent}</TableCell>
+                  <TableCell className="text-right font-black">₦{customer.spent.toLocaleString()}</TableCell>
                 </TableRow>
               ))
             ) : (

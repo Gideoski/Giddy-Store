@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { 
   Card, 
   CardContent, 
@@ -37,6 +38,8 @@ import {
 } from 'recharts';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { products } from '@/lib/products';
+import { mockOrders, mockCustomers } from '@/lib/mock-data';
 
 const chartData = [
   { name: 'Mon', sales: 4000 },
@@ -48,22 +51,32 @@ const chartData = [
   { name: 'Sun', sales: 3490 },
 ];
 
-const stats = [
-  { title: 'Total Revenue', value: '₦1,240,500', icon: DollarSign, trend: '+12.5%' },
-  { title: 'Total Orders', value: '156', icon: Package, trend: '+8.2%' },
-  { title: 'Total Customers', value: '1,024', icon: Users, trend: '+5.4%' },
-  { title: 'Total Products', value: '42', icon: Shirt, trend: '+2' },
-];
-
-const recentOrders = [
-  { id: 'ORD-001', customer: 'John Doe', status: 'Delivered', amount: '45,000', date: 'Oct 24' },
-  { id: 'ORD-002', customer: 'Sarah Wilson', status: 'Processing', amount: '22,000', date: 'Oct 23' },
-  { id: 'ORD-003', customer: 'Michael Chen', status: 'Shipped', amount: '38,500', date: 'Oct 22' },
-  { id: 'ORD-004', customer: 'Amaka Obi', status: 'Cancelled', amount: '15,000', date: 'Oct 21' },
-];
-
 export default function AdminDashboardOverview() {
   const router = useRouter();
+
+  const stats = useMemo(() => {
+    const totalRevenue = mockOrders.reduce((sum, order) => sum + order.totalAmount, 0);
+    const totalOrders = mockOrders.length;
+    const totalCustomers = mockCustomers.length;
+    const totalProducts = products.length;
+
+    return [
+      { title: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, icon: DollarSign, trend: '+12.5%' },
+      { title: 'Total Orders', value: totalOrders.toString(), icon: Package, trend: '+8.2%' },
+      { title: 'Total Customers', value: totalCustomers.toString(), icon: Users, trend: '+5.4%' },
+      { title: 'Total Products', value: totalProducts.toString(), icon: Shirt, trend: '+2' },
+    ];
+  }, []);
+
+  const recentOrders = useMemo(() => {
+    return mockOrders.slice(0, 4).map(order => ({
+      id: order.id.replace('mock-order-', 'ORD-'),
+      customer: order.customerName || 'Customer',
+      status: order.status,
+      amount: order.totalAmount.toLocaleString(),
+      date: order.orderDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    }));
+  }, []);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
