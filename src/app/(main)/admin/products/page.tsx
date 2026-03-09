@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -103,7 +102,7 @@ export default function AdminProductsPage() {
       name: formData.get('name') as string,
       price: parseFloat(formData.get('price') as string),
       category: formData.get('category') as string,
-      description: '', // Reset description
+      description: '', 
     };
 
     // Simulate API delay
@@ -236,7 +235,8 @@ export default function AdminProductsPage() {
           </TableHeader>
           <TableBody>
             {filteredProducts.map((product) => {
-              const placeholder = PlaceHolderImages.find(p => p.id === product.imageId);
+              const imageId = product.imageId || (product.imageIds && product.imageIds[0]);
+              const placeholder = PlaceHolderImages.find(p => p.id === imageId);
               return (
                 <TableRow key={product.id}>
                   <TableCell>
@@ -251,7 +251,7 @@ export default function AdminProductsPage() {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="font-medium">{product.name}</TableCell>
+                  <TableCell className="font-medium whitespace-pre-wrap">{product.name}</TableCell>
                   <TableCell>{product.category}</TableCell>
                   <TableCell>₦{product.price.toLocaleString()}</TableCell>
                   <TableCell>
