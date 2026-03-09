@@ -65,7 +65,7 @@ export default function AdminDashboardOverview() {
       { title: 'Total Customers', value: totalCustomers.toString(), icon: Users, trend: '+5.4%' },
       { title: 'Total Products', value: totalProducts.toString(), icon: Shirt, trend: '+2' },
     ];
-  }, [mockOrders, mockCustomers]);
+  }, []);
 
   const recentOrders = useMemo(() => {
     return mockOrders.slice(0, 4).map(order => ({
@@ -75,7 +75,16 @@ export default function AdminDashboardOverview() {
       amount: order.totalAmount.toLocaleString(),
       date: order.orderDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
     }));
-  }, [mockOrders]);
+  }, []);
+
+  // Use real products for inventory alerts
+  const inventoryAlerts = useMemo(() => {
+    return products.slice(0, 4).map((p, i) => ({
+      name: p.name,
+      stock: [2, 4, 1, 3][i] || 5, // Mock stock levels for demonstration
+      category: p.category
+    }));
+  }, []);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -178,23 +187,18 @@ export default function AdminDashboardOverview() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {[
-                { name: 'Essential BWS Hoodie', stock: 2, category: 'Outerwear' },
-                { name: 'Graphic Boxy Tee', stock: 4, category: 'Tops' },
-                { name: 'Tactical Cargo Pants', stock: 1, category: 'Bottoms' },
-                { name: 'BWS Canvas Tote', stock: 3, category: 'Accessories' },
-              ].map((item) => (
+              {inventoryAlerts.map((item) => (
                 <div key={item.name} className="flex items-center justify-between rounded-xl border border-muted/20 p-4 transition-colors hover:bg-muted/30">
                   <div className="flex items-center gap-4">
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/10 text-red-500">
                       <AlertTriangle className="h-5 w-5" />
                     </div>
-                    <div>
-                      <p className="font-bold text-sm uppercase tracking-tight text-foreground">{item.name}</p>
+                    <div className="max-w-[150px]">
+                      <p className="font-bold text-sm uppercase tracking-tight text-foreground truncate">{item.name}</p>
                       <p className="text-xs text-muted-foreground">{item.category}</p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-destructive font-black border-destructive/20 bg-destructive/5 px-3 py-1">
+                  <Badge variant="outline" className="text-destructive font-black border-destructive/20 bg-destructive/5 px-3 py-1 shrink-0">
                     {item.stock} LEFT
                   </Badge>
                 </div>
