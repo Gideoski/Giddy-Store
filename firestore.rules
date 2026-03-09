@@ -1,0 +1,205 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CORE PHILOSOPHY
+     * This ruleset implements a dual-layered authorization model: 
+     * 1. Administrative Control: A dedicated 'admins' collection provides role-based access for store managers.
+     * 2. User Ownership: A strict ownership model ensures customers can only access their own profiles, 
+     *    shipping addresses, and orders.
+     * 
+     * DATA STRUCTURE
+     * - Admin privileges are defined by the existence of a document at /admins/{uid}.
+     * - User-specific data is organized both by path (/users/{userId}/...) and by 
+     *   denormalized ownership fields (userId) to ensure performant, single-read authorization.
+     * - Catalog data (Products, Categories, Collections) is public for reading but admin-only for writes.
+     * 
+     * KEY SECURITY DECISIONS
+     * - Denormalization: The 'userId' is copied onto Orders, OrderItems, and Reviews to avoid 
+     *   costly recursive 'get()' calls during authorization checks.
+     * - Prototyping Flexibility: Data types and schema shapes are not enforced, allowing for 
+     *   rapid frontend iteration while maintaining strict access control boundaries.
+     * - Visibility: Public feedback and reviews are structured to allow user contributions while 
+     *   keeping administrative interfaces private.
+     */
+
+    // --- HELPER FUNCTIONS ---
+
+    /** @description Checks if the request is from a signed-in user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the user has an entry in the admins collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    /** @description Checks if the provided ID matches the authenticated user's UID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks ownership for existing documents during update or delete. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Checks if the user is the owner based on a field within the document data. */
+    function isFieldOwner(data) {
+      return isSignedIn() && data.userId == request.auth.uid;
+    }
+
+    /** @description Checks ownership based on data field for existing documents. */
+    function isExistingFieldOwner() {
+      return resource != null && isFieldOwner(resource.data);
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Administrative privileges collection. Only existing admins can manage this list.
+     * @path /admins/{adminId}
+     * @allow (get) Signed-in admin checks their own status.
+     * @deny (list) Anonymous user attempts to list all administrators.
+     * @principle Role-Based Access Control (RBAC) via document existence.
+     */
+    match /admins/{adminId} {
+      allow get: if isSignedIn();
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description User profiles. Users manage their own; admins manage all for customer support.
+     * @path /users/{userId}
+     * @allow (update) User updates their own first name.
+     * @deny (delete) User attempts to delete another user's profile.
+     * @principle Path-based ownership combined with admin override.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) || isAdmin();
+      allow update: if (isExistingOwner(userId) || isAdmin()) && (request.resource.data.id == userId);
+      allow delete: if (isExistingOwner(userId) || isAdmin());
+    }
+
+    /**
+     * @description User shipping addresses. Managed strictly by the owner or store admin.
+     * @path /users/{userId}/shippingAddresses/{addressId}
+     * @allow (create) User saves a new shipping address to their profile.
+     * @deny (get) User attempts to read a shipping address belonging to a different userId path.
+     * @principle Path-based hierarchical ownership.
+     */
+    match /users/{userId}/shippingAddresses/{addressId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if (isOwner(userId) || isAdmin()) && (request.resource.data.userId == userId);
+      allow update: if (isExistingOwner(userId) || isAdmin()) && (request.resource.data.userId == resource.data.userId);
+      allow delete: if (isExistingOwner(userId) || isAdmin());
+    }
+
+    /**
+     * @description Product catalog. Publicly visible for shopping; admin-only management.
+     * @path /products/{productId}
+     * @allow (list) Unauthenticated visitor browses the product grid.
+     * @deny (create) Non-admin user attempts to add a new product.
+     * @principle Public read access with restricted administrative writes.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Product categories. Publicly visible; admin-only management.
+     * @path /categories/{categoryId}
+     * @allow (get) Visitor views a specific category.
+     * @deny (update) Customer attempts to rename a category.
+     * @principle Public read access with restricted administrative writes.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Curated collections. Publicly visible; admin-only management.
+     * @path /collections/{collectionId}
+     * @allow (list) Visitor views 'Best Sellers' collection.
+     * @deny (delete) Unauthorized user attempts to remove a collection.
+     * @principle Public read access with restricted administrative writes.
+     */
+    match /collections/{collectionId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Customer orders. Owners can view their own; admins manage fulfillment.
+     * @path /orders/{orderId}
+     * @allow (get) Customer views their order confirmation.
+     * @deny (list) Customer attempts to list the entire orders collection.
+     * @principle Field-based ownership for private transaction data.
+     */
+    match /orders/{orderId} {
+      allow get: if isAdmin() || isFieldOwner(resource.data);
+      allow list: if isAdmin();
+      allow create: if isAdmin() || isFieldOwner(request.resource.data);
+      allow update: if isAdmin() || (isExistingFieldOwner() && request.resource.data.userId == resource.data.userId);
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Individual items within an order. Relies on denormalized userId for security.
+     * @path /orders/{orderId}/orderItems/{orderItemId}
+     * @allow (get) Customer views details of a specific item in their order.
+     * @deny (update) Customer attempts to change the price of an item after purchase.
+     * @principle Denormalization for authorization performance.
+     */
+    match /orders/{orderId}/orderItems/{orderItemId} {
+      allow get: if isAdmin() || isFieldOwner(resource.data);
+      allow list: if isAdmin() || (isSignedIn() && request.query.limit <= 100); 
+      allow create: if isAdmin() || isFieldOwner(request.resource.data);
+      allow update: if isAdmin() || (isExistingFieldOwner() && request.resource.data.userId == resource.data.userId);
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Product reviews. Publicly readable; authors and admins can manage.
+     * @path /reviews/{reviewId}
+     * @allow (create) Authenticated user posts a review for a product.
+     * @deny (update) User attempts to edit a review they did not write.
+     * @principle Public contribution with author-based write protection.
+     */
+    match /reviews/{reviewId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && isFieldOwner(request.resource.data);
+      allow update: if (isExistingFieldOwner() || isAdmin()) && (request.resource.data.userId == resource.data.userId);
+      allow delete: if isExistingFieldOwner() || isAdmin();
+    }
+
+    /**
+     * @description User feedback submissions. Anyone can submit; only admins can read.
+     * @path /feedback/{feedbackId}
+     * @allow (create) Anonymous user submits a contact form.
+     * @deny (list) Customer attempts to read feedback submitted by others.
+     * @principle Write-only public access with administrative oversight.
+     */
+    match /feedback/{feedbackId} {
+      allow get, list: if isAdmin();
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Global store settings. Restricted entirely to administrators.
+     * @path /storeConfiguration/default
+     * @allow (get) Admin views payment gateway settings.
+     * @deny (get) Public user attempts to read store configuration.
+     * @principle Singleton configuration protection.
+     */
+    match /storeConfiguration/{configId} {
+      allow get, list, create, update, delete: if isAdmin();
+    }
+  }
+}

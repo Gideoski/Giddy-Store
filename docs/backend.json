@@ -1,0 +1,632 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a customer account in the e-commerce store. This entity stores profile information but not authentication credentials.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for login and communication.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's primary phone number. (Optional)"
+        },
+        "totalOrdersCount": {
+          "type": "number",
+          "description": "The total number of orders placed by this user. (Denormalized for analytics)"
+        },
+        "totalAmountSpent": {
+          "type": "number",
+          "description": "The total monetary amount spent by this user across all orders. (Denormalized for analytics)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp of the last update to the user's profile.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "createdAt"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a single school material product available for sale.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "The current selling price of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the product."
+        },
+        "imageUrls": {
+          "type": "array",
+          "description": "An array of URLs for product images.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the Category this product belongs to. (Relationship: Category 1:N Product)"
+        },
+        "collectionIds": {
+          "type": "array",
+          "description": "References to Collections this product is part of. (Relationship: Collection N:N Product)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stockQuantity": {
+          "type": "number",
+          "description": "The current quantity of the product available in stock."
+        },
+        "status": {
+          "type": "string",
+          "description": "The stock status of the product (e.g., 'In stock', 'Out of stock', 'Low stock')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the product was first added to the store.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp of the last update to the product details.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price",
+        "description",
+        "imageUrls",
+        "categoryId",
+        "stockQuantity",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a classification for products (e.g., Stationery, Notebooks).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product category."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the category."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ]
+    },
+    "Collection": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Collection",
+      "type": "object",
+      "description": "Represents a curated grouping of products (e.g., New Arrivals, Best Sellers).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Collection entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product collection."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the collection."
+        },
+        "productIds": {
+          "type": "array",
+          "description": "References to Products included in this collection. (Relationship: Collection N:N Product)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "productIds"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents a customer's confirmed purchase transaction.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Order entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who placed the order. (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "The date and time when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total monetary amount of the order, including shipping and taxes."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "The current status of the payment (e.g., 'Pending', 'Paid', 'Failed', 'Refunded')."
+        },
+        "shippingStatus": {
+          "type": "string",
+          "description": "The current status of the order's shipment (e.g., 'Processing', 'Shipped', 'Delivered', 'Cancelled')."
+        },
+        "shippingAddressId": {
+          "type": "string",
+          "description": "Reference to the ShippingAddress used for this order. (Relationship: ShippingAddress 1:N Order)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "paymentStatus",
+        "shippingStatus",
+        "shippingAddressId"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents a specific product and its quantity within an order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OrderItem entity."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to the Order this item belongs to. (Relationship: Order 1:N OrderItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product being ordered. (Relationship: Product 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the product ordered."
+        },
+        "priceAtPurchase": {
+          "type": "number",
+          "description": "The price of the product at the time the order was placed."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "productId",
+        "quantity",
+        "priceAtPurchase"
+      ]
+    },
+    "ShippingAddress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ShippingAddress",
+      "type": "object",
+      "description": "Represents a physical address saved by a user for shipping purposes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ShippingAddress entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who owns this address. (Relationship: User 1:N ShippingAddress)"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The full name of the recipient for this address."
+        },
+        "addressLine1": {
+          "type": "string",
+          "description": "The first line of the street address."
+        },
+        "addressLine2": {
+          "type": "string",
+          "description": "The second line of the street address (e.g., apartment, suite, unit number). (Optional)"
+        },
+        "city": {
+          "type": "string",
+          "description": "The city of the shipping address."
+        },
+        "stateProvince": {
+          "type": "string",
+          "description": "The state or province of the shipping address."
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "The postal or ZIP code of the shipping address."
+        },
+        "country": {
+          "type": "string",
+          "description": "The country of the shipping address."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The phone number associated with this specific shipping address. (Optional)"
+        },
+        "isDefault": {
+          "type": "boolean",
+          "description": "Indicates if this is the user's default shipping address."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "fullName",
+        "addressLine1",
+        "city",
+        "stateProvince",
+        "postalCode",
+        "country",
+        "isDefault"
+      ]
+    },
+    "Review": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Review",
+      "type": "object",
+      "description": "Represents a customer's review for a specific product.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Review entity."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product being reviewed. (Relationship: Product 1:N Review)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who submitted the review. (Relationship: User 1:N Review)"
+        },
+        "rating": {
+          "type": "number",
+          "description": "The rating given by the user (e.g., 1 to 5 stars)."
+        },
+        "comment": {
+          "type": "string",
+          "description": "The textual comment or feedback provided by the user."
+        },
+        "reviewDate": {
+          "type": "string",
+          "description": "The date and time when the review was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "productId",
+        "userId",
+        "rating",
+        "comment",
+        "reviewDate"
+      ]
+    },
+    "Feedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feedback",
+      "type": "object",
+      "description": "Represents general feedback submitted by a user to the admin.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Feedback entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who submitted the feedback, if logged in. (Optional) (Relationship: User 0:1 Feedback)"
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user who submitted feedback, especially if not logged in. (Required if userId is null)",
+          "format": "email"
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the feedback message."
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "The date and time when the feedback was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "message",
+        "submissionDate"
+      ]
+    },
+    "StoreConfiguration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StoreConfiguration",
+      "type": "object",
+      "description": "Represents global settings and configurations for the e-commerce store, managed by the admin.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StoreConfiguration entity. Expected to be a fixed value like 'default' as it's a singleton."
+        },
+        "storeName": {
+          "type": "string",
+          "description": "The official name of the e-commerce store."
+        },
+        "paymentSettings": {
+          "type": "array",
+          "description": "An array of objects, each describing a payment gateway configuration.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "shippingSettings": {
+          "type": "array",
+          "description": "An array of objects, each describing a shipping option/method.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "storeName",
+        "paymentSettings",
+        "shippingSettings"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/admins/{adminId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "A collection where document IDs are Firebase Auth UIDs of administrators. The existence of a document here grants admin privileges. No specific schema beyond the UID itself; `User` schema is referenced for conceptual linking.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The Firebase Auth UID of an administrator."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Customer accounts and profiles. Admins can read/manage all user profiles. Individual users can read/update their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for a customer (Firebase Auth UID)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/shippingAddresses/{addressId}",
+        "definition": {
+          "entityName": "ShippingAddress",
+          "schema": {
+            "$ref": "#/backend/entities/ShippingAddress"
+          },
+          "description": "Shipping addresses associated with a specific user. Access is path-based; a user can only manage their own addresses. Includes denormalized 'userId' in path for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the shipping address."
+            },
+            {
+              "name": "addressId",
+              "description": "The unique identifier for a specific shipping address."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "All available products in the store. Publicly readable by all users. Only administrators can create, edit, or delete products.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier for a product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Product categories. Publicly readable by all users. Only administrators can create, edit, or delete categories.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique identifier for a product category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/collections/{collectionId}",
+        "definition": {
+          "entityName": "Collection",
+          "schema": {
+            "$ref": "#/backend/entities/Collection"
+          },
+          "description": "Curated product collections (e.g., 'New Arrivals'). Publicly readable by all users. Only administrators can create, edit, or delete collections.",
+          "params": [
+            {
+              "name": "collectionId",
+              "description": "The unique identifier for a product collection."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Customer order transactions. Contains `userId` for authorization independence, allowing direct `request.auth.uid == resource.data.userId` checks. Admins can read/manage all orders. Users can only read their own orders.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "The unique identifier for an order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Individual items within an order. For authorization independence, each `OrderItem` document should denormalize the `userId` from its parent `Order` to allow direct access checks without needing to `get()` the parent `Order`.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "The unique identifier of the parent order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "The unique identifier for an item within an order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/reviews/{reviewId}",
+        "definition": {
+          "entityName": "Review",
+          "schema": {
+            "$ref": "#/backend/entities/Review"
+          },
+          "description": "Customer product reviews. Publicly readable. Users can create their own reviews, and only the original author or an administrator can update or delete them. Includes `userId` for authorization independence.",
+          "params": [
+            {
+              "name": "reviewId",
+              "description": "The unique identifier for a product review."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/feedback/{feedbackId}",
+        "definition": {
+          "entityName": "Feedback",
+          "schema": {
+            "$ref": "#/backend/entities/Feedback"
+          },
+          "description": "General user feedback for the admin. Any user (authenticated or unauthenticated) can create feedback. Only administrators can read feedback. Includes `userId` (optional) for reference.",
+          "params": [
+            {
+              "name": "feedbackId",
+              "description": "The unique identifier for a feedback submission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/storeConfiguration/default",
+        "definition": {
+          "entityName": "StoreConfiguration",
+          "schema": {
+            "$ref": "#/backend/entities/StoreConfiguration"
+          },
+          "description": "Singleton document for global store settings (e.g., store name, payment, shipping options). Only administrators can read or modify this document. Uses a fixed 'default' ID."
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure prioritizes secure, scalable, and debuggable authorization rules in line with the core design principles. \n\n**Authorization Independence (CRITICAL):**\nTo avoid hierarchical authorization dependencies (i.e., using `get()` in security rules to check parent documents), all documents requiring user-specific access will contain the `userId` directly. This includes:\n*   `/orders/{orderId}` documents containing the `userId` of the customer who placed the order. This allows rules to directly verify `request.auth.uid == resource.data.userId` for order access.\n*   `/orders/{orderId}/orderItems/{orderItemId}` documents will also denormalize the `userId` from their parent `Order` document. This ensures that access to an individual order item can be verified solely based on the item's own data, preventing a `get()` call to the parent `Order` document for authorization.\n*   `/reviews/{reviewId}` documents include `userId` to directly verify the author for edit/delete operations.\n*   `/feedback/{feedbackId}` documents, when submitted by an authenticated user, will include `userId`.\n\nFor collections that are subcollections of a specific user (e.g., `/users/{userId}/shippingAddresses/{addressId}`), the `userId` in the path naturally provides authorization independence, as rules can check `request.auth.uid == userId` against the path wildcard.\n\n**QAPs (Rules are not Filters):**\nThe structure ensures Queryable Access Patterns (QAPs) by:\n*   **Structural Segregation:** Data with different security postures is stored in separate top-level collections or distinct subcollections. For instance, `products`, `categories`, and `collections` are global, publicly readable, and admin-manageable, making `list` queries straightforward without filtering. `reviews` are also global and publicly readable. `feedback` is globally writeable but only admin readable.\n*   **Path-Based Ownership:** For user-specific data like `shippingAddresses` and `orders`, storing them under `/users/{userId}/...` paths enables efficient queries by a specific user (e.g., `db.collection('users').doc(uid).collection('orders').get()`) while ensuring rules can validate `request.auth.uid == userId` from the path.\n*   **Global Admin Access:** The `/admins/{uid}` collection acts as a role-based access control mechanism. Its existence grants full `list` access to all core business data (products, orders, customers, collections, feedback, store configuration) for authenticated administrators, allowing them to perform comprehensive dashboard operations without complex filtering logic.\n\n**DBAC and Consistent Access Modeling:**\n*   **Admin Roles:** A dedicated `/admins/{uid}` collection stores UIDs of administrators. Security rules will check `exists(/databases/$(database)/documents/admins/$(request.auth.uid))` for admin authentication, ensuring DBAC without custom claims.\n*   **User-Owned Data:** `/users/{userId}` is the root for customer profiles. `/users/{userId}/shippingAddresses/{addressId}` and `/users/{userId}/orders/{orderId}` are path-based for clear user ownership. The `Order` entity's subcollection, `/orders/{orderId}/orderItems/{orderItemId}`, continues this hierarchical model.\n*   **Global Store Data:** `products`, `categories`, `collections`, `reviews`, `feedback` are top-level collections for global access (public read, admin write, or specific user write for reviews/feedback).\n*   **Singleton Configuration:** `/storeConfiguration/default` represents a single document for global store settings, managed exclusively by administrators.\n\nThis structure minimizes rule complexity by leveraging clear data ownership via paths and denormalized `userId` fields, and segregating data based on its security posture. This approach greatly improves debuggability and maintainability of the security rules."
+  }
+}
