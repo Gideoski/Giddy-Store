@@ -22,7 +22,7 @@ import { ScrollArea } from '../ui/scroll-area';
 
 const navItems = [
   { href: '/home', icon: Home, label: 'Home' },
-  { href: '/products', icon: Shirt, label: 'Shop All' },
+  { href: '/products', icon: Shirt, label: 'Catalog' },
   { href: '/cart', icon: ShoppingCart, label: 'My Cart' },
   { href: '/orders', icon: Package, label: 'My Orders' },
 ];
