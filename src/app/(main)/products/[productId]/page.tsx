@@ -2,16 +2,16 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import { products } from '@/lib/products';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { useCart } from '@/components/providers/CartProvider';
-import { ShoppingCart, ArrowLeft, Check, Zap, Ban } from 'lucide-react';
+import { ShoppingCart, ArrowLeft, Check, Zap, Ban, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import useEmblaCarousel from 'embla-carousel-react';
 
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 
@@ -24,9 +24,26 @@ export default function ProductDetailPage() {
   const productId = params.productId as string;
   const product = useMemo(() => products.find(p => p.id === productId), [productId]);
   
-  const placeholder = useMemo(() => 
-    product ? PlaceHolderImages.find(p => p.id === product.imageId) : null
-  , [product]);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+
+  const scrollPrev = useCallback(() => {
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback(() => {
+    if (emblaApi) emblaApi.scrollNext();
+  }, [emblaApi]);
+
+  const allImageIds = useMemo(() => {
+    if (!product) return [];
+    if (product.imageIds && product.imageIds.length > 0) return product.imageIds;
+    if (product.imageId) return [product.imageId];
+    return [];
+  }, [product]);
+
+  const productImages = useMemo(() => {
+    return allImageIds.map(id => PlaceHolderImages.find(p => p.id === id)).filter(Boolean);
+  }, [allImageIds]);
 
   if (!product) {
     return (
@@ -63,17 +80,47 @@ export default function ProductDetailPage() {
       </Button>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-xl border bg-muted">
-          {placeholder && (
+        <div className="relative aspect-square overflow-hidden rounded-xl border bg-accent/50 group">
+          {productImages.length > 1 ? (
+            <div className="h-full w-full overflow-hidden" ref={emblaRef}>
+              <div className="flex h-full">
+                {productImages.map((img, idx) => (
+                  <div className="relative h-full w-full flex-[0_0_100%]" key={idx}>
+                    <Image
+                      src={img!.imageUrl}
+                      alt={product.name}
+                      fill
+                      className={cn("object-cover", isSoldOut && "grayscale-[0.3]")}
+                      priority={idx === 0}
+                      data-ai-hint={img!.imageHint}
+                    />
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={scrollPrev}
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <button
+                onClick={scrollNext}
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+            </div>
+          ) : productImages.length === 1 ? (
             <Image
-              src={placeholder.imageUrl}
+              src={productImages[0]!.imageUrl}
               alt={product.name}
               fill
               className={cn("object-cover", isSoldOut && "grayscale-[0.3]")}
               priority
-              data-ai-hint={placeholder.imageHint}
+              data-ai-hint={productImages[0]!.imageHint}
             />
-          )}
+          ) : null}
+          
           {isSoldOut && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">
               <Badge variant="destructive" className="text-3xl font-black italic uppercase px-8 py-3 scale-110 shadow-2xl">
@@ -99,9 +146,14 @@ export default function ProductDetailPage() {
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
-              Select Size
-            </h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
+                Select Size
+              </h3>
+              {selectedSize && (
+                <span className="text-xs font-black italic text-foreground uppercase">Selected: {selectedSize}</span>
+              )}
+            </div>
             <div className="flex flex-wrap gap-3">
               {SIZES.map((size) => (
                 <button
@@ -122,11 +174,11 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 pt-4">
             <Button 
               size="lg" 
               variant="outline"
-              className="w-full h-14 text-lg font-bold uppercase italic border-2"
+              className="w-full h-14 text-lg font-bold uppercase italic border-2 border-foreground"
               disabled={!selectedSize || isSoldOut}
               onClick={handleAddToCart}
             >
@@ -155,7 +207,7 @@ export default function ProductDetailPage() {
             </Button>
           </div>
           
-          <div className="flex items-center gap-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <div className="flex items-center gap-4 text-[10px] font-black italic text-muted-foreground uppercase tracking-widest">
             <div className="flex items-center gap-1"><Check className="h-3 w-3 text-green-500" /> Premium Quality</div>
             <div className="flex items-center gap-1"><Check className="h-3 w-3 text-green-500" /> Authentic BWS</div>
             <div className="flex items-center gap-1"><Check className="h-3 w-3 text-green-500" /> Fast Delivery</div>
