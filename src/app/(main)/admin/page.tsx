@@ -14,8 +14,7 @@ import {
   Users, 
   Shirt, 
   ArrowUpRight,
-  AlertTriangle,
-  TrendingUp
+  AlertTriangle
 } from 'lucide-react';
 import { 
   Table, 
@@ -88,9 +87,6 @@ export default function AdminDashboardOverview() {
           <p className="text-muted-foreground">Everything you need to manage BORNWITHSWAGGG.</p>
         </div>
         <div className="flex items-center gap-2">
-           <Button variant="outline" size="sm" onClick={() => router.push('/admin/analytics')} className="gap-2 font-bold uppercase text-xs">
-              <TrendingUp className="h-4 w-4" /> View Analytics
-           </Button>
            <Button size="sm" onClick={() => router.push('/admin/products')} className="gap-2 font-bold uppercase text-xs">
               <Shirt className="h-4 w-4" /> Manage Shop
            </Button>

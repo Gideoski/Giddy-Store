@@ -7,7 +7,6 @@ import {
   Package, 
   Shirt, 
   Users, 
-  BarChart3, 
   Settings, 
   LogOut,
   Home
@@ -21,7 +20,6 @@ const navItems = [
   { href: '/admin/orders', icon: Package, label: 'Orders' },
   { href: '/admin/products', icon: Shirt, label: 'Products' },
   { href: '/admin/customers', icon: Users, label: 'Customers' },
-  { href: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
   { href: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
