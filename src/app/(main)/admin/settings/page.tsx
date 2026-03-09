@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -59,6 +60,9 @@ export default function AdminSettingsPage() {
 
   const toggleMaintenance = (checked: boolean) => {
     setMaintenanceMode(checked);
+    // Persist immediately for the layout to pick it up
+    localStorage.setItem('bws-maintenance-mode', checked.toString());
+    
     toast({
       title: checked ? "Maintenance Mode Active" : "Maintenance Mode Disabled",
       description: checked 

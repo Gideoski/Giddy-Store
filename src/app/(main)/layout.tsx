@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
-import { SidebarNav } from '@/components/layout/SidebarNav';
 import { useAdmin } from '@/hooks/use-admin';
 
 export default function MainLayout({
@@ -18,25 +17,30 @@ export default function MainLayout({
   const [checkingMaintenance, setCheckingMaintenance] = useState(true);
 
   useEffect(() => {
-    // Check maintenance mode in localStorage (mocking global state)
+    // 1. Check if maintenance mode is enabled in storage
     const isMaintenanceMode = localStorage.getItem('bws-maintenance-mode') === 'true';
     
-    // Only redirect if:
-    // 1. Maintenance mode is active
-    // 2. The user is NOT an admin
-    // 3. The user is NOT already on a management-related page or the login page
+    // 2. Identify if the current path is a public-facing storefront page
+    // We exclude admin paths and the login page so admins don't get locked out
+    const isPublicPath = !pathname.startsWith('/admin') && pathname !== '/login' && pathname !== '/maintenance';
+
+    // 3. If maintenance is active and the user is NOT an admin, redirect them
     if (isMaintenanceMode && !isAdminLoading) {
-      const isPublicPath = !pathname.startsWith('/admin') && pathname !== '/login';
-      
       if (isPublicPath && !isAdmin) {
         router.push('/maintenance');
       }
     }
+    
     setCheckingMaintenance(false);
   }, [isAdmin, isAdminLoading, pathname, router]);
 
+  // Prevent UI flickering while checking permissions or maintenance status
   if (checkingMaintenance || isAdminLoading) {
-    return null; // Prevent flicker during checks
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+      </div>
+    );
   }
 
   return (
