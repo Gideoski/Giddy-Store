@@ -1,51 +1,111 @@
 {
   "placeholderImages": [
     {
-      "id": "sweatpants",
+      "id": "sweatpants-1",
       "description": "BWS double waist sweatpants",
       "imageUrl": "/images/BWS double waist sweatpants.jpeg",
       "imageHint": "streetwear sweatpants"
     },
     {
-      "id": "longsleeve",
-      "description": "BWS Longsleeve Tee",
+      "id": "sweatpants-2",
+      "description": "BWS double waist sweatpants 2",
+      "imageUrl": "/images/BWS double waist sweatpants 2.jpeg",
+      "imageHint": "streetwear sweatpants"
+    },
+    {
+      "id": "sweatpants-3",
+      "description": "BWS DOUBLE WAIST SWEATPANTS 3",
+      "imageUrl": "/images/BWS DOUBLE WAIST SWEATPANTS 3.jpeg",
+      "imageHint": "streetwear sweatpants"
+    },
+    {
+      "id": "longsleeve-1",
+      "description": "BWS LONGSLEEVE",
       "imageUrl": "/images/BWS LONGSLEEVE.jpeg",
       "imageHint": "streetwear longsleeve"
     },
     {
-      "id": "polo",
-      "description": "BWS LV1 Polo Shirt",
+      "id": "longsleeve-2",
+      "description": "BWS LONGSLEEVE 2",
+      "imageUrl": "/images/BWS LONGSLEEVE 2.jpeg",
+      "imageHint": "streetwear longsleeve"
+    },
+    {
+      "id": "polo-1",
+      "description": "BWS LV1 polo",
       "imageUrl": "/images/BWS LV1 polo.jpeg",
       "imageHint": "streetwear polo"
     },
     {
-      "id": "jersey",
-      "description": "BWS Save America Jersey",
+      "id": "polo-2",
+      "description": "BWS LV1 POLO 2",
+      "imageUrl": "/images/BWS LV1 POLO 2.jpeg",
+      "imageHint": "streetwear polo"
+    },
+    {
+      "id": "polo-3",
+      "description": "BWS LV1 POLO 3",
+      "imageUrl": "/images/BWS LV1 POLO 3.jpeg",
+      "imageHint": "streetwear polo"
+    },
+    {
+      "id": "jersey-1",
+      "description": "BWS SAVE AMERICA JERSEY",
       "imageUrl": "/images/BWS SAVE AMERICA JERSEY.jpeg",
       "imageHint": "streetwear jersey"
     },
     {
-      "id": "shorts",
-      "description": "BWS Streetwear Shorts",
+      "id": "jersey-2",
+      "description": "BWS SAVE AMERICA JERSEY 2",
+      "imageUrl": "/images/BWS SAVE AMERICA JERSEY 2.jpeg",
+      "imageHint": "streetwear jersey"
+    },
+    {
+      "id": "shorts-1",
+      "description": "BWS SHORTS 1",
       "imageUrl": "/images/BWS SHORTS 1.jpeg",
       "imageHint": "streetwear shorts"
     },
     {
-      "id": "starface",
-      "description": "BWS Starface Tee",
+      "id": "shorts-2",
+      "description": "BWS SHORTS 2",
+      "imageUrl": "/images/BWS SHORTS 2.jpeg",
+      "imageHint": "streetwear shorts"
+    },
+    {
+      "id": "shorts-3",
+      "description": "BWS SHORTS 3",
+      "imageUrl": "/images/BWS SHORTS 3.jpeg",
+      "imageHint": "streetwear shorts"
+    },
+    {
+      "id": "shorts-4",
+      "description": "BWS SHORTS 4",
+      "imageUrl": "/images/BWS SHORTS 4.jpeg",
+      "imageHint": "streetwear shorts"
+    },
+    {
+      "id": "starface-alt",
+      "description": "BWS STARFACE ",
+      "imageUrl": "/images/BWS STARFACE .jpeg",
+      "imageHint": "streetwear tee"
+    },
+    {
+      "id": "starface-tee",
+      "description": "BWS STARFACE TEE",
       "imageUrl": "/images/BWS STARFACE TEE.jpeg",
       "imageHint": "streetwear tee"
     },
     {
-      "id": "tees",
-      "description": "BWS Essential Tees",
+      "id": "tees-1",
+      "description": "BWS TEES",
       "imageUrl": "/images/BWS TEES.jpeg",
       "imageHint": "streetwear tee"
     },
     {
-      "id": "starface-alt",
-      "description": "BWS Starface Alternative",
-      "imageUrl": "/images/BWS STARFACE .jpeg",
+      "id": "tees-2",
+      "description": "BWS TEES 2",
+      "imageUrl": "/images/BWS TEES 2.jpeg",
       "imageHint": "streetwear tee"
     }
   ]
