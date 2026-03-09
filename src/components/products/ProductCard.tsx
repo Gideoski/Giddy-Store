@@ -6,7 +6,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Product } from '@/lib/types';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, Zap } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -42,10 +42,16 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
         <CardFooter className="flex flex-col items-start gap-4 p-4 pt-0">
           <p className="text-xl font-black text-foreground italic">₦{price.toLocaleString()}</p>
           {showAddToCart && (
-            <Button className="h-9 w-full text-xs font-bold uppercase italic" variant="default">
-              <ShoppingCart className="mr-2 h-3 w-3" />
-              Add to Cart
-            </Button>
+            <div className="grid w-full grid-cols-2 gap-2">
+              <Button className="h-9 px-1 text-[10px] font-bold uppercase italic" variant="outline">
+                <ShoppingCart className="mr-1 h-3 w-3" />
+                Add to Cart
+              </Button>
+              <Button className="h-9 px-1 text-[10px] font-bold uppercase italic" variant="default">
+                <Zap className="mr-1 h-3 w-3 fill-current" />
+                Buy Now
+              </Button>
+            </div>
           )}
         </CardFooter>
       </Card>
