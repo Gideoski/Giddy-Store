@@ -13,9 +13,11 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/components/providers/AuthProvider';
 
 export function AdminNavbar() {
   const router = useRouter();
+  const { user, logout } = useAuth();
 
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card px-8">
@@ -24,8 +26,8 @@ export function AdminNavbar() {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search orders, products..."
-            className="w-full bg-background pl-9"
+            placeholder="Search dashboard..."
+            className="w-full bg-background pl-9 border-none bg-muted/50 focus-visible:ring-1"
           />
         </div>
       </div>
@@ -33,11 +35,12 @@ export function AdminNavbar() {
       <div className="flex items-center gap-4">
         <Button 
           variant="outline" 
-          className="hidden sm:flex items-center gap-2"
+          size="sm"
+          className="hidden sm:flex items-center gap-2 font-bold uppercase text-xs"
           onClick={() => router.push('/admin/products')}
         >
           <Plus className="h-4 w-4" />
-          Add Product
+          Quick Add
         </Button>
         
         <Button variant="ghost" size="icon" className="relative">
@@ -47,25 +50,24 @@ export function AdminNavbar() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-              <Avatar className="h-8 w-8">
+            <Button variant="ghost" className="relative h-9 w-9 rounded-full border-2 border-foreground/10 p-0 overflow-hidden">
+              <Avatar className="h-full w-full">
                 <AvatarImage src="" alt="Admin" />
-                <AvatarFallback className="bg-primary text-primary-foreground">AD</AvatarFallback>
+                <AvatarFallback className="bg-primary text-primary-foreground font-black italic tracking-tighter">BWS</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">Admin User</p>
-                <p className="text-xs leading-none text-muted-foreground">admin@bornwithswaggg.com</p>
+                <p className="text-sm font-black italic uppercase tracking-tighter">Admin User</p>
+                <p className="text-xs leading-none text-muted-foreground">{user?.email}</p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            <DropdownMenuItem>Account Settings</DropdownMenuItem>
+            <DropdownMenuItem className="font-bold uppercase text-xs tracking-widest" onClick={() => router.push('/admin/settings')}>Settings</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive">Log out</DropdownMenuItem>
+            <DropdownMenuItem className="text-destructive font-bold uppercase text-xs tracking-widest" onClick={() => logout()}>Log out</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
