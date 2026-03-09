@@ -1,16 +1,11 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useAdmin } from '@/hooks/use-admin';
 import { Loader2, Inbox } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { useAuth } from '@/components/providers/AuthProvider';
 
-// Mock data, as we removed Firebase
-const mockFeedback = [
-  { id: '1', content: 'This is a great store, but I wish there were more product categories.', email: 'user1@example.com', submittedAt: new Date(Date.now() - 86400000) },
-  { id: '2', content: 'The checkout process was smooth and easy. Thank you!', email: 'user2@example.com', submittedAt: new Date(Date.now() - 172800000) },
-];
+// Resetting mock feedback for a fresh start
+const mockFeedback: any[] = [];
 
 type Feedback = {
   id: string;
@@ -75,7 +70,7 @@ export default function FeedbackClient() {
             <Inbox className="mx-auto h-12 w-12 text-muted-foreground" />
             <h3 className="mt-4 text-xl font-semibold">No Feedback Yet</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              There has been no feedback submitted by users.
+              There has been no feedback submitted by users yet.
             </p>
           </div>
         )}
