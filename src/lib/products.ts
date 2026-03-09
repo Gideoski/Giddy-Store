@@ -8,6 +8,7 @@ export const products: Product[] = [
     description: 'Ultra-heavyweight 450GSM cotton hoodie with a dropped shoulder fit and minimal embroidered branding.',
     imageId: 'hoodie',
     category: 'Outerwear',
+    status: 'In Stock',
   },
   {
     id: 'prod_002',
@@ -16,6 +17,7 @@ export const products: Product[] = [
     description: 'Premium combed cotton t-shirt with a high-neck rib and high-density screen print on the back.',
     imageId: 'tshirt',
     category: 'Tops',
+    status: 'In Stock',
   },
   {
     id: 'prod_003',
@@ -24,6 +26,7 @@ export const products: Product[] = [
     description: 'Reinforced nylon cargos with adjustable drawstrings at the waist and ankles. 8 functional pockets.',
     imageId: 'pants',
     category: 'Bottoms',
+    status: 'In Stock',
   },
   {
     id: 'prod_004',
@@ -32,6 +35,7 @@ export const products: Product[] = [
     description: 'Structured mesh-back cap with 3D puff embroidery. One size fits all with adjustable snapback.',
     imageId: 'cap',
     category: 'Accessories',
+    status: 'Sold Out',
   },
   {
     id: 'prod_005',
@@ -40,6 +44,7 @@ export const products: Product[] = [
     description: 'Raw selvedge denim jacket with a relaxed fit. Aged metal buttons and hidden internal pockets.',
     imageId: 'jacket',
     category: 'Outerwear',
+    status: 'In Stock',
   },
   {
     id: 'prod_006',
@@ -48,5 +53,6 @@ export const products: Product[] = [
     description: 'Heavy-duty canvas bag for daily essentials. Features a bold BORNWITHSWAGGG logo print.',
     imageId: 'bag',
     category: 'Accessories',
+    status: 'In Stock',
   },
 ];

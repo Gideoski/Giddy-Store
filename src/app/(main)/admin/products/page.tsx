@@ -8,7 +8,9 @@ import {
   Edit, 
   Trash2, 
   Filter,
-  Loader2
+  Loader2,
+  Ban,
+  CheckCircle2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,7 +26,8 @@ import {
   DropdownMenu, 
   DropdownMenuContent, 
   DropdownMenuItem, 
-  DropdownMenuTrigger 
+  DropdownMenuTrigger,
+  DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
 import {
   Dialog,
@@ -65,6 +68,20 @@ export default function AdminProductsPage() {
     });
   };
 
+  const handleToggleStatus = (id: string) => {
+    setProducts(prev => prev.map(p => {
+      if (p.id === id) {
+        const newStatus = p.status === 'Sold Out' ? 'In Stock' : 'Sold Out';
+        toast({
+          title: "Status Updated",
+          description: `${p.name} is now ${newStatus}.`,
+        });
+        return { ...p, status: newStatus };
+      }
+      return p;
+    }));
+  };
+
   const handleOpenAddDialog = () => {
     setEditingProduct(null);
     setIsDialogOpen(true);
@@ -102,6 +119,7 @@ export default function AdminProductsPage() {
           id: `prod_${Date.now()}`,
           ...productData,
           imageId: 'hoodie', // Default for mock
+          status: 'In Stock',
         };
         setProducts(prev => [newProduct, ...prev]);
         toast({
@@ -220,7 +238,6 @@ export default function AdminProductsPage() {
               <TableHead>Product Name</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Price</TableHead>
-              <TableHead>Stock</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -245,9 +262,10 @@ export default function AdminProductsPage() {
                   <TableCell className="font-medium">{product.name}</TableCell>
                   <TableCell>{product.category}</TableCell>
                   <TableCell>₦{product.price.toLocaleString()}</TableCell>
-                  <TableCell>24</TableCell>
                   <TableCell>
-                    <Badge variant="secondary">In Stock</Badge>
+                    <Badge variant={product.status === 'Sold Out' ? 'destructive' : 'secondary'}>
+                      {product.status || 'In Stock'}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
@@ -260,6 +278,17 @@ export default function AdminProductsPage() {
                         <DropdownMenuItem className="gap-2" onClick={() => handleEdit(product)}>
                           <Edit className="h-4 w-4" /> Edit
                         </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          className="gap-2" 
+                          onClick={() => handleToggleStatus(product.id)}
+                        >
+                          {product.status === 'Sold Out' ? (
+                            <><CheckCircle2 className="h-4 w-4 text-green-500" /> Set In Stock</>
+                          ) : (
+                            <><Ban className="h-4 w-4 text-destructive" /> Mark Sold Out</>
+                          )}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem className="gap-2 text-destructive" onClick={() => handleDelete(product.id)}>
                           <Trash2 className="h-4 w-4" /> Delete
                         </DropdownMenuItem>

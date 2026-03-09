@@ -5,6 +5,8 @@ export type Product = {
   description: string;
   imageId: string;
   category: string;
+  status?: 'In Stock' | 'Sold Out';
+  stockQuantity?: number;
 };
 
 export type CartItem = {
