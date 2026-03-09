@@ -3,14 +3,17 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Product } from '@/lib/types';
+import { ShoppingCart } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
+  showAddToCart?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, showAddToCart = false }: ProductCardProps) {
   const placeholder = PlaceHolderImages.find(p => p.id === product.imageId);
   const price = product.price || 0;
 
@@ -30,14 +33,20 @@ export function ProductCard({ product }: ProductCardProps) {
             )}
           </div>
         </CardHeader>
-        <CardContent className="flex-grow p-4">
+        <CardContent className="flex-grow p-4 pb-2">
           <CardTitle className="mb-1 text-lg font-bold uppercase italic tracking-tighter">
             {product.name}
           </CardTitle>
           <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
         </CardContent>
-        <CardFooter className="p-4 pt-0">
+        <CardFooter className="flex flex-col items-start gap-4 p-4 pt-0">
           <p className="text-xl font-black text-foreground italic">₦{price.toLocaleString()}</p>
+          {showAddToCart && (
+            <Button className="h-9 w-full text-xs font-bold uppercase italic" variant="default">
+              <ShoppingCart className="mr-2 h-3 w-3" />
+              Add to Cart
+            </Button>
+          )}
         </CardFooter>
       </Card>
     </Link>
