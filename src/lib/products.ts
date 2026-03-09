@@ -39,7 +39,7 @@ export const products: Product[] = [
   },
   { 
     id: 'prod_shorts_group', 
-    name: 'BWS GRAPHIC SHORTS', 
+    name: 'BWS SHORTS', 
     price: 22000, 
     description: '', 
     imageIds: ['shorts-1', 'shorts-2', 'shorts-3', 'shorts-4'], 
