@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -95,10 +96,6 @@ export default function ProductDetailPage() {
                 <Badge variant="destructive" className="font-bold uppercase">Temporarily Unavailable</Badge>
               )}
             </div>
-          </div>
-
-          <div className="prose prose-sm text-muted-foreground">
-            <p>{product.description}</p>
           </div>
 
           <div className="space-y-4">

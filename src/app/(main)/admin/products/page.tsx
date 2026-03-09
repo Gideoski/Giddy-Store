@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -38,7 +39,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { products as initialProducts } from '@/lib/products';
 import Image from 'next/image';
@@ -102,8 +102,8 @@ export default function AdminProductsPage() {
     const productData = {
       name: formData.get('name') as string,
       price: parseFloat(formData.get('price') as string),
-      description: formData.get('description') as string,
       category: formData.get('category') as string,
+      description: '', // Reset description
     };
 
     // Simulate API delay
@@ -190,16 +190,6 @@ export default function AdminProductsPage() {
                         defaultValue={editingProduct?.category || ''}
                       />
                     </div>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="description">Description</Label>
-                    <Textarea 
-                      id="description" 
-                      name="description" 
-                      placeholder="Describe the product..." 
-                      required 
-                      defaultValue={editingProduct?.description || ''}
-                    />
                   </div>
                 </div>
                 <DialogFooter>

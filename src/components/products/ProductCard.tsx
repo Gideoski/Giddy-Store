@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -50,7 +51,6 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
           <CardTitle className="mb-1 text-lg font-bold uppercase italic tracking-tighter">
             {product.name}
           </CardTitle>
-          <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
         </CardContent>
         <CardFooter className="flex flex-col items-start gap-4 p-4 pt-0">
           <p className="text-xl font-black text-foreground italic">₦{price.toLocaleString()}</p>
