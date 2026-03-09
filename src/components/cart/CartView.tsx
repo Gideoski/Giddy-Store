@@ -57,13 +57,13 @@ export function CartView() {
           </CardHeader>
           <CardContent className="p-0">
             <ul className="divide-y divide-border">
-              {cartItems.map(item => {
+              {cartItems.map((item, index) => {
                 const placeholder = PlaceHolderImages.find(p => p.id === item.product.imageId);
                 const itemPrice = item.product.price || 0;
                 const itemTotal = itemPrice * (item.quantity || 0);
 
                 return (
-                  <li key={item.product.id} className="flex items-center gap-4 p-4">
+                  <li key={`${item.product.id}-${item.size}-${index}`} className="flex items-center gap-4 p-4">
                     <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
                       {placeholder && (
                         <Image
@@ -76,25 +76,28 @@ export function CartView() {
                       )}
                     </div>
                     <div className="flex-grow">
-                      <p className="font-semibold">{item.product.name}</p>
-                      <p className="text-sm text-muted-foreground">₦{itemPrice.toFixed(2)}</p>
+                      <p className="font-bold uppercase italic">{item.product.name}</p>
+                      {item.size && (
+                        <p className="text-xs font-medium text-muted-foreground">Size: <span className="text-foreground">{item.size}</span></p>
+                      )}
+                      <p className="text-sm text-muted-foreground font-semibold italic">₦{itemPrice.toLocaleString()}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button size="icon" variant="outline" onClick={() => updateQuantity(item.product.id, item.quantity - 1)}>
+                      <Button size="icon" variant="outline" onClick={() => updateQuantity(item.product.id, item.quantity - 1, item.size)}>
                         <Minus className="h-4 w-4" />
                       </Button>
                       <Input
                         type="number"
                         value={item.quantity}
-                        onChange={(e) => updateQuantity(item.product.id, parseInt(e.target.value, 10) || 0)}
-                        className="h-9 w-14 text-center"
+                        onChange={(e) => updateQuantity(item.product.id, parseInt(e.target.value, 10) || 0, item.size)}
+                        className="h-9 w-14 text-center font-bold"
                       />
-                      <Button size="icon" variant="outline" onClick={() => updateQuantity(item.product.id, item.quantity + 1)}>
+                      <Button size="icon" variant="outline" onClick={() => updateQuantity(item.product.id, item.quantity + 1, item.size)}>
                         <Plus className="h-4 w-4" />
                       </Button>
                     </div>
-                    <p className="w-20 text-right font-semibold">₦{itemTotal.toFixed(2)}</p>
-                    <Button size="icon" variant="ghost" className="text-muted-foreground hover:text-destructive" onClick={() => removeFromCart(item.product.id)}>
+                    <p className="w-24 text-right font-black italic">₦{itemTotal.toLocaleString()}</p>
+                    <Button size="icon" variant="ghost" className="text-muted-foreground hover:text-destructive" onClick={() => removeFromCart(item.product.id, item.size)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </li>
@@ -112,20 +115,20 @@ export function CartView() {
           <CardContent className="grid gap-4">
             <div className="flex justify-between">
               <span>Subtotal</span>
-              <span>₦{total.toFixed(2)}</span>
+              <span className="font-bold">₦{total.toLocaleString()}</span>
             </div>
             <div className="flex justify-between">
               <span>Shipping</span>
-              <span>Free</span>
+              <span className="text-green-500 font-bold uppercase italic">Free</span>
             </div>
             <Separator />
-            <div className="flex justify-between font-semibold">
+            <div className="flex justify-between text-xl font-black italic">
               <span>Total</span>
-              <span>₦{total.toFixed(2)}</span>
+              <span>₦{total.toLocaleString()}</span>
             </div>
           </CardContent>
           <CardFooter>
-            <Button onClick={handleCheckout} className="w-full">
+            <Button onClick={handleCheckout} className="w-full h-12 text-lg font-bold uppercase italic">
               Proceed to Checkout
             </Button>
           </CardFooter>

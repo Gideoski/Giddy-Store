@@ -6,9 +6,9 @@ import { useToast } from '@/hooks/use-toast';
 
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (product: Product, quantity: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addToCart: (product: Product, quantity: number, size?: string) => void;
+  removeFromCart: (productId: string, size?: string) => void;
+  updateQuantity: (productId: string, quantity: number, size?: string) => void;
   clearCart: () => void;
   getCartTotal: () => number;
 }
@@ -41,26 +41,30 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   }, [cartItems]);
 
 
-  const addToCart = (product: Product, quantity: number) => {
+  const addToCart = (product: Product, quantity: number, size?: string) => {
     setCartItems(prevItems => {
-      const existingItem = prevItems.find(item => item.product.id === product.id);
+      const existingItem = prevItems.find(item => 
+        item.product.id === product.id && item.size === size
+      );
       if (existingItem) {
         return prevItems.map(item =>
-          item.product.id === product.id
+          (item.product.id === product.id && item.size === size)
             ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
-      return [...prevItems, { product, quantity }];
+      return [...prevItems, { product, quantity, size }];
     });
     toast({
       title: 'Added to cart',
-      description: `${product.name} has been added to your cart.`,
+      description: `${product.name}${size ? ` (${size})` : ''} has been added to your cart.`,
     });
   };
 
-  const removeFromCart = (productId: string) => {
-    setCartItems(prevItems => prevItems.filter(item => item.product.id !== productId));
+  const removeFromCart = (productId: string, size?: string) => {
+    setCartItems(prevItems => prevItems.filter(item => 
+      !(item.product.id === productId && item.size === size)
+    ));
      toast({
       title: 'Item removed',
       description: 'The item has been removed from your cart.',
@@ -68,14 +72,14 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (productId: string, quantity: number, size?: string) => {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(productId, size);
       return;
     }
     setCartItems(prevItems =>
       prevItems.map(item =>
-        item.product.id === productId ? { ...item, quantity } : item
+        (item.product.id === productId && item.size === size) ? { ...item, quantity } : item
       )
     );
   };
