@@ -15,23 +15,38 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Save, Shield, CreditCard, Truck, Store, Plus } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Save, Shield, CreditCard, Truck, Store, Loader2, CheckCircle2 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  
+  // 2FA State
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [is2FADialogOpen, setIs2FADialogOpen] = useState(false);
+  const [isEnrolling, setIsEnrolling] = useState(false);
+  const [enrollmentStep, setEnrollmentStep] = useState<'phone' | 'code' | 'success'>('phone');
 
-  // Sync with mock persistence
   useEffect(() => {
     const savedMode = localStorage.getItem('bws-maintenance-mode') === 'true';
     setMaintenanceMode(savedMode);
+    const saved2FA = localStorage.getItem('bws-2fa-enabled') === 'true';
+    setTwoFactorEnabled(saved2FA);
   }, []);
 
   const handleSave = () => {
     setIsSaving(true);
     localStorage.setItem('bws-maintenance-mode', maintenanceMode.toString());
+    localStorage.setItem('bws-2fa-enabled', twoFactorEnabled.toString());
     
     setTimeout(() => {
       setIsSaving(false);
@@ -51,6 +66,41 @@ export default function AdminSettingsPage() {
         : "The storefront is now live for everyone.",
       variant: checked ? "destructive" : "default"
     });
+  };
+
+  const handle2FAToggle = (checked: boolean) => {
+    if (checked) {
+      setEnrollmentStep('phone');
+      setIs2FADialogOpen(true);
+    } else {
+      setTwoFactorEnabled(false);
+      localStorage.setItem('bws-2fa-enabled', 'false');
+      toast({
+        title: "2FA Disabled",
+        description: "Your account is now less secure.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const startEnrollment = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsEnrolling(true);
+    setTimeout(() => {
+      setIsEnrolling(false);
+      setEnrollmentStep('code');
+    }, 1500);
+  };
+
+  const verifyCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsEnrolling(true);
+    setTimeout(() => {
+      setIsEnrolling(false);
+      setEnrollmentStep('success');
+      setTwoFactorEnabled(true);
+      localStorage.setItem('bws-2fa-enabled', 'true');
+    }, 1500);
   };
 
   return (
@@ -119,10 +169,6 @@ export default function AdminSettingsPage() {
                 </div>
                 <Switch defaultChecked />
               </div>
-              <div className="grid gap-2 pt-2">
-                <Label className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">Public Key</Label>
-                <Input type="password" value="pk_live_xxxxxxxxxxxxxxxxxxxxxx" readOnly className="font-mono text-xs" />
-              </div>
             </CardContent>
             <CardFooter className="border-t pt-6">
               <Button onClick={handleSave} disabled={isSaving} className="gap-2 font-bold uppercase italic text-xs">
@@ -142,10 +188,6 @@ export default function AdminSettingsPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between p-4 border rounded-xl hover:bg-muted/10 transition-colors">
                   <span className="font-bold text-sm uppercase">Standard Delivery (3-5 days)</span>
-                  <span className="font-black italic">₦6,000</span>
-                </div>
-                <div className="flex items-center justify-between p-4 border rounded-xl hover:bg-muted/10 transition-colors">
-                  <span className="font-bold text-sm uppercase">Express Shipping (Next day)</span>
                   <span className="font-black italic">₦6,000</span>
                 </div>
               </div>
@@ -169,8 +211,11 @@ export default function AdminSettingsPage() {
                <div className="grid gap-2">
                 <Label className="font-bold uppercase tracking-tight">Two-Factor Authentication</Label>
                 <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/10">
-                   <p className="text-xs text-muted-foreground">Add an extra layer of security to your admin account.</p>
-                   <Switch />
+                   <p className="text-xs text-muted-foreground">Add an extra layer of security via SMS verification.</p>
+                   <Switch 
+                     checked={twoFactorEnabled} 
+                     onCheckedChange={handle2FAToggle}
+                   />
                 </div>
               </div>
               <Button variant="outline" className="w-full font-bold uppercase text-xs" onClick={() => toast({ title: "Security", description: "Password reset requested." })}>Change Admin Password</Button>
@@ -178,6 +223,62 @@ export default function AdminSettingsPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Mock 2FA Enrollment Dialog */}
+      <Dialog open={is2FADialogOpen} onOpenChange={(open) => {
+        if (!isEnrolling) setIs2FADialogOpen(open);
+      }}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="font-black italic uppercase tracking-tighter">Set Up 2FA</DialogTitle>
+            <DialogDescription>
+              Protect your account with SMS-based two-factor authentication.
+            </DialogDescription>
+          </DialogHeader>
+
+          {enrollmentStep === 'phone' && (
+            <form onSubmit={startEnrollment} className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone Number</Label>
+                <Input id="phone" type="tel" placeholder="+234 800 000 0000" required />
+              </div>
+              <DialogFooter>
+                <Button type="submit" className="w-full font-bold uppercase italic" disabled={isEnrolling}>
+                  {isEnrolling ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send Code"}
+                </Button>
+              </DialogFooter>
+            </form>
+          )}
+
+          {enrollmentStep === 'code' && (
+            <form onSubmit={verifyCode} className="space-y-4 py-4">
+              <div className="space-y-2 text-center">
+                <Label htmlFor="code">Enter 6-digit Code</Label>
+                <Input id="code" type="text" maxLength={6} placeholder="123456" className="text-center text-2xl tracking-[0.5em] font-black" required />
+                <p className="text-xs text-muted-foreground">A code was sent to your phone (Mocked).</p>
+              </div>
+              <DialogFooter>
+                <Button type="submit" className="w-full font-bold uppercase italic" disabled={isEnrolling}>
+                  {isEnrolling ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify & Enable"}
+                </Button>
+              </DialogFooter>
+            </form>
+          )}
+
+          {enrollmentStep === 'success' && (
+            <div className="flex flex-col items-center justify-center space-y-4 py-8 text-center">
+              <CheckCircle2 className="h-16 w-16 text-green-500" />
+              <div className="space-y-1">
+                <h3 className="font-black uppercase italic text-xl">2FA Enabled!</h3>
+                <p className="text-sm text-muted-foreground">Your admin account is now secured with two-factor authentication.</p>
+              </div>
+              <Button onClick={() => setIs2FADialogOpen(false)} className="w-full font-bold uppercase italic">
+                Done
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
