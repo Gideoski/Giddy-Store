@@ -21,7 +21,7 @@ export const products: Product[] = [
   },
   { 
     id: 'prod_polo_group', 
-    name: 'BWS LV1 POLO', 
+    name: 'BWS  LV1  POLO', 
     price: 32000, 
     description: '', 
     imageIds: ['polo-1', 'polo-2', 'polo-3'], 

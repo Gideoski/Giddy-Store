@@ -104,7 +104,7 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
           )}
         </CardHeader>
         <CardContent className="flex-grow p-6 bg-accent">
-          <CardTitle className="mb-6 text-xl font-black italic tracking-tight text-foreground uppercase leading-none">
+          <CardTitle className="mb-6 text-xl font-black italic tracking-tight text-foreground uppercase leading-none whitespace-pre-wrap">
             {product.name}
           </CardTitle>
           <p className="text-2xl font-black text-foreground italic tracking-tighter">₦{product.price.toLocaleString()}</p>
