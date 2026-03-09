@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -137,29 +136,20 @@ export default function AdminSettingsPage() {
           <Card className="border-none shadow-md">
             <CardHeader>
               <CardTitle className="font-black italic uppercase tracking-tighter">Shipping Methods</CardTitle>
-              <CardDescription>Set delivery rates and zones.</CardDescription>
+              <CardDescription>Fixed flat rate shipping for all zones.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between p-4 border rounded-xl hover:bg-muted/10 transition-colors">
                   <span className="font-bold text-sm uppercase">Standard Delivery (3-5 days)</span>
-                  <span className="font-black italic">₦2,500</span>
+                  <span className="font-black italic">₦6,000</span>
                 </div>
                 <div className="flex items-center justify-between p-4 border rounded-xl hover:bg-muted/10 transition-colors">
                   <span className="font-bold text-sm uppercase">Express Shipping (Next day)</span>
-                  <span className="font-black italic">₦5,000</span>
-                </div>
-                <div className="flex items-center justify-between p-4 border rounded-xl bg-green-500/5 border-green-500/20">
-                  <div className="flex flex-col">
-                    <span className="font-bold text-sm uppercase text-green-700">Free Shipping</span>
-                    <span className="text-[10px] text-green-600/70">For orders over ₦100k</span>
-                  </div>
-                  <Badge variant="default" className="bg-green-600 font-bold uppercase text-[10px]">Enabled</Badge>
+                  <span className="font-black italic">₦6,000</span>
                 </div>
               </div>
-              <Button variant="outline" className="w-full gap-2 font-bold uppercase text-xs" onClick={() => toast({ title: "Zone Builder", description: "Opening configuration..." })}>
-                <Plus className="h-4 w-4" /> Add New Shipping Zone
-              </Button>
+              <p className="text-xs text-muted-foreground italic px-2">Note: Shipping is applied as a flat rate of ₦6,000 to all orders.</p>
             </CardContent>
             <CardFooter className="border-t pt-6">
               <Button onClick={handleSave} disabled={isSaving} className="gap-2 font-bold uppercase italic text-xs">

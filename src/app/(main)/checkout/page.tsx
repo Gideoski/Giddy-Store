@@ -12,6 +12,8 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Loader2 } from 'lucide-react';
 
+const SHIPPING_FEE = 6000;
+
 const hasPaystackKey =
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY &&
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here';
@@ -22,7 +24,9 @@ export default function CheckoutPage() {
   const { user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
-  const total = getCartTotal();
+  
+  const subtotal = getCartTotal();
+  const total = subtotal + SHIPPING_FEE;
 
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
@@ -65,6 +69,7 @@ export default function CheckoutPage() {
         name: item.product.name,
         price: item.product.price,
         quantity: item.quantity,
+        size: item.size,
       })),
     };
 
@@ -112,6 +117,7 @@ export default function CheckoutPage() {
         name: item.product.name,
         price: item.product.price,
         quantity: item.quantity,
+        size: item.size,
       })),
     };
     
@@ -195,12 +201,16 @@ export default function CheckoutPage() {
                 const itemPrice = item.product.price || 0;
                 const itemTotal = itemPrice * (item.quantity || 0);
                 return (
-                  <div key={item.product.id} className="flex justify-between text-sm">
-                    <span>{item.product.name} x {item.quantity}</span>
+                  <div key={`${item.product.id}-${item.size}`} className="flex justify-between text-sm">
+                    <span>{item.product.name} ({item.size}) x {item.quantity}</span>
                     <span>₦{itemTotal.toFixed(2)}</span>
                   </div>
                 );
               })}
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>Shipping Fee</span>
+                <span>₦{SHIPPING_FEE.toFixed(2)}</span>
+              </div>
               <Separator />
               <div className="flex justify-between font-semibold">
                 <span>Total</span>

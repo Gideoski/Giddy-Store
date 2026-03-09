@@ -13,9 +13,12 @@ import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
 
+const SHIPPING_FEE = 6000;
+
 export function CartView() {
   const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart();
-  const total = getCartTotal();
+  const subtotal = getCartTotal();
+  const total = subtotal + SHIPPING_FEE;
   const { user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -115,11 +118,11 @@ export function CartView() {
           <CardContent className="grid gap-4">
             <div className="flex justify-between">
               <span>Subtotal</span>
-              <span className="font-bold">₦{total.toLocaleString()}</span>
+              <span className="font-bold">₦{subtotal.toLocaleString()}</span>
             </div>
             <div className="flex justify-between">
               <span>Shipping</span>
-              <span className="text-green-500 font-bold uppercase italic">Free</span>
+              <span className="font-black italic text-foreground">₦{SHIPPING_FEE.toLocaleString()}</span>
             </div>
             <Separator />
             <div className="flex justify-between text-xl font-black italic">
