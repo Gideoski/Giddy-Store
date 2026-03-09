@@ -47,6 +47,7 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
   }, [emblaApi]);
 
   const hasMultipleImages = product.imageIds && product.imageIds.length > 1;
+  const firstImageId = product.imageId || (product.imageIds && product.imageIds[0]) || '';
 
   const renderImage = (imageId: string) => {
     const placeholder = PlaceHolderImages.find(p => p.id === imageId);
@@ -91,7 +92,7 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
             </div>
           ) : (
             <div className="relative aspect-square w-full">
-              {renderImage(product.imageId || '')}
+              {renderImage(firstImageId)}
             </div>
           )}
           
