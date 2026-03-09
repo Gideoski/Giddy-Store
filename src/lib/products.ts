@@ -12,7 +12,7 @@ export const products: Product[] = [
   },
   { 
     id: 'prod_longsleeve_group', 
-    name: 'BWS LONGSLEEVE TEE', 
+    name: 'BWS LONGSLEEVE', 
     price: 28000, 
     description: '', 
     imageIds: ['longsleeve-1', 'longsleeve-2'], 
@@ -57,7 +57,7 @@ export const products: Product[] = [
   },
   { 
     id: 'prod_tees_group', 
-    name: 'BWS ESSENTIAL TEES', 
+    name: 'BWS TEES', 
     price: 18000, 
     description: '', 
     imageIds: ['tees-1', 'tees-2', 'tees-3', 'tees-4'], 
