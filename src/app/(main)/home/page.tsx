@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 export default function HomePage() {
-  const featuredProducts = products.slice(0, 6); // Show first 6 as featured
+  const featuredProducts = products.slice(0, 4); // Show exactly 4 featured products
 
   return (
     <div className="container mx-auto space-y-8 py-8">
@@ -30,7 +30,7 @@ export default function HomePage() {
             View All
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {featuredProducts.map(product => (
             <ProductCard key={product.id} product={product} />
           ))}
