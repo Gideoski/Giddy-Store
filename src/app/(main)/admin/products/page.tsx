@@ -78,6 +78,7 @@ export default function AdminProductsPage() {
       imageId: 'hoodie', // Default for mock
     };
 
+    // Simulate API delay
     setTimeout(() => {
       setProducts(prev => [newProduct, ...prev]);
       setIsSubmitting(false);

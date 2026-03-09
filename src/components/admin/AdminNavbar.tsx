@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Bell, Plus, User } from 'lucide-react';
+import { Search, Bell, Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -12,8 +12,11 @@ import {
   DropdownMenuSeparator, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import { useRouter } from 'next/navigation';
 
 export function AdminNavbar() {
+  const router = useRouter();
+
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card px-8">
       <div className="flex w-96 items-center gap-4">
@@ -28,7 +31,11 @@ export function AdminNavbar() {
       </div>
 
       <div className="flex items-center gap-4">
-        <Button variant="outline" className="hidden sm:flex items-center gap-2">
+        <Button 
+          variant="outline" 
+          className="hidden sm:flex items-center gap-2"
+          onClick={() => router.push('/admin/products')}
+        >
           <Plus className="h-4 w-4" />
           Add Product
         </Button>
