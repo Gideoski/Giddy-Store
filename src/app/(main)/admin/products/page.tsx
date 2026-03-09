@@ -33,7 +33,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -42,12 +41,14 @@ import { products as initialProducts } from '@/lib/products';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
+import type { Product } from '@/lib/types';
 
 export default function AdminProductsPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState<Product[]>(initialProducts);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const { toast } = useToast();
 
   const filteredProducts = products.filter(p => 
@@ -64,37 +65,54 @@ export default function AdminProductsPage() {
     });
   };
 
-  const handleAddProduct = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleOpenAddDialog = () => {
+    setEditingProduct(null);
+    setIsDialogOpen(true);
+  };
+
+  const handleEdit = (product: Product) => {
+    setEditingProduct(product);
+    setIsDialogOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
     
     const formData = new FormData(e.currentTarget);
-    const newProduct = {
-      id: `prod_${Date.now()}`,
+    const productData = {
       name: formData.get('name') as string,
       price: parseFloat(formData.get('price') as string),
       description: formData.get('description') as string,
       category: formData.get('category') as string,
-      imageId: 'hoodie', // Default for mock
     };
 
     // Simulate API delay
     setTimeout(() => {
-      setProducts(prev => [newProduct, ...prev]);
+      if (editingProduct) {
+        setProducts(prev => prev.map(p => 
+          p.id === editingProduct.id ? { ...p, ...productData } : p
+        ));
+        toast({
+          title: "Product Updated",
+          description: `${productData.name} has been updated successfully.`,
+        });
+      } else {
+        const newProduct: Product = {
+          id: `prod_${Date.now()}`,
+          ...productData,
+          imageId: 'hoodie', // Default for mock
+        };
+        setProducts(prev => [newProduct, ...prev]);
+        toast({
+          title: "Product Added",
+          description: `${newProduct.name} has been added to the store.`,
+        });
+      }
+      
       setIsSubmitting(false);
       setIsDialogOpen(false);
-      toast({
-        title: "Product Added",
-        description: `${newProduct.name} has been added to the store.`,
-      });
     }, 800);
-  };
-
-  const handleEdit = (name: string) => {
-    toast({
-      title: "Edit Product",
-      description: `Opening editor for ${name}...`,
-    });
   };
 
   return (
@@ -105,52 +123,78 @@ export default function AdminProductsPage() {
           <p className="text-muted-foreground">Manage your store's inventory and details.</p>
         </div>
         
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" /> Add Product
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <form onSubmit={handleAddProduct}>
-              <DialogHeader>
-                <DialogTitle>Add New Product</DialogTitle>
-                <DialogDescription>
-                  Enter the details for the new product here.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="name">Product Name</Label>
-                  <Input id="name" name="name" placeholder="e.g. Essential Hoodie" required />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
+        <div className="flex items-center gap-2">
+          <Button className="gap-2" onClick={handleOpenAddDialog}>
+            <Plus className="h-4 w-4" /> Add Product
+          </Button>
+
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogContent className="sm:max-w-[425px]">
+              <form onSubmit={handleSubmit}>
+                <DialogHeader>
+                  <DialogTitle>{editingProduct ? 'Edit Product' : 'Add New Product'}</DialogTitle>
+                  <DialogDescription>
+                    {editingProduct ? 'Update the details for this product.' : 'Enter the details for the new product here.'}
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
-                    <Label htmlFor="price">Price (₦)</Label>
-                    <Input id="price" name="price" type="number" placeholder="45000" required />
+                    <Label htmlFor="name">Product Name</Label>
+                    <Input 
+                      id="name" 
+                      name="name" 
+                      placeholder="e.g. Essential Hoodie" 
+                      required 
+                      defaultValue={editingProduct?.name || ''} 
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="price">Price (₦)</Label>
+                      <Input 
+                        id="price" 
+                        name="price" 
+                        type="number" 
+                        placeholder="45000" 
+                        required 
+                        defaultValue={editingProduct?.price || ''}
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="category">Category</Label>
+                      <Input 
+                        id="category" 
+                        name="category" 
+                        placeholder="Outerwear" 
+                        required 
+                        defaultValue={editingProduct?.category || ''}
+                      />
+                    </div>
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="category">Category</Label>
-                    <Input id="category" name="category" placeholder="Outerwear" required />
+                    <Label htmlFor="description">Description</Label>
+                    <Textarea 
+                      id="description" 
+                      name="description" 
+                      placeholder="Describe the product..." 
+                      required 
+                      defaultValue={editingProduct?.description || ''}
+                    />
                   </div>
                 </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea id="description" name="description" placeholder="Describe the product..." required />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? (
-                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Adding...</>
-                  ) : (
-                    'Add Product'
-                  )}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+                <DialogFooter>
+                  <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? (
+                      <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {editingProduct ? 'Updating...' : 'Adding...'}</>
+                    ) : (
+                      editingProduct ? 'Update Product' : 'Add Product'
+                    )}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <div className="flex items-center gap-4">
@@ -213,7 +257,7 @@ export default function AdminProductsPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="gap-2" onClick={() => handleEdit(product.name)}>
+                        <DropdownMenuItem className="gap-2" onClick={() => handleEdit(product)}>
                           <Edit className="h-4 w-4" /> Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem className="gap-2 text-destructive" onClick={() => handleDelete(product.id)}>
