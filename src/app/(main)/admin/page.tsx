@@ -33,8 +33,6 @@ import { collection, query, orderBy } from 'firebase/firestore';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useAdmin } from '@/hooks/use-admin';
 
-const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
-
 export default function AdminDashboardOverview() {
   const router = useRouter();
   const db = useFirestore();
@@ -71,23 +69,45 @@ export default function AdminDashboardOverview() {
   }, [liveProducts]);
 
   const stats = useMemo(() => {
-    const totalRevenue = allOrders?.reduce((sum, order) => sum + (order.totalAmount || 0), 0) || 0;
+    // Exclude Cancelled orders from revenue
+    const totalRevenue = allOrders
+      ?.filter(order => order.status !== 'Cancelled')
+      .reduce((sum, order) => sum + (order.totalAmount || 0), 0) || 0;
+      
     const totalOrdersCount = allOrders?.length || 0;
     
-    // Calculate total items based on the "Status" badges logic in the inventory
-    const totalItemCount = mergedProducts.reduce((sum, p) => {
-      if (p.id === 'prod_sweatpants_group' || p.id === 'prod_shorts_group') {
-        // Count every individual variant
-        return sum + (p.imageIds?.length || 1);
-      }
-      if (p.id === 'prod_tees_group') {
-        // T-shirts have 4 images, but 3 & 4 are combined into one status badge (count as 1)
-        // Total variants for Tees: IMG 1 + IMG 2 + (IMG 3&4) = 3
-        return sum + 3;
-      }
-      // Single products (Longsleeves, Polos, Jerseys, Starface) count as 1 item
-      return sum + 1;
-    }, 0);
+    // Calculate total items (Target: 14)
+    // 1. Sweatpants (3 variants)
+    // 2. Shorts (4 variants)
+    // 3. Tees (3 variants - IMG 3&4 synced)
+    // 4. Longsleeve (1 item)
+    // 5. Polos (1 item - LV1 and BWS grouped as one category)
+    // 6. Jersey (1 item)
+    // 7. Starface (1 item)
+    // Total: 3 + 4 + 3 + 1 + 1 + 1 + 1 = 14
+    
+    const sweatpants = mergedProducts.find(p => p.id === 'prod_sweatpants_group');
+    const shorts = mergedProducts.find(p => p.id === 'prod_shorts_group');
+    const tees = mergedProducts.find(p => p.id === 'prod_tees_group');
+    
+    let multiVariantCount = 0;
+    if (sweatpants) multiVariantCount += (sweatpants.imageIds?.length || 0);
+    if (shorts) multiVariantCount += (shorts.imageIds?.length || 0);
+    if (tees) multiVariantCount += 3; // IMG 3 & 4 are synced
+
+    const singleItemIds = [
+      'prod_longsleeve_group',
+      'prod_jersey_group',
+      'prod_starface_group'
+    ];
+    
+    const singleItemsCount = mergedProducts.filter(p => singleItemIds.includes(p.id)).length;
+    
+    // Group all Polos as 1 category count
+    const hasPolos = mergedProducts.some(p => p.id === 'prod_lv1_polo' || p.id === 'prod_bws_polo');
+    const poloCount = hasPolos ? 1 : 0;
+
+    const totalItemCount = multiVariantCount + singleItemsCount + poloCount;
 
     const uniqueCustomers = new Set(allOrders?.map(o => o.userId).filter(Boolean)).size || 0;
 
@@ -104,7 +124,7 @@ export default function AdminDashboardOverview() {
       id: order.id,
       customer: order.customerName || 'Guest',
       status: order.status,
-      amount: order.totalAmount?.toLocaleString() || '0',
+      amount: (order.totalAmount || 0).toLocaleString() || '0',
     }));
   }, [allOrders]);
 
@@ -125,9 +145,14 @@ export default function AdminDashboardOverview() {
           </h1>
           <p className="text-muted-foreground">Real-time store metrics.</p>
         </div>
-        <Button size="sm" onClick={() => router.push('/admin/products')} className="gap-2 font-bold uppercase text-xs">
-          <Shirt className="h-4 w-4" /> Manage Shop
-        </Button>
+        <div className="flex items-center gap-2">
+           <Button size="sm" variant="outline" onClick={() => router.push('/admin/analytics')} className="gap-2 font-bold uppercase text-xs">
+            Analytics
+          </Button>
+          <Button size="sm" onClick={() => router.push('/admin/products')} className="gap-2 font-bold uppercase text-xs">
+            <Shirt className="h-4 w-4" /> Manage Shop
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
