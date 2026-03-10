@@ -7,19 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, PackageSearch, User, Eye } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { mockOrders } from '@/lib/mock-data';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where, orderBy } from 'firebase/firestore';
 
-type Order = {
-  id: string;
-  orderDate: Date;
-  totalAmount: number;
-  status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
-};
+type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 
-const formatDateTime = (date: Date) => {
+const formatDateTime = (date: any) => {
   if (!date) return 'N/A';
-  return date.toLocaleString('en-US', {
+  const d = date.toDate ? date.toDate() : new Date(date);
+  return d.toLocaleString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -29,7 +25,7 @@ const formatDateTime = (date: Date) => {
   });
 };
 
-const getStatusVariant = (status: Order['status']) => {
+const getStatusVariant = (status: OrderStatus) => {
   switch (status) {
     case 'Delivered':
       return 'secondary';
@@ -47,23 +43,19 @@ const getStatusVariant = (status: Order['status']) => {
 export default function OrderHistoryPage() {
   const { user, isLoading: isUserLoading } = useAuth();
   const router = useRouter();
+  const db = useFirestore();
 
-  // In a real app, this would be a custom hook that fetches data from your API
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [isOrdersLoading, setIsOrdersLoading] = useState(true);
-
-  useEffect(() => {
-    if (user) {
-      // Simulate fetching user-specific orders
-      setIsOrdersLoading(true);
-      setTimeout(() => {
-        setOrders(mockOrders.filter(o => o.userId === user.uid).sort((a,b) => b.orderDate.getTime() - a.orderDate.getTime()));
-        setIsOrdersLoading(false);
-      }, 500);
-    } else if (!isUserLoading) {
-        setIsOrdersLoading(false);
-    }
-  }, [user, isUserLoading]);
+  // Fetch real orders from Firestore for the specific logged-in user
+  const ordersQuery = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return query(
+      collection(db, 'orders'), 
+      where('userId', '==', user.uid),
+      orderBy('orderDate', 'desc')
+    );
+  }, [db, user?.uid]);
+  
+  const { data: orders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
 
   const isLoading = isUserLoading || isOrdersLoading;
 
@@ -92,7 +84,7 @@ export default function OrderHistoryPage() {
     );
   }
 
-  if (!isOrdersLoading && (!orders || orders.length === 0)) {
+  if (!orders || orders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-card p-12 text-center">
         <PackageSearch className="mx-auto h-12 w-12 text-muted-foreground" />
@@ -111,7 +103,7 @@ export default function OrderHistoryPage() {
         <CardHeader>
           <CardTitle>Order History</CardTitle>
           <CardDescription>
-            Here is a list of your past orders. Click &quot;View&quot; to see details and track.
+            View and track your past orders from BORNWITHSWAGGG.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -126,25 +118,24 @@ export default function OrderHistoryPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {orders &&
-                orders.map(order => {
-                  const totalAmount = order.totalAmount || 0;
-                  return (
-                  <TableRow key={order.id}>
-                    <TableCell className="max-w-xs truncate font-medium">{order.id}</TableCell>
-                    <TableCell>{formatDateTime(order.orderDate)}</TableCell>
-                    <TableCell>
-                      <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">₦{totalAmount.toFixed(2)}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.id)}>
-                        <Eye className="mr-2 h-4 w-4" />
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                )})}
+              {orders.map(order => {
+                const totalAmount = order.totalAmount || 0;
+                return (
+                <TableRow key={order.id}>
+                  <TableCell className="font-mono text-xs font-bold uppercase">{order.id}</TableCell>
+                  <TableCell>{formatDateTime(order.orderDate)}</TableCell>
+                  <TableCell>
+                    <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right">₦{totalAmount.toFixed(2)}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.id)}>
+                      <Eye className="mr-2 h-4 w-4" />
+                      View
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )})}
             </TableBody>
           </Table>
         </CardContent>

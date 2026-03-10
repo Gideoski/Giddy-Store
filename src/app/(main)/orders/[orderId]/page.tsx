@@ -1,35 +1,20 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Loader2, Package, ArrowLeft, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { mockOrders } from '@/lib/mock-data';
-
-// Mock data fetching. In a real app, this would be an API call.
-const getMockOrderById = (orderId?: string) => {
-  if (!orderId) return undefined;
-  return mockOrders.find(o => o.id === orderId);
-};
-
-const getMockOrderItems = (orderId?: string) => {
-  if (!orderId) return [];
-  // For simplicity, returning a static list. In a real app, this would be specific to the order.
-  return [
-    { id: 'item1', productName: 'Hardcover Notebooks (3-Pack)', quantity: 1, unitPrice: 23985.00 },
-    { id: 'item2', productName: 'Premium Ballpoint Pens (12-Pack)', quantity: 2, unitPrice: 12750.00 },
-  ];
-};
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 
-const formatDateTime = (date: Date) => {
+const formatDateTime = (date: any) => {
   if (!date) return 'N/A';
-  return date.toLocaleString('en-US', {
+  const d = date.toDate ? date.toDate() : new Date(date);
+  return d.toLocaleString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -77,17 +62,15 @@ function OrderTracker({ currentStatus }: { currentStatus?: OrderStatus }) {
 export default function OrderDetailsPage() {
   const router = useRouter();
   const params = useParams();
+  const db = useFirestore();
   const orderId = params.orderId as string;
 
-  const { isLoading: isUserLoading } = useAuth();
-  
-  // Mock fetching data
-  const order = useMemo(() => getMockOrderById(orderId), [orderId]);
-  const items = useMemo(() => getMockOrderItems(orderId), [orderId]);
-  const isOrderLoading = false; // Simulate loading completion
-  const areItemsLoading = false;
+  const orderRef = useMemoFirebase(() => {
+    if (!db || !orderId) return null;
+    return doc(db, 'orders', orderId);
+  }, [db, orderId]);
 
-  const isLoading = isUserLoading || isOrderLoading;
+  const { data: order, isLoading } = useDoc(orderRef);
 
   if (isLoading) {
     return (
@@ -111,6 +94,7 @@ export default function OrderDetailsPage() {
   }
 
   const totalAmount = order.totalAmount || 0;
+  const items = order.items || [];
   
   return (
     <div className="container mx-auto max-w-4xl">
@@ -137,24 +121,20 @@ export default function OrderDetailsPage() {
               <CardTitle>Items Ordered</CardTitle>
             </CardHeader>
             <CardContent>
-              {areItemsLoading ? (
-                <div className="flex items-center justify-center py-4">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
-              ) : items && items.length > 0 ? (
+              {items && items.length > 0 ? (
                 <ul className="divide-y divide-border">
-                  {items.map(item => {
-                    const unitPrice = item.unitPrice || 0;
+                  {items.map((item: any, idx: number) => {
+                    const price = item.price || 0;
                     const quantity = item.quantity || 0;
-                    const itemTotal = unitPrice * quantity;
+                    const itemTotal = price * quantity;
                     return (
-                    <li key={item.id} className="flex justify-between py-4">
+                    <li key={idx} className="flex justify-between py-4">
                       <div>
-                        <p className="font-medium">{item.productName}</p>
-                        <p className="text-sm text-muted-foreground">Quantity: {quantity}</p>
+                        <p className="font-medium">{item.name}</p>
+                        <p className="text-sm text-muted-foreground">Quantity: {quantity} {item.size ? `| Size: ${item.size}` : ''}</p>
                       </div>
                       <p className="font-medium">
-                        ₦{itemTotal.toFixed(2)}
+                        ₦{itemTotal.toLocaleString()}
                       </p>
                     </li>
                   )})}
@@ -170,7 +150,7 @@ export default function OrderDetailsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Order Summary</CardTitle>
-              <CardDescription>Order ID: {orderId}</CardDescription>
+              <CardDescription>Order ID: {order.id}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
                <div className="flex justify-between text-sm">
@@ -180,7 +160,7 @@ export default function OrderDetailsPage() {
               <Separator />
               <div className="flex justify-between text-sm font-medium">
                 <span>Total Amount</span>
-                <span>₦{totalAmount.toFixed(2)}</span>
+                <span>₦{totalAmount.toLocaleString()}</span>
               </div>
               <Separator />
               <div>

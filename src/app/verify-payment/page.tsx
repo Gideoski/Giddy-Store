@@ -1,6 +1,9 @@
 /**
- * This file is intentionally non-functional to resolve a conflict with src/app/(main)/verify-payment/page.tsx.
- * In Next.js App Router, routes in groups like (main) resolve to the root path.
- * The active page is located at src/app/(main)/verify-payment/page.tsx to ensure consistent layout.
+ * DELETE THIS FILE MANUALLY
+ * This file causes a conflict with src/app/(main)/verify-payment/page.tsx.
+ * Next.js does not allow two 'page.tsx' files to resolve to the same route.
+ * Please delete this file from your file system to resolve the build error.
  */
-export const dynamic = 'force-dynamic';
+export default function ConflictResolution() {
+  return null;
+}

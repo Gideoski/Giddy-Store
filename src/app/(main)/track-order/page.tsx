@@ -39,9 +39,9 @@ export default function TrackOrderPage() {
     setOrder(null);
 
     try {
-      // Strict format validation
+      // Strict format validation to ensure we're querying correctly
       if (!/^BWS-\d{6}$/.test(cleanId)) {
-        throw new Error('Invalid ID format. Expected BWS-XXXXXX or 6 digits.');
+        throw new Error('Invalid format. Expected BWS-XXXXXX or 6 digits.');
       }
 
       const orderRef = doc(db, 'orders', cleanId);
@@ -59,7 +59,6 @@ export default function TrackOrderPage() {
           amount: data.totalAmount || 0
         });
       } else {
-        // If snapshot doesn't exist, it's an invalid ID
         setError('Order not found. Please verify your Order ID and try again.');
       }
     } catch (err: any) {
@@ -91,7 +90,7 @@ export default function TrackOrderPage() {
         <CardHeader>
           <CardTitle className="text-xl font-bold uppercase italic">Find Your Drip</CardTitle>
           <CardDescription>
-            Enter the 6-digit Order ID (e.g., 123456)
+            Enter your 6-digit Order ID or full BWS-XXXXXX code.
           </CardDescription>
         </CardHeader>
         <CardContent>
