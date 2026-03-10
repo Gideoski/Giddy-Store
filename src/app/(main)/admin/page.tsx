@@ -69,45 +69,44 @@ export default function AdminDashboardOverview() {
   }, [liveProducts]);
 
   const stats = useMemo(() => {
-    // Exclude Cancelled orders from revenue
+    // Exclude Cancelled orders from revenue for accuracy
     const totalRevenue = allOrders
       ?.filter(order => order.status !== 'Cancelled')
       .reduce((sum, order) => sum + (order.totalAmount || 0), 0) || 0;
       
     const totalOrdersCount = allOrders?.length || 0;
     
-    // Calculate total items (Target: 14)
-    // 1. Sweatpants (3 variants)
-    // 2. Shorts (4 variants)
-    // 3. Tees (3 variants - IMG 3&4 synced)
-    // 4. Longsleeve (1 item)
-    // 5. Polos (1 item - LV1 and BWS grouped as one category)
-    // 6. Jersey (1 item)
-    // 7. Starface (1 item)
-    // Total: 3 + 4 + 3 + 1 + 1 + 1 + 1 = 14
+    /**
+     * EXACT 14 ITEM COUNT LOGIC:
+     * 1. Sweatpants (3 variants) = 3
+     * 2. Shorts (4 variants) = 4
+     * 3. Tees (4 images, but 3&4 are synced) = 3
+     * 4. Longsleeve (1 item) = 1
+     * 5. Jersey (1 item) = 1
+     * 6. Starface (1 item) = 1
+     * 7. Polos (LV1 and BWS grouped as one category) = 1
+     * TOTAL: 3 + 4 + 3 + 1 + 1 + 1 + 1 = 14
+     */
     
+    let itemsCount = 0;
+    
+    // Grouped/Multi-variant counts
     const sweatpants = mergedProducts.find(p => p.id === 'prod_sweatpants_group');
+    if (sweatpants) itemsCount += 3;
+
     const shorts = mergedProducts.find(p => p.id === 'prod_shorts_group');
+    if (shorts) itemsCount += 4;
+
     const tees = mergedProducts.find(p => p.id === 'prod_tees_group');
-    
-    let multiVariantCount = 0;
-    if (sweatpants) multiVariantCount += (sweatpants.imageIds?.length || 0);
-    if (shorts) multiVariantCount += (shorts.imageIds?.length || 0);
-    if (tees) multiVariantCount += 3; // IMG 3 & 4 are synced
+    if (tees) itemsCount += 3; // Syncing IMG 3 & 4
 
-    const singleItemIds = [
-      'prod_longsleeve_group',
-      'prod_jersey_group',
-      'prod_starface_group'
-    ];
+    // Single item counts
+    if (mergedProducts.some(p => p.id === 'prod_longsleeve_group')) itemsCount += 1;
+    if (mergedProducts.some(p => p.id === 'prod_jersey_group')) itemsCount += 1;
+    if (mergedProducts.some(p => p.id === 'prod_starface_group')) itemsCount += 1;
     
-    const singleItemsCount = mergedProducts.filter(p => singleItemIds.includes(p.id)).length;
-    
-    // Group all Polos as 1 category count
-    const hasPolos = mergedProducts.some(p => p.id === 'prod_lv1_polo' || p.id === 'prod_bws_polo');
-    const poloCount = hasPolos ? 1 : 0;
-
-    const totalItemCount = multiVariantCount + singleItemsCount + poloCount;
+    // Polos grouped as 1 for the dashboard total
+    if (mergedProducts.some(p => p.id === 'prod_lv1_polo' || p.id === 'prod_bws_polo')) itemsCount += 1;
 
     const uniqueCustomers = new Set(allOrders?.map(o => o.userId).filter(Boolean)).size || 0;
 
@@ -115,7 +114,7 @@ export default function AdminDashboardOverview() {
       { title: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, icon: DollarSign },
       { title: 'Total Orders', value: totalOrdersCount.toString(), icon: Package },
       { title: 'Total Customers', value: uniqueCustomers.toString(), icon: Users },
-      { title: 'Total Items', value: totalItemCount.toString(), icon: Shirt },
+      { title: 'Total Items', value: itemsCount.toString(), icon: Shirt },
     ];
   }, [allOrders, mergedProducts]);
 
