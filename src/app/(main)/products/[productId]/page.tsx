@@ -156,6 +156,40 @@ export default function ProductDetailPage() {
                   </Dialog>
                 )}
 
+                {product.id === 'prod_bws_polo' && (
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs font-bold uppercase underline tracking-tighter decoration-foreground">
+                        <Ruler className="mr-1 h-3 w-3" /> Size Guide
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md">
+                      <DialogHeader>
+                        <DialogTitle className="font-black italic uppercase tracking-tighter text-2xl">BWS POLO SIZE CHART</DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 overflow-hidden rounded-lg border">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-muted text-[10px] font-black uppercase tracking-widest">
+                            <tr>
+                              <th className="p-4">SIZE</th>
+                              <th className="p-4">LENGTH</th>
+                              <th className="p-4">WIDTH</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y font-bold italic uppercase">
+                            <tr><td className="p-4">XS</td><td className="p-4">27</td><td className="p-4">16.5</td></tr>
+                            <tr><td className="p-4">S</td><td className="p-4">28</td><td className="p-4">18</td></tr>
+                            <tr><td className="p-4">M</td><td className="p-4">29</td><td className="p-4">20</td></tr>
+                            <tr><td className="p-4">L</td><td className="p-4">30</td><td className="p-4">22</td></tr>
+                            <tr><td className="p-4">XL</td><td className="p-4">31</td><td className="p-4">24</td></tr>
+                            <tr><td className="p-4">XXL</td><td className="p-4">33</td><td className="p-4">28</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                )}
+
                 {product.id === 'prod_longsleeve_group' && (
                   <Dialog>
                     <DialogTrigger asChild>
