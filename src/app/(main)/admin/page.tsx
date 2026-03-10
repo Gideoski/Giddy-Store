@@ -14,7 +14,8 @@ import {
   Users, 
   Shirt, 
   ArrowUpRight,
-  AlertTriangle
+  AlertTriangle,
+  Inbox
 } from 'lucide-react';
 import { 
   Table, 
@@ -41,29 +42,29 @@ import { products } from '@/lib/products';
 import { mockOrders, mockCustomers } from '@/lib/mock-data';
 
 const chartData = [
-  { name: 'Mon', sales: 4000 },
-  { name: 'Tue', sales: 3000 },
-  { name: 'Wed', sales: 2000 },
-  { name: 'Thu', sales: 2780 },
-  { name: 'Fri', sales: 1890 },
-  { name: 'Sat', sales: 2390 },
-  { name: 'Sun', sales: 3490 },
+  { name: 'Mon', sales: 0 },
+  { name: 'Tue', sales: 0 },
+  { name: 'Wed', sales: 0 },
+  { name: 'Thu', sales: 0 },
+  { name: 'Fri', sales: 0 },
+  { name: 'Sat', sales: 0 },
+  { name: 'Sun', sales: 0 },
 ];
 
 export default function AdminDashboardOverview() {
   const router = useRouter();
 
   const stats = useMemo(() => {
-    const totalRevenue = mockOrders.reduce((sum, order) => sum + order.totalAmount, 0);
+    const totalRevenue = mockOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
     const totalOrders = mockOrders.length;
     const totalCustomers = mockCustomers.length;
     const totalProducts = products.length;
 
     return [
-      { title: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, icon: DollarSign, trend: '+12.5%' },
-      { title: 'Total Orders', value: totalOrders.toString(), icon: Package, trend: '+8.2%' },
-      { title: 'Total Customers', value: totalCustomers.toString(), icon: Users, trend: '+5.4%' },
-      { title: 'Total Products', value: totalProducts.toString(), icon: Shirt, trend: '+2' },
+      { title: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, icon: DollarSign, trend: '0%' },
+      { title: 'Total Orders', value: totalOrders.toString(), icon: Package, trend: '0%' },
+      { title: 'Total Customers', value: totalCustomers.toString(), icon: Users, trend: '0%' },
+      { title: 'Total Products', value: totalProducts.toString(), icon: Shirt, trend: '+0' },
     ];
   }, []);
 
@@ -73,15 +74,16 @@ export default function AdminDashboardOverview() {
       customer: order.customerName || 'Customer',
       status: order.status,
       amount: order.totalAmount.toLocaleString(),
-      date: order.orderDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      date: order.orderDate instanceof Date ? order.orderDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'N/A'
     }));
   }, []);
 
-  // Use real products for inventory alerts
+  // Show products that would need attention if they were low, but for a fresh site they are likely fine.
+  // We'll filter to products that have a 'Sold Out' status for mock alerts.
   const inventoryAlerts = useMemo(() => {
-    return products.slice(0, 4).map((p, i) => ({
+    return products.filter(p => p.status === 'Sold Out').map(p => ({
       name: p.name,
-      stock: [2, 4, 1, 3][i] || 5, // Mock stock levels for demonstration
+      stock: 0,
       category: p.category
     }));
   }, []);
@@ -115,12 +117,12 @@ export default function AdminDashboardOverview() {
                 {stat.value}
               </div>
               <div className="mt-1 flex items-center gap-1">
-                <span className="text-xs font-bold text-green-500">{stat.trend}</span>
+                <span className="text-xs font-bold text-muted-foreground">{stat.trend}</span>
                 <span className="text-xs text-muted-foreground italic">vs last month</span>
               </div>
             </CardContent>
             <div className="h-1 w-full bg-foreground/10">
-               <div className="h-full bg-foreground" style={{width: '70%'}} />
+               <div className="h-full bg-foreground" style={{width: '0%'}} />
             </div>
           </Card>
         ))}
@@ -187,22 +189,29 @@ export default function AdminDashboardOverview() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {inventoryAlerts.map((item) => (
-                <div key={item.name} className="flex items-center justify-between rounded-xl border border-muted/20 p-4 transition-colors hover:bg-muted/30">
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/10 text-red-500">
-                      <AlertTriangle className="h-5 w-5" />
+              {inventoryAlerts.length > 0 ? (
+                inventoryAlerts.map((item) => (
+                  <div key={item.name} className="flex items-center justify-between rounded-xl border border-muted/20 p-4 transition-colors hover:bg-muted/30">
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/10 text-red-500">
+                        <AlertTriangle className="h-5 w-5" />
+                      </div>
+                      <div className="max-w-[150px]">
+                        <p className="font-bold text-sm uppercase tracking-tight text-foreground truncate">{item.name}</p>
+                        <p className="text-xs text-muted-foreground">{item.category}</p>
+                      </div>
                     </div>
-                    <div className="max-w-[150px]">
-                      <p className="font-bold text-sm uppercase tracking-tight text-foreground truncate">{item.name}</p>
-                      <p className="text-xs text-muted-foreground">{item.category}</p>
-                    </div>
+                    <Badge variant="outline" className="text-destructive font-black border-destructive/20 bg-destructive/5 px-3 py-1 shrink-0">
+                      {item.stock} LEFT
+                    </Badge>
                   </div>
-                  <Badge variant="outline" className="text-destructive font-black border-destructive/20 bg-destructive/5 px-3 py-1 shrink-0">
-                    {item.stock} LEFT
-                  </Badge>
+                ))
+              ) : (
+                <div className="flex flex-col items-center justify-center py-8 text-center bg-muted/5 rounded-xl border-2 border-dashed">
+                   <Shirt className="h-8 w-8 text-muted-foreground mb-2 opacity-50" />
+                   <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground italic">Inventory is healthy</p>
                 </div>
-              ))}
+              )}
               <Button 
                 variant="ghost" 
                 className="w-full text-xs font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted" 
@@ -232,19 +241,19 @@ export default function AdminDashboardOverview() {
           </Button>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow className="border-muted hover:bg-transparent">
-                <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground">Order ID</TableHead>
-                <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground">Customer</TableHead>
-                <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground text-center">Date</TableHead>
-                <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground text-center">Status</TableHead>
-                <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {recentOrders.length > 0 ? (
-                recentOrders.map((order) => (
+          {recentOrders.length > 0 ? (
+            <Table>
+              <TableHeader>
+                <TableRow className="border-muted hover:bg-transparent">
+                  <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground">Order ID</TableHead>
+                  <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground">Customer</TableHead>
+                  <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground text-center">Date</TableHead>
+                  <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground text-center">Status</TableHead>
+                  <TableHead className="font-bold uppercase text-xs tracking-widest text-muted-foreground text-right">Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recentOrders.map((order) => (
                   <TableRow key={order.id} className="cursor-pointer border-muted/50 hover:bg-muted/30 transition-colors" onClick={() => router.push('/admin/orders')}>
                     <TableCell className="font-mono text-xs font-bold text-foreground uppercase">{order.id}</TableCell>
                     <TableCell className="font-bold text-foreground">{order.customer}</TableCell>
@@ -260,16 +269,16 @@ export default function AdminDashboardOverview() {
                     </TableCell>
                     <TableCell className="text-right font-black italic text-lg tracking-tighter text-foreground">₦{order.amount}</TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={5} className="h-24 text-center text-muted-foreground italic">
-                    No recent orders found.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                ))}
+              </TableBody>
+            </Table>
+          ) : (
+            <div className="flex flex-col items-center justify-center p-12 text-center">
+              <Inbox className="h-12 w-12 text-muted-foreground mb-4 opacity-50" />
+              <p className="text-sm text-muted-foreground italic font-medium">No orders have been placed yet.</p>
+              <Button onClick={() => router.push('/home')} variant="outline" size="sm" className="mt-4 font-bold uppercase text-xs">Visit Storefront</Button>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
