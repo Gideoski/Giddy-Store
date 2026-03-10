@@ -42,6 +42,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       }, { merge: true });
+    } else {
+      // Refresh updatedAt and ensure email matches
+      await setDoc(userRef, {
+        email: authUser.email,
+        updatedAt: new Date().toISOString(),
+      }, { merge: true });
     }
   };
 
