@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -30,25 +31,26 @@ export function LoginForm() {
     setIsSubmitting(true);
     
     try {
-      await login(email, password);
+      // Trim email and standardize
+      const cleanEmail = email.trim();
+      await login(cleanEmail, password);
+      
       toast({
         title: 'Login Successful',
         description: "Welcome back to BORNWITHSWAGGG.",
       });
       router.push(redirect);
     } catch (err: any) {
-      // Handle Firebase v10+ unified error for incorrect login
-      const isInvalid = 
-        err.code === 'auth/invalid-credential' || 
-        err.code === 'auth/user-not-found' || 
-        err.code === 'auth/wrong-password';
+      let message = 'An unexpected error occurred. Please try again.';
       
-      const message = isInvalid 
-        ? "Invalid email or password. If you haven't created an account for this specific project yet, please use the 'Sign up' link below." 
-        : (err.code === 'auth/too-many-requests' 
-            ? 'Too many attempts. Please try again later.' 
-            : 'An unexpected error occurred. Please try again.');
-      
+      if (err.code === 'auth/invalid-credential') {
+        message = "Invalid email or password. If you haven't created an account in this project yet, please Sign Up first.";
+      } else if (err.code === 'auth/user-not-found') {
+        message = "No account found. Please sign up to create a new account.";
+      } else if (err.code === 'auth/too-many-requests') {
+        message = "Too many failed attempts. Please try again later.";
+      }
+
       setError(message);
       toast({
         variant: 'destructive',

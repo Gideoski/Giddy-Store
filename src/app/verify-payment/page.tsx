@@ -1,11 +1,14 @@
+
 'use client';
 
 /**
- * This route handler has been consolidated into src/app/(main)/verify-payment/page.tsx
- * to maintain consistent layouts and resolve Next.js parallel route conflicts.
+ * IMPORTANT BUILD ERROR RESOLUTION:
+ * Next.js does not allow two page.tsx files to resolve to the same route.
+ * Please MANUALLY DELETE this file (src/app/verify-payment/page.tsx) from your project.
  * 
- * TO FULLY RESOLVE THE BUILD ERROR: Please manually delete this file.
+ * The primary verification page is correctly located at:
+ * src/app/(main)/verify-payment/page.tsx
  */
-export default function ConflictResolutionPage() {
+export default function RedirectToMain() {
   return null;
 }

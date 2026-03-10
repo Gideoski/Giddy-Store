@@ -39,9 +39,9 @@ export default function TrackOrderPage() {
     setOrder(null);
 
     try {
-      // Strict format validation to ensure we're querying correctly
+      // Validate ID format
       if (!/^BWS-\d{6}$/.test(cleanId)) {
-        throw new Error('Invalid format. Expected BWS-XXXXXX or 6 digits.');
+        throw new Error('Invalid Order ID format. Use BWS-XXXXXX or 6 digits.');
       }
 
       const orderRef = doc(db, 'orders', cleanId);
@@ -54,12 +54,14 @@ export default function TrackOrderPage() {
           status: data.status || 'Processing',
           date: data.orderDate?.toDate 
             ? data.orderDate.toDate().toLocaleDateString() 
-            : new Date(data.orderDate).toLocaleDateString(),
+            : data.orderDate 
+              ? new Date(data.orderDate).toLocaleDateString() 
+              : 'N/A',
           address: data.deliveryAddress || 'Address on file',
           amount: data.totalAmount || 0
         });
       } else {
-        setError('Order not found. Please verify your Order ID and try again.');
+        setError('Order not found. Please verify your Order ID.');
       }
     } catch (err: any) {
       setError(err.message || 'Failed to track order.');

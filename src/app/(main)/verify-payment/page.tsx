@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
@@ -55,10 +56,6 @@ function VerifyPaymentContent() {
           setStatus('success');
           setMessage('Your order has been placed successfully!');
           setOrderId(newOrderId);
-          toast({
-            title: 'Order Placed!',
-            description: `Order ${newOrderId} created successfully.`,
-          });
         } else {
           setStatus('error');
           setMessage(result.error || 'Verification failed.');
