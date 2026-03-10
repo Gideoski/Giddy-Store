@@ -221,7 +221,7 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between p-4 border rounded-xl hover:bg-muted/10 transition-colors">
-                  <span className="font-bold text-sm uppercase">Standard Delivery (3-5 days)</span>
+                  <span className="font-bold text-sm uppercase">Standard Delivery (10-15 working days)</span>
                   <span className="font-black italic">₦6,000</span>
                 </div>
               </div>

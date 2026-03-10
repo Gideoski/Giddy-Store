@@ -188,7 +188,7 @@ export default function TrackOrderPage() {
                 <Calendar className="mt-1 h-5 w-5 text-muted-foreground" />
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Estimated Delivery</p>
-                  <p className="text-sm font-bold italic">Arriving in 3-5 business days</p>
+                  <p className="text-sm font-bold italic">Arriving in 10-15 working days</p>
                 </div>
               </div>
             </CardFooter>
