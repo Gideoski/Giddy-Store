@@ -85,7 +85,7 @@ export default function AdminDashboardOverview() {
           <h1 className="text-3xl font-black italic tracking-tighter text-foreground uppercase">
             Dashboard Overview
           </h1>
-          <p className="text-muted-foreground">Real-time store metrics from Firestore.</p>
+          <p className="text-muted-foreground">Real-time store metrics.</p>
         </div>
         <Button size="sm" onClick={() => router.push('/admin/products')} className="gap-2 font-bold uppercase text-xs">
           <Shirt className="h-4 w-4" /> Manage Shop

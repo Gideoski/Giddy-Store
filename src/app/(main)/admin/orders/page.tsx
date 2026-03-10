@@ -64,7 +64,7 @@ export default function AdminOrdersPage() {
     deleteDocumentNonBlocking(orderRef);
     toast({
         title: 'Order Deleted',
-        description: `Order ${orderId} has been permanently removed from Firestore.`,
+        description: `Order ${orderId} has been permanently removed.`,
         variant: "destructive"
     });
   };
@@ -98,7 +98,7 @@ export default function AdminOrdersPage() {
       <CardHeader>
         <CardTitle>All User Orders</CardTitle>
         <CardDescription>
-          View and manage all real-time orders stored in Firestore.
+          View and manage all real-time orders.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -154,7 +154,7 @@ export default function AdminOrdersPage() {
                             <AlertDialogHeader>
                               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This action will permanently remove this order from Firestore. This cannot be undone.
+                                This action will permanently remove this order. This cannot be undone.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
