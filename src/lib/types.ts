@@ -9,6 +9,7 @@ export type Product = {
   category: string;
   status?: 'In Stock' | 'Sold Out';
   stockQuantity?: number;
+  isDeleted?: boolean; // Logical deletion
 };
 
 export type CartItem = {

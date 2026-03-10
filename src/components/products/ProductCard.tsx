@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,8 @@ import { ShoppingCart, Zap, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import useEmblaCarousel from 'embla-carousel-react';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 interface ProductCardProps {
   product: Product;
@@ -18,9 +20,21 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, showAddToCart = false }: ProductCardProps) {
-  const isSoldOut = product.status === 'Sold Out';
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const db = useFirestore();
+
+  // Listen for live status and data updates for this specific product
+  const productRef = useMemoFirebase(() => {
+    if (!db || !product.id) return null;
+    return doc(db, 'products', product.id);
+  }, [db, product.id]);
+
+  const { data: liveData } = useDoc(productRef);
+
+  // Merge live status with static data
+  const isSoldOut = (liveData?.status || product.status) === 'Sold Out';
+  const livePrice = liveData?.price || product.price;
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
@@ -65,8 +79,8 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
     );
   };
 
-  // Determine displayed price based on variant
-  const currentPrice = product.prices ? (product.prices[selectedIndex] || product.price) : product.price;
+  // Determine displayed price based on variant, merging with live data if available
+  const currentPrice = product.prices ? (product.prices[selectedIndex] || livePrice) : livePrice;
 
   return (
     <Link href={`/products/${product.id}?v=${selectedIndex}`}>
