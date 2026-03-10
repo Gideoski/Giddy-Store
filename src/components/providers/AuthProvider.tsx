@@ -6,11 +6,12 @@ import {
   createUserWithEmailAndPassword, 
   signOut, 
   sendPasswordResetEmail,
+  deleteUser,
   User,
   type UserCredential
 } from 'firebase/auth';
 import { useAuth as useFirebaseAuth, useUser, useFirestore } from '@/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 
 interface AuthContextType {
   user: User | null;
@@ -19,6 +20,7 @@ interface AuthContextType {
   signup: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -90,13 +92,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await sendPasswordResetEmail(auth, email.trim().toLowerCase());
   };
 
+  const deleteAccount = async (): Promise<void> => {
+    if (!auth.currentUser || !db) return;
+    const currentUser = auth.currentUser;
+    const uid = currentUser.uid;
+
+    try {
+      // 1. Delete Firestore record first
+      const userRef = doc(db, 'users', uid);
+      await deleteDoc(userRef);
+
+      // 2. Delete the actual Auth account
+      // Note: This may throw "auth/requires-recent-login" if the user hasn't logged in recently.
+      await deleteUser(currentUser);
+    } catch (error: any) {
+      throw error;
+    }
+  };
+
   const value = useMemo(() => ({
     user,
     isLoading: isUserLoading,
     login,
     signup,
     logout,
-    resetPassword
+    resetPassword,
+    deleteAccount
   }), [user, isUserLoading]);
 
   return (

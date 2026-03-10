@@ -14,13 +14,25 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Loader2, ShieldCheck, Copy, Check } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Loader2, ShieldCheck, Copy, Check, Trash2, AlertTriangle } from 'lucide-react';
 
 export default function AccountPage() {
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, logout, deleteAccount } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -36,7 +48,30 @@ export default function AccountPage() {
         title: 'Logout Failed',
         description: 'An error occurred while logging out.',
       });
-      console.error('Logout error:', error);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteAccount();
+      toast({
+        title: 'Account Deleted',
+        description: 'Your account and data have been permanently removed.',
+      });
+      router.push('/home');
+    } catch (error: any) {
+      let message = 'Could not delete account. Please try logging in again first.';
+      if (error.code === 'auth/requires-recent-login') {
+        message = 'Security requirement: Please log out and log back in to verify your identity before deleting your account.';
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Action Failed',
+        description: message,
+      });
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -99,9 +134,38 @@ export default function AccountPage() {
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-3">
-          <Button onClick={handleLogout} className="w-full font-bold uppercase italic h-12" variant="destructive">
+          <Button onClick={handleLogout} className="w-full font-bold uppercase italic h-12" variant="outline">
             Log Out
           </Button>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" className="w-full font-bold uppercase italic text-xs text-destructive hover:bg-destructive/10">
+                <Trash2 className="mr-2 h-4 w-4" /> Delete Account
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <div className="flex items-center gap-2 text-destructive mb-2">
+                  <AlertTriangle className="h-5 w-5" />
+                  <AlertDialogTitle className="font-black italic uppercase tracking-tighter text-xl">Confirm Permanent Deletion</AlertDialogTitle>
+                </div>
+                <AlertDialogDescription className="font-medium italic">
+                  Are you absolutely sure? This will permanently delete your account, order history, and profile data from BORNWITHSWAGGG. This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="font-bold uppercase italic">Cancel</AlertDialogCancel>
+                <AlertDialogAction 
+                  onClick={handleDeleteAccount}
+                  className="bg-destructive hover:bg-destructive/90 font-bold uppercase italic"
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Delete Permanently'}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardFooter>
       </Card>
     </div>
