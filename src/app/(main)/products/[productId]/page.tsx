@@ -225,6 +225,41 @@ export default function ProductDetailPage() {
                   </Dialog>
                 )}
 
+                {product.id === 'prod_shorts_group' && (
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs font-bold uppercase underline tracking-tighter decoration-foreground">
+                        <Ruler className="mr-1 h-3 w-3" /> Size Guide
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md">
+                      <DialogHeader>
+                        <DialogTitle className="font-black italic uppercase tracking-tighter text-2xl">BWS SHORT SIZE CHART</DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 overflow-hidden rounded-lg border">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-muted text-[10px] font-black uppercase tracking-widest">
+                            <tr>
+                              <th className="p-4">SIZE</th>
+                              <th className="p-4">LENGTH</th>
+                              <th className="p-4">WAIST</th>
+                              <th className="p-4">WIDTH</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y font-bold italic uppercase">
+                            <tr><td className="p-4">S</td><td className="p-4">23</td><td className="p-4">28-30</td><td className="p-4">14</td></tr>
+                            <tr><td className="p-4">M</td><td className="p-4">23.5</td><td className="p-4">30-32</td><td className="p-4">14.5</td></tr>
+                            <tr><td className="p-4">L</td><td className="p-4">24</td><td className="p-4">32-34</td><td className="p-4">15</td></tr>
+                            <tr><td className="p-4">XL</td><td className="p-4">24.5</td><td className="p-4">34-36</td><td className="p-4">15.5</td></tr>
+                            <tr><td className="p-4">XXL</td><td className="p-4">25</td><td className="p-4">36-38</td><td className="p-4">16</td></tr>
+                            <tr><td className="p-4">XXXL</td><td className="p-4">25.5</td><td className="p-4">38-40</td><td className="p-4">16</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                )}
+
                 {selectedSize && (
                   <span className="text-xs font-black italic text-foreground uppercase">Selected: {selectedSize}</span>
                 )}
