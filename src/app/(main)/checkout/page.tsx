@@ -50,7 +50,7 @@ export default function CheckoutPage() {
       toast({
         variant: 'destructive',
         title: 'Missing Information',
-        description: 'Please fill out all fields including your phone number.',
+        description: 'Please fill out all delivery fields to proceed.',
       });
       return false;
     }
@@ -190,30 +190,30 @@ export default function CheckoutPage() {
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-widest">Full Name</Label>
-              <Input id="name" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+              <Input id="name" placeholder="Enter your full name" required value={name} onChange={(e) => setName(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest">Email</Label>
-                <Input id="email" type="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest">Email Address</Label>
+                <Input id="email" type="email" placeholder="example@email.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="phone" className="text-[10px] font-bold uppercase tracking-widest">Phone Number</Label>
-                <Input id="phone" type="tel" placeholder="080 0000 0000" required value={phone} onChange={(e) => setPhone(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+                <Input id="phone" type="tel" placeholder="e.g. 08012345678" required value={phone} onChange={(e) => setPhone(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
               </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="address" className="text-[10px] font-bold uppercase tracking-widest">Street Address</Label>
-              <Input id="address" placeholder="123 new lane" required value={address} onChange={(e) => setAddress(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+              <Input id="address" placeholder="House number, street name, and area" required value={address} onChange={(e) => setAddress(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="city" className="text-[10px] font-bold uppercase tracking-widest">City</Label>
-                <Input id="city" placeholder="Lagos" required value={city} onChange={(e) => setCity(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+                <Input id="city" placeholder="e.g. Lagos City" required value={city} onChange={(e) => setCity(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="state" className="text-[10px] font-bold uppercase tracking-widest">State</Label>
-                <Input id="state" placeholder="Lagos" required value={state} onChange={(e) => setState(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+                <Label htmlFor="state" className="text-[10px] font-bold uppercase tracking-widest">State / Region</Label>
+                <Input id="state" placeholder="e.g. Lagos State" required value={state} onChange={(e) => setState(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
               </div>
             </div>
           </CardContent>
@@ -236,7 +236,7 @@ export default function CheckoutPage() {
                 );
               })}
               <div className="flex justify-between text-sm text-muted-foreground italic">
-                <span>Shipping Fee</span>
+                <span>Flat Rate Shipping</span>
                 <span>₦{SHIPPING_FEE.toLocaleString()}</span>
               </div>
               <Separator />

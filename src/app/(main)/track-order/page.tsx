@@ -41,7 +41,7 @@ export default function TrackOrderPage() {
     try {
       // Validate ID format
       if (!/^BWS-\d{6}$/.test(cleanId)) {
-        throw new Error('Invalid Order ID format. Use BWS-XXXXXX or 6 digits.');
+        throw new Error('Please enter a valid Order ID (e.g., BWS-123456).');
       }
 
       const orderRef = doc(db, 'orders', cleanId);
@@ -61,10 +61,10 @@ export default function TrackOrderPage() {
           amount: data.totalAmount || 0
         });
       } else {
-        setError('Order not found. Please verify your Order ID.');
+        setError('No order found matching this ID. Please check your confirmation email.');
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to track order.');
+      setError(err.message || 'An error occurred while tracking your order.');
     } finally {
       setIsLoading(false);
     }
@@ -90,9 +90,9 @@ export default function TrackOrderPage() {
 
       <Card className="mb-8 border-2">
         <CardHeader>
-          <CardTitle className="text-xl font-bold uppercase italic">Find Your Drip</CardTitle>
+          <CardTitle className="text-xl font-bold uppercase italic">Locate Your Package</CardTitle>
           <CardDescription>
-            Enter your 6-digit Order ID or full BWS-XXXXXX code.
+            Enter your unique 6-digit Order ID to view real-time status updates.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -110,7 +110,7 @@ export default function TrackOrderPage() {
             </div>
             <Button type="submit" disabled={isLoading} className="font-bold uppercase italic h-10 px-6">
               {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4 mr-2" />}
-              Track
+              Track Order
             </Button>
           </form>
           {error && (
@@ -128,11 +128,11 @@ export default function TrackOrderPage() {
             <CardHeader className="bg-muted/30">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Order Status</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Order Reference</p>
                   <CardTitle className="text-2xl font-black italic tracking-tighter">{order.id}</CardTitle>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Placed On</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Order Date</p>
                   <p className="font-bold italic">{order.date}</p>
                 </div>
               </div>
@@ -149,7 +149,7 @@ export default function TrackOrderPage() {
 
                 {order.status === 'Cancelled' ? (
                    <div className="w-full text-center py-4 bg-destructive/10 text-destructive rounded-md font-bold italic uppercase border border-destructive/20">
-                      Order has been cancelled
+                      This order has been cancelled.
                    </div>
                 ) : (
                   STATUS_STEPS.map((step, index) => {
@@ -180,15 +180,15 @@ export default function TrackOrderPage() {
               <div className="flex w-full items-start gap-4">
                 <MapPin className="mt-1 h-5 w-5 text-muted-foreground" />
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Shipping To</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Destination</p>
                   <p className="text-sm font-bold italic">{order.address}</p>
                 </div>
               </div>
               <div className="flex w-full items-start gap-4">
                 <Calendar className="mt-1 h-5 w-5 text-muted-foreground" />
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Estimated Arrival</p>
-                  <p className="text-sm font-bold italic">3-5 business days</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Estimated Delivery</p>
+                  <p className="text-sm font-bold italic">Arriving in 3-5 business days</p>
                 </div>
               </div>
             </CardFooter>

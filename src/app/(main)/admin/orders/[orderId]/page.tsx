@@ -160,7 +160,6 @@ export default function AdminOrderDetailsPage() {
                   <p className="font-medium text-foreground italic leading-relaxed whitespace-pre-wrap">
                     {order.deliveryAddress}
                   </p>
-                  {order.phoneNumber && <p className="mt-2 font-bold italic text-foreground">Phone: {order.phoneNumber}</p>}
                 </div>
               </div>
             </CardContent>
