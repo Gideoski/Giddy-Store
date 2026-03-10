@@ -1,76 +1,17 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  HelpWithFAQInput,
-  helpWithFAQ,
-} from '@/ai/flows/help-user-with-faq';
-import { Loader2, Send, User, Bot, ArrowLeft } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { cn } from '@/lib/utils';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ArrowLeft, Mail, Clock, MessageSquare } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-
-type Message = {
-  role: 'user' | 'bot';
-  content: string;
-};
 
 export default function HelpPage() {
   const router = useRouter();
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
-    }
-  }, [messages]);
-
-  const handleQuestionSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!input.trim()) return;
-
-    const userMessage: Message = { role: 'user', content: input };
-    setMessages(prev => [...prev, userMessage]);
-    setInput('');
-    setIsLoading(true);
-
-    try {
-      const result = await helpWithFAQ({ question: input });
-      const botMessage: Message = { role: 'bot', content: result.answer };
-      setMessages(prev => [...prev, botMessage]);
-    } catch (err) {
-      console.error(err);
-      const errorMessage: Message = {
-        role: 'bot',
-        content:
-          'Sorry, I seem to be having some technical difficulties. Please try again in a moment.',
-      };
-      setMessages(prev => [...prev, errorMessage]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const supportEmail = "support@bornwithswaggg.com";
 
   return (
-    <div className="container mx-auto flex h-[calc(100vh-8rem)] max-h-[700px] max-w-2xl flex-col">
-      <div className="mb-4">
+    <div className="container mx-auto max-w-2xl py-8">
+      <div className="mb-6">
         <Button 
           variant="ghost" 
           onClick={() => router.back()} 
@@ -80,96 +21,64 @@ export default function HelpPage() {
         </Button>
       </div>
 
-      <Card className="flex flex-1 flex-col overflow-hidden">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-black italic uppercase tracking-tighter">BWS Assistant</CardTitle>
-          <CardDescription>
-            Ask me anything! I&apos;m here to help you with your order, the drip, and more.
+      <Card className="border-none shadow-xl bg-card overflow-hidden">
+        <CardHeader className="text-center bg-muted/30 pb-8">
+          <CardTitle className="text-4xl font-black italic uppercase tracking-tighter">Support Center</CardTitle>
+          <CardDescription className="text-muted-foreground font-medium">
+            Get in touch with the BORNWITHSWAGGG team.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex-1 overflow-hidden">
-          <ScrollArea className="h-full" ref={scrollAreaRef}>
-            <div className="space-y-4 pr-4">
-              {messages.length === 0 ? (
-                 <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-12 text-center h-full bg-muted/10">
-                    <Bot className="mx-auto h-12 w-12 text-muted-foreground" />
-                    <h3 className="mt-4 text-xl font-bold italic uppercase">Start a Conversation</h3>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      Ask Giddy a question to get started.
-                    </p>
-                  </div>
-              ) : (
-                messages.map((message, index) => (
-                  <div
-                    key={index}
-                    className={cn(
-                      'flex items-start gap-3',
-                      message.role === 'user' ? 'justify-end' : ''
-                    )}
-                  >
-                    {message.role === 'bot' && (
-                      <Avatar className="h-8 w-8 border bg-primary/10">
-                        <AvatarFallback>
-                          <Bot className="h-4 w-4" />
-                        </AvatarFallback>
-                      </Avatar>
-                    )}
-                    <div
-                      className={cn(
-                        'max-w-xs rounded-lg px-4 py-2 text-sm md:max-w-md font-medium',
-                        message.role === 'user'
-                          ? 'bg-foreground text-background'
-                          : 'bg-muted border'
-                      )}
-                    >
-                      <p>{message.content}</p>
-                    </div>
-                    {message.role === 'user' && (
-                      <Avatar className="h-8 w-8 border">
-                        <AvatarFallback>
-                          <User className="h-4 w-4" />
-                        </AvatarFallback>
-                      </Avatar>
-                    )}
-                  </div>
-                ))
-              )}
-               {isLoading && (
-                <div className="flex items-start gap-3">
-                  <Avatar className="h-8 w-8 border bg-primary/10">
-                     <AvatarFallback>
-                        <Bot className="h-4 w-4" />
-                      </AvatarFallback>
-                  </Avatar>
-                  <div className="rounded-lg bg-muted px-4 py-2 text-sm">
-                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                  </div>
-                </div>
-              )}
+        <CardContent className="space-y-8 pt-8">
+          <div className="flex flex-col items-center justify-center text-center space-y-4">
+            <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+              <Mail className="h-8 w-8" />
             </div>
-          </ScrollArea>
-        </CardContent>
-        <CardFooter className="pt-4 border-t">
-          <form
-            onSubmit={handleQuestionSubmit}
-            className="flex w-full items-center space-x-2"
-          >
-            <Input
-              id="message"
-              placeholder="Type your message..."
-              className="flex-1 font-medium"
-              autoComplete="off"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              disabled={isLoading}
-            />
-            <Button type="submit" size="icon" disabled={isLoading || !input.trim()} className="bg-foreground text-background hover:bg-foreground/90">
-              <Send className="h-4 w-4" />
-              <span className="sr-only">Send</span>
+            <div>
+              <h3 className="text-xl font-bold uppercase italic tracking-tight">Email Support</h3>
+              <p className="text-muted-foreground text-sm mb-4">The fastest way to reach us for order inquiries or feedback.</p>
+              <a 
+                href={`mailto:${supportEmail}`} 
+                className="text-2xl font-black italic text-foreground hover:underline decoration-primary underline-offset-4"
+              >
+                {supportEmail}
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl border bg-muted/5 space-y-2">
+              <div className="flex items-center gap-2 text-primary">
+                <Clock className="h-4 w-4" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Response Time</span>
+              </div>
+              <p className="text-sm font-bold italic uppercase">24 - 48 Business Hours</p>
+              <p className="text-xs text-muted-foreground">We strive to answer all inquiries as quickly as possible.</p>
+            </div>
+
+            <div className="p-4 rounded-xl border bg-muted/5 space-y-2">
+              <div className="flex items-center gap-2 text-primary">
+                <MessageSquare className="h-4 w-4" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Social Support</span>
+              </div>
+              <p className="text-sm font-bold italic uppercase">Instagram DM</p>
+              <p className="text-xs text-muted-foreground">Follow us @bornwithswaggg for updates and quick chats.</p>
+            </div>
+          </div>
+
+          <div className="pt-4">
+            <Button 
+              className="w-full h-14 text-lg font-bold uppercase italic"
+              onClick={() => window.location.href = `mailto:${supportEmail}`}
+            >
+              Send Us a Message
             </Button>
-          </form>
-        </CardFooter>
+          </div>
+        </CardContent>
       </Card>
+      
+      <p className="mt-8 text-center text-[10px] font-black italic text-muted-foreground uppercase tracking-widest">
+        Premium Streetwear & Urban Fashion Since 2024
+      </p>
     </div>
   );
 }

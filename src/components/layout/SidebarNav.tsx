@@ -11,7 +11,7 @@ import {
   User,
   Shield,
   MessageSquare,
-  MessageCircleQuestion,
+  Mail,
   Shirt,
   Search,
 } from 'lucide-react';
@@ -41,7 +41,7 @@ const bottomNavItems = [
   { href: '/login', icon: User, label: 'Account' },
   { href: '/settings', icon: Settings, label: 'Settings' },
   { href: '/feedback', icon: MessageSquare, label: 'Feedback' },
-  { href: '/help', icon: MessageCircleQuestion, label: 'Support' },
+  { href: '/help', icon: Mail, label: 'Contact Support' },
 ];
 
 
