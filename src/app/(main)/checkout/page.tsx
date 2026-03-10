@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -17,7 +16,6 @@ import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 const SHIPPING_FEE = 6000;
 
-// Check if the Paystack public key is configured and not the default placeholder
 const hasPaystackKey = 
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY && 
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'pk_test_your_public_key_here' &&
@@ -35,6 +33,7 @@ export default function CheckoutPage() {
 
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
@@ -47,11 +46,11 @@ export default function CheckoutPage() {
   }, [user]);
 
   const validateForm = () => {
-    if (!email.trim() || !name.trim() || !address.trim() || !city.trim() || !state.trim()) {
+    if (!email.trim() || !name.trim() || !phone.trim() || !address.trim() || !city.trim() || !state.trim()) {
       toast({
         variant: 'destructive',
         title: 'Missing Information',
-        description: 'Please fill out all delivery information fields.',
+        description: 'Please fill out all fields including your phone number.',
       });
       return false;
     }
@@ -59,16 +58,20 @@ export default function CheckoutPage() {
   };
   
   const handlePaymentRedirect = async () => {
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
     setIsSubmitting(true);
   
     const checkoutData = {
       email: email.trim(),
       total: total,
       userId: user?.uid || 'guest',
-      deliveryInfo: { name: name.trim(), address: address.trim(), city: city.trim(), state: state.trim() },
+      deliveryInfo: { 
+        name: name.trim(), 
+        phone: phone.trim(), 
+        address: address.trim(), 
+        city: city.trim(), 
+        state: state.trim() 
+      },
       cartItems: cartItems.map(item => ({ 
         id: item.product.id,
         name: item.product.name,
@@ -81,20 +84,13 @@ export default function CheckoutPage() {
     try {
       const response = await fetch('/api/paystack', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(checkoutData),
       });
 
       const data = await response.json();
-
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
+      if (data.error) throw new Error(data.error);
       if (data.authorization_url) {
-        // We don't clear the cart here yet, we wait for successful verification
         router.push(data.authorization_url);
       } else {
         throw new Error('Could not retrieve payment URL.');
@@ -110,15 +106,19 @@ export default function CheckoutPage() {
   };
 
   const handleDummyPayment = async () => {
-     if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
     setIsSubmitting(true);
     const checkoutData = {
       email: email.trim(),
       total: total,
       userId: user?.uid || 'guest',
-      deliveryInfo: { name: name.trim(), address: address.trim(), city: city.trim(), state: state.trim() },
+      deliveryInfo: { 
+        name: name.trim(), 
+        phone: phone.trim(), 
+        address: address.trim(), 
+        city: city.trim(), 
+        state: state.trim() 
+      },
       cartItems: cartItems.map(item => ({ 
         id: item.product.id,
         name: item.product.name,
@@ -139,19 +139,15 @@ export default function CheckoutPage() {
         
         if (response.ok && result.success) {
             const { orderId, orderData } = result;
-            
-            // Save the order to Firestore
             await setDoc(doc(db, 'orders', orderId), {
               ...orderData,
               orderDate: serverTimestamp(),
             });
-
             clearCart();
             router.push(`/verify-payment?orderId=${orderId}&status=success`);
         } else {
             throw new Error(result.error || 'Failed to create demo order.');
         }
-
     } catch(error: any) {
         toast({
             variant: 'destructive',
@@ -168,9 +164,7 @@ export default function CheckoutPage() {
     }
   }, [cartItems, router, isSubmitting]);
 
-  if (cartItems.length === 0 && !isSubmitting) {
-    return null;
-  }
+  if (cartItems.length === 0 && !isSubmitting) return null;
 
   return (
     <div className="container mx-auto max-w-4xl">
@@ -198,9 +192,15 @@ export default function CheckoutPage() {
               <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-widest">Full Name</Label>
               <Input id="name" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest">Email</Label>
-              <Input id="email" type="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest">Email</Label>
+                <Input id="email" type="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="phone" className="text-[10px] font-bold uppercase tracking-widest">Phone Number</Label>
+                <Input id="phone" type="tel" placeholder="080 0000 0000" required value={phone} onChange={(e) => setPhone(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+              </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="address" className="text-[10px] font-bold uppercase tracking-widest">Street Address</Label>
@@ -230,7 +230,7 @@ export default function CheckoutPage() {
                 const itemTotal = itemPrice * (item.quantity || 0);
                 return (
                   <div key={`${item.product.id}-${item.size}`} className="flex justify-between text-sm">
-                    <span className="font-bold italic uppercase tracking-tight">{item.product.name} ({item.size}) x {item.quantity}</span>
+                    <span className="font-bold italic uppercase tracking-tight">{item.product.name} {item.size ? `(${item.size})` : ''} x {item.quantity}</span>
                     <span className="font-black">₦{itemTotal.toLocaleString()}</span>
                   </div>
                 );
@@ -259,16 +259,6 @@ export default function CheckoutPage() {
               )}
             </CardFooter>
           </Card>
-          {!hasPaystackKey && (
-            <div className="p-4 rounded-lg bg-muted/50 border-2 border-dashed border-primary/20 text-center">
-              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground italic">
-                Demo Mode: No real payment processed.
-              </p>
-              <p className="text-[8px] font-bold uppercase text-muted-foreground/60">
-                To enable real payments, update your .env with Paystack keys.
-              </p>
-            </div>
-          )}
         </div>
       </div>
     </div>

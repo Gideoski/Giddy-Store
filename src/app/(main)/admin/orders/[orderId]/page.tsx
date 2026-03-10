@@ -137,13 +137,13 @@ export default function AdminOrderDetailsPage() {
               </div>
               <div className="space-y-1">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">Email Address</p>
-                <p className="font-bold text-foreground">{order.userId === 'guest' ? 'Guest Checkout' : order.userId}</p>
+                <p className="font-bold text-foreground">{order.email || (order.userId === 'guest' ? 'Guest Checkout' : order.userId)}</p>
               </div>
               <div className="sm:col-span-2 space-y-1 pt-2">
                 <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">
-                  <MapPin className="h-3 w-3" /> Shipping Address
+                  <MapPin className="h-3 w-3" /> Full Shipping Address
                 </div>
-                <p className="font-medium text-foreground italic leading-relaxed border-l-4 border-primary/20 pl-4 py-1">
+                <p className="font-medium text-foreground italic leading-relaxed border-l-4 border-primary/20 pl-4 py-2 whitespace-pre-wrap">
                   {order.deliveryAddress}
                 </p>
               </div>
@@ -176,9 +176,6 @@ export default function AdminOrderDetailsPage() {
                    <Banknote className="h-4 w-4 text-primary" />
                    <code className="text-[10px] font-mono font-bold flex-1 break-all uppercase">{order.paymentReference || 'N/A'}</code>
                 </div>
-                <p className="text-[8px] font-bold text-muted-foreground/60 uppercase text-center">
-                  Use this reference for transaction audits in Paystack Dashboard.
-                </p>
               </div>
             </CardContent>
           </Card>

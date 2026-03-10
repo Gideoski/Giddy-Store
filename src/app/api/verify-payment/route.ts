@@ -11,11 +11,13 @@ export async function POST(request: Request) {
 
   if (isDummy) {
     const orderId = generateOrderId();
+    const info = checkoutData.deliveryInfo;
     const orderData = {
       userId: checkoutData.userId || 'guest',
-      customerName: checkoutData.deliveryInfo?.name || 'Guest',
+      email: checkoutData.email,
+      customerName: info?.name || 'Guest',
       items: checkoutData.cartItems,
-      deliveryAddress: `${checkoutData.deliveryInfo.address}, ${checkoutData.deliveryInfo.city}, ${checkoutData.deliveryInfo.state}`,
+      deliveryAddress: `${info.name}\n${info.address}\n${info.city}, ${info.state}\nPhone: ${info.phone}`,
       totalAmount: checkoutData.total,
       paymentReference: reference,
       status: 'Processing',
@@ -43,12 +45,14 @@ export async function POST(request: Request) {
     }
 
     const { metadata } = verifyData.data;
+    const info = metadata.deliveryInfo;
     const orderId = generateOrderId();
     const orderData = {
       userId: metadata.userId || 'guest',
-      customerName: metadata.deliveryInfo?.name || 'Guest',
+      email: verifyData.data.customer.email || metadata.email,
+      customerName: info?.name || 'Guest',
       items: metadata.cartItems,
-      deliveryAddress: `${metadata.deliveryInfo.address}, ${metadata.deliveryInfo.city}, ${metadata.deliveryInfo.state}`,
+      deliveryAddress: `${info.name}\n${info.address}\n${info.city}, ${info.state}\nPhone: ${info.phone}`,
       totalAmount: metadata.total,
       paymentReference: reference,
       status: 'Processing',
