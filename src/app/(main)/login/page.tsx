@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Copy, ShieldCheck } from 'lucide-react';
 
 export default function AccountPage() {
   const { user, isLoading, logout } = useAuth();
@@ -38,6 +38,16 @@ export default function AccountPage() {
     }
   };
 
+  const copyUid = () => {
+    if (user?.uid) {
+      navigator.clipboard.writeText(user.uid);
+      toast({
+        title: 'UID Copied!',
+        description: 'Use this ID in the Firebase Console to grant admin access.',
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
@@ -51,24 +61,38 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
-      <Card className="mx-auto w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">My Account</CardTitle>
+    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
+      <Card className="mx-auto w-full max-w-sm border-2 shadow-xl">
+        <CardHeader className="text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <ShieldCheck className="h-10 w-10" />
+          </div>
+          <CardTitle className="text-3xl font-black italic uppercase tracking-tighter">My Account</CardTitle>
           <CardDescription>
-            You are currently logged in.
+            Manage your profile and access privileges.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-2">
-          <p className="text-sm">
-            <strong>Email:</strong> {user.email || 'Not available'}
-          </p>
-           <p className="text-sm">
-            <strong>User ID:</strong> <code className="text-xs">{user.uid}</code>
-          </p>
+        <CardContent className="grid gap-6">
+          <div className="space-y-1">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Logged in as</p>
+            <p className="font-bold italic text-foreground">{user.email}</p>
+          </div>
+          
+          <div className="rounded-lg bg-muted p-4 border-2 border-dashed border-primary/20">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Admin Setup: Your UID</p>
+            <div className="flex items-center justify-between gap-2">
+              <code className="text-xs font-black tracking-tighter text-foreground truncate">{user.uid}</code>
+              <Button variant="ghost" size="icon" onClick={copyUid} className="h-8 w-8 shrink-0">
+                <Copy className="h-4 w-4" />
+              </Button>
+            </div>
+            <p className="mt-2 text-[10px] text-muted-foreground italic leading-tight">
+              Paste this ID into the 'admins' collection in Firestore to enable admin features.
+            </p>
+          </div>
         </CardContent>
-        <CardFooter>
-          <Button onClick={handleLogout} className="w-full" variant="destructive">
+        <CardFooter className="flex flex-col gap-3">
+          <Button onClick={handleLogout} className="w-full font-bold uppercase italic" variant="destructive">
             Log Out
           </Button>
         </CardFooter>
