@@ -42,7 +42,7 @@ export default function AdminCustomersPage() {
     setCopiedId(id);
     toast({
       title: "ID Copied",
-      description: "User ID has been copied to clipboard. Add this to the 'admins' collection in Firebase Console.",
+      description: "User ID has been copied to clipboard.",
     });
     setTimeout(() => setCopiedId(null), 2000);
   };
@@ -51,7 +51,7 @@ export default function AdminCustomersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-black italic tracking-tighter text-foreground uppercase">Customers</h1>
-        <p className="text-muted-foreground">Manage your customer base and promote admins.</p>
+        <p className="text-muted-foreground">Manage your customer base.</p>
       </div>
 
       <div className="relative">
@@ -144,9 +144,6 @@ export default function AdminCustomersPage() {
           </Table>
         )}
       </div>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic text-center">
-        Tip: To make a user an admin, copy their UID and add it as a document to the 'admins' collection in your Firebase Console.
-      </p>
     </div>
   );
 }
