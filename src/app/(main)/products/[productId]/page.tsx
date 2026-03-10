@@ -22,6 +22,7 @@ import {
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
+const NO_SIZE_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_starface_group', 'prod_tees_group'];
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -56,6 +57,7 @@ export default function ProductDetailPage() {
   }
 
   const isMultiVariant = MULTI_VARIANT_PRODUCT_IDS.includes(product.id);
+  const isNoSizeProduct = NO_SIZE_PRODUCT_IDS.includes(product.id);
   const isGlobalSoldOut = (liveData?.status || product.status) === 'Sold Out';
   
   // Custom grouping for BWS TEES: last two images are the same item
@@ -78,13 +80,13 @@ export default function ProductDetailPage() {
   const currentPrice = product.prices ? (product.prices[versionIndex] || livePrice) : livePrice;
 
   const handleAddToCart = () => {
-    if (!selectedSize || isSoldOut) return;
-    addToCart(product, 1, selectedSize, currentPrice);
+    if ((!selectedSize && !isNoSizeProduct) || isSoldOut) return;
+    addToCart(product, 1, isNoSizeProduct ? undefined : selectedSize, currentPrice);
   };
 
   const handleBuyItNow = () => {
-    if (!selectedSize || isSoldOut) return;
-    addToCart(product, 1, selectedSize, currentPrice);
+    if ((!selectedSize && !isNoSizeProduct) || isSoldOut) return;
+    addToCart(product, 1, isNoSizeProduct ? undefined : selectedSize, currentPrice);
     router.push('/checkout');
   };
 
@@ -183,83 +185,85 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground italic">
-                Select Size
-              </h3>
-              <div className="flex items-center gap-4">
-                {(product.id === 'prod_lv1_polo' || product.id === 'prod_bws_polo' || product.id === 'prod_longsleeve_group' || product.id === 'prod_shorts_group') && (
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button variant="link" size="sm" className="h-auto p-0 text-xs font-black uppercase underline tracking-widest decoration-foreground italic">
-                        <Ruler className="mr-1 h-3 w-3" /> Size Guide
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-md">
-                      <DialogHeader>
-                        <DialogTitle className="font-black italic uppercase tracking-tighter text-2xl">SIZE CHART</DialogTitle>
-                      </DialogHeader>
-                      <div className="mt-4 overflow-hidden rounded-lg border">
-                        <table className="w-full text-left text-sm">
-                          <thead className="bg-muted text-[10px] font-black uppercase tracking-widest">
-                            <tr>
-                              <th className="p-4">SIZE</th>
-                              <th className="p-4">LENGTH (IN)</th>
-                              <th className="p-4">WAIST/WIDTH (IN)</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y font-bold italic uppercase">
-                            <tr><td className="p-4">XS</td><td className="p-4">12.5</td><td className="p-4">26-28</td></tr>
-                            <tr><td className="p-4">S</td><td className="p-4">13.5</td><td className="p-4">28-30</td></tr>
-                            <tr><td className="p-4">M</td><td className="p-4">14.5</td><td className="p-4">30-32</td></tr>
-                            <tr><td className="p-4">L</td><td className="p-4">15.5</td><td className="p-4">32-34</td></tr>
-                            <tr><td className="p-4">XL</td><td className="p-4">16.5</td><td className="p-4">34-36</td></tr>
-                            <tr><td className="p-4">XXL</td><td className="p-4">17.5</td><td className="p-4">36-38</td></tr>
-                            <tr><td className="p-4">XXXL</td><td className="p-4">18.5</td><td className="p-4">38-40</td></tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
-                )}
+          {!isNoSizeProduct && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground italic">
+                  Select Size
+                </h3>
+                <div className="flex items-center gap-4">
+                  {(product.id === 'prod_lv1_polo' || product.id === 'prod_bws_polo' || product.id === 'prod_longsleeve_group' || product.id === 'prod_shorts_group') && (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="link" size="sm" className="h-auto p-0 text-xs font-black uppercase underline tracking-widest decoration-foreground italic">
+                          <Ruler className="mr-1 h-3 w-3" /> Size Guide
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-md">
+                        <DialogHeader>
+                          <DialogTitle className="font-black italic uppercase tracking-tighter text-2xl">SIZE CHART</DialogTitle>
+                        </DialogHeader>
+                        <div className="mt-4 overflow-hidden rounded-lg border">
+                          <table className="w-full text-left text-sm">
+                            <thead className="bg-muted text-[10px] font-black uppercase tracking-widest">
+                              <tr>
+                                <th className="p-4">SIZE</th>
+                                <th className="p-4">LENGTH (IN)</th>
+                                <th className="p-4">WAIST/WIDTH (IN)</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y font-bold italic uppercase">
+                              <tr><td className="p-4">XS</td><td className="p-4">12.5</td><td className="p-4">26-28</td></tr>
+                              <tr><td className="p-4">S</td><td className="p-4">13.5</td><td className="p-4">28-30</td></tr>
+                              <tr><td className="p-4">M</td><td className="p-4">14.5</td><td className="p-4">30-32</td></tr>
+                              <tr><td className="p-4">L</td><td className="p-4">15.5</td><td className="p-4">32-34</td></tr>
+                              <tr><td className="p-4">XL</td><td className="p-4">16.5</td><td className="p-4">34-36</td></tr>
+                              <tr><td className="p-4">XXL</td><td className="p-4">17.5</td><td className="p-4">36-38</td></tr>
+                              <tr><td className="p-4">XXXL</td><td className="p-4">18.5</td><td className="p-4">38-40</td></tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  )}
 
-                {selectedSize && (
-                  <span className="text-xs font-black italic text-foreground uppercase">Selected: {selectedSize}</span>
-                )}
+                  {selectedSize && (
+                    <span className="text-xs font-black italic text-foreground uppercase">Selected: {selectedSize}</span>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {SIZES.map((size) => (
+                  <button
+                    key={size}
+                    disabled={isSoldOut}
+                    onClick={() => setSelectedSize(size)}
+                    className={cn(
+                      "flex h-12 w-12 items-center justify-center rounded-md border-2 font-black italic transition-all",
+                      selectedSize === size
+                        ? "border-primary bg-primary text-primary-foreground scale-110 shadow-lg"
+                        : "border-border hover:border-muted-foreground",
+                      isSoldOut && "opacity-50 cursor-not-allowed"
+                    )}
+                  >
+                    {size}
+                  </button>
+                ))}
               </div>
             </div>
-            <div className="flex flex-wrap gap-3">
-              {SIZES.map((size) => (
-                <button
-                  key={size}
-                  disabled={isSoldOut}
-                  onClick={() => setSelectedSize(size)}
-                  className={cn(
-                    "flex h-12 w-12 items-center justify-center rounded-md border-2 font-black italic transition-all",
-                    selectedSize === size
-                      ? "border-primary bg-primary text-primary-foreground scale-110 shadow-lg"
-                      : "border-border hover:border-muted-foreground",
-                    isSoldOut && "opacity-50 cursor-not-allowed"
-                  )}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
-          </div>
+          )}
 
           <div className="flex flex-col gap-3 pt-4">
             <Button 
               size="lg" 
               variant="outline"
               className="w-full h-14 text-lg font-black uppercase italic border-2 border-foreground"
-              disabled={!selectedSize || isSoldOut}
+              disabled={(!selectedSize && !isNoSizeProduct) || isSoldOut}
               onClick={handleAddToCart}
             >
               {isSoldOut ? (
                 <><Ban className="mr-2 h-5 w-5" /> Out of Stock</>
-              ) : selectedSize ? (
+              ) : (selectedSize || isNoSizeProduct) ? (
                 <><ShoppingCart className="mr-2 h-5 w-5" /> Add to Cart</>
               ) : (
                 'Select Size'
@@ -269,12 +273,12 @@ export default function ProductDetailPage() {
             <Button 
               size="lg" 
               className="w-full h-14 text-lg font-black uppercase italic bg-foreground text-background hover:bg-foreground/90"
-              disabled={!selectedSize || isSoldOut}
+              disabled={(!selectedSize && !isNoSizeProduct) || isSoldOut}
               onClick={handleBuyItNow}
             >
               {isSoldOut ? (
                 'Unavailable'
-              ) : selectedSize ? (
+              ) : (selectedSize || isNoSizeProduct) ? (
                 <><Zap className="mr-2 h-5 w-5 fill-current" /> Buy It Now</>
               ) : (
                 'Please Select Size'
