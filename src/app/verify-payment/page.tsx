@@ -1,21 +1,7 @@
-'use client';
+// This file is redundant and causes a Next.js build error.
+// All verification logic has been moved to src/app/(main)/verify-payment/page.tsx
+// PLEASE MANUALLY DELETE THIS FILE FROM YOUR FOLDER.
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-
-/**
- * REDUNDANT PAGE NEUTRALIZED.
- * This file is being cleared to resolve the Next.js parallel route conflict.
- * The primary logic is now in src/app/(main)/verify-payment/page.tsx.
- * 
- * PLEASE MANUALLY DELETE THIS FILE FROM YOUR FOLDER.
- */
-export default function RedundantVerifyPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace('/home');
-  }, [router]);
-
+export default function RedundantPage() {
   return null;
 }
