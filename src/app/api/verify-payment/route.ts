@@ -1,57 +1,30 @@
-// src/app/api/verify-payment/route.ts
-
 import { NextResponse } from 'next/server';
 
 function generateOrderId() {
-  // Generates BWS- followed by 6 random digits
   const digits = Math.floor(100000 + Math.random() * 900000).toString();
   return `BWS-${digits}`;
 }
-
-async function createOrderMock(
-  userId: string | null | undefined,
-  cartItems: any[],
-  deliveryInfo: any,
-  total: number,
-  reference: string
-) {
-  if (!cartItems || !deliveryInfo || !total) {
-    throw new Error('Transaction metadata is incomplete.');
-  }
-
-  const orderId = generateOrderId();
-
-  console.log('--- MOCK ORDER CREATION ---');
-  console.log('Order ID:', orderId);
-  console.log('User ID:', userId || 'Guest');
-  console.log('Reference:', reference);
-  console.log('Total:', total);
-  console.log('Delivery Info:', deliveryInfo);
-  console.log('Cart Items:', cartItems);
-  console.log('---------------------------');
-  
-  return orderId;
-}
-
 
 export async function POST(request: Request) {
   const { reference, isDummy, checkoutData } = await request.json();
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
 
   if (isDummy) {
-      try {
-        const { userId, cartItems, deliveryInfo, total } = checkoutData;
-        const orderId = await createOrderMock(userId, cartItems, deliveryInfo, total, reference);
-        return NextResponse.json({ success: true, message: 'Order created successfully!', orderId });
-      } catch (error: any) {
-        console.error('Dummy order creation failed:', error);
-        return NextResponse.json({ error: error.message || 'An internal server error occurred.' }, { status: 500 });
-      }
+    const orderId = generateOrderId();
+    const orderData = {
+      userId: checkoutData.userId || 'guest',
+      items: checkoutData.cartItems,
+      deliveryAddress: `${checkoutData.deliveryInfo.address}, ${checkoutData.deliveryInfo.city}, ${checkoutData.deliveryInfo.state}`,
+      totalAmount: checkoutData.total,
+      paymentReference: reference,
+      status: 'Processing',
+      orderDate: new Date().toISOString(),
+    };
+    return NextResponse.json({ success: true, orderId, orderData });
   }
 
-
   if (!secretKey || !reference) {
-    return NextResponse.json({ error: 'Missing secret key or payment reference.' }, { status: 400 });
+    return NextResponse.json({ error: 'Missing configuration.' }, { status: 400 });
   }
 
   try {
@@ -65,18 +38,24 @@ export async function POST(request: Request) {
     const verifyData = await verifyResponse.json();
 
     if (!verifyData.status || verifyData.data.status !== 'success') {
-      return NextResponse.json({ error: 'Payment verification failed.' }, { status: 402 });
+      return NextResponse.json({ error: 'Verification failed.' }, { status: 402 });
     }
 
     const { metadata } = verifyData.data;
-    const { userId, cartItems, deliveryInfo, total } = metadata;
+    const orderId = generateOrderId();
+    const orderData = {
+      userId: metadata.userId || 'guest',
+      items: metadata.cartItems,
+      deliveryAddress: `${metadata.deliveryInfo.address}, ${metadata.deliveryInfo.city}, ${metadata.deliveryInfo.state}`,
+      totalAmount: metadata.total,
+      paymentReference: reference,
+      status: 'Processing',
+      orderDate: new Date().toISOString(),
+    };
 
-    const orderId = await createOrderMock(userId, cartItems, deliveryInfo, total, reference);
-
-    return NextResponse.json({ success: true, message: 'Your order has been placed successfully!', orderId });
+    return NextResponse.json({ success: true, orderId, orderData });
 
   } catch (error: any) {
-    console.error('Verification and order creation failed:', error);
-    return NextResponse.json({ error: error.message || 'An internal server error occurred.' }, { status: 500 });
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }

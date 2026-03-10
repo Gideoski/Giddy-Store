@@ -6,11 +6,14 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, CheckCircle, AlertCircle, Copy, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 function VerifyPaymentContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
+  const db = useFirestore();
 
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('Verifying your transaction and creating your order...');
@@ -21,8 +24,55 @@ function VerifyPaymentContent() {
     const trxref = searchParams.get('trxref');
     const existingOrderId = searchParams.get('orderId');
 
-    // If we already have an orderId (e.g. from dummy flow), skip verification
+    const verifyOnServer = async (ref: string, dummyData?: any) => {
+      try {
+        const response = await fetch('/api/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dummyData ? { reference: ref, isDummy: true, checkoutData: dummyData } : { reference: ref }),
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          // Save to Firestore Client Side (since API handles Paystack verification logic)
+          // The API returns the metadata needed if we were doing Paystack verification
+          // For dummy flow, we have the checkoutData already
+          
+          const newOrderId = result.orderId;
+          const orderData = result.orderData || (dummyData ? {
+             userId: dummyData.userId || 'guest',
+             items: dummyData.cartItems,
+             deliveryAddress: `${dummyData.deliveryInfo.address}, ${dummyData.deliveryInfo.city}, ${dummyData.deliveryInfo.state}`,
+             totalAmount: dummyData.total,
+             paymentReference: ref,
+             status: 'Processing',
+             orderDate: serverTimestamp(),
+          } : null);
+
+          if (orderData) {
+            await setDoc(doc(db, 'orders', newOrderId), orderData);
+          }
+
+          setStatus('success');
+          setMessage('Your order has been placed successfully!');
+          setOrderId(newOrderId);
+          toast({
+            title: 'Order Placed!',
+            description: `Order ${newOrderId} created successfully.`,
+          });
+        } else {
+          setStatus('error');
+          setMessage(result.error || 'Verification failed.');
+        }
+      } catch (error) {
+        setStatus('error');
+        setMessage('Failed to connect to verification service.');
+      }
+    };
+
     if (existingOrderId) {
+      // This path is used when the dummy order was already created by the API call in checkout/page.tsx
       setStatus('success');
       setMessage('Your order has been placed successfully!');
       setOrderId(existingOrderId);
@@ -30,43 +80,13 @@ function VerifyPaymentContent() {
     }
 
     const finalRef = reference || trxref;
-
-    if (!finalRef) {
+    if (finalRef) {
+      verifyOnServer(finalRef);
+    } else {
       setStatus('error');
-      setMessage('No payment reference found. Your order could not be processed.');
-      return;
+      setMessage('No payment reference found.');
     }
-    
-    const verifyOnServer = async () => {
-      try {
-        const response = await fetch('/api/verify-payment', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reference: finalRef }),
-        });
-
-        const result = await response.json();
-
-        if (response.ok && result.success) {
-          setStatus('success');
-          setMessage(result.message);
-          setOrderId(result.orderId);
-          toast({
-            title: 'Order Placed!',
-            description: `Order ${result.orderId} created successfully.`,
-          });
-        } else {
-          setStatus('error');
-          setMessage(result.error || 'An unknown error occurred during verification.');
-        }
-      } catch (error) {
-        setStatus('error');
-        setMessage('Failed to connect to verification service. Please contact support.');
-      }
-    };
-    
-    verifyOnServer();
-  }, [searchParams, toast]);
+  }, [searchParams, toast, db]);
 
   const copyToClipboard = () => {
     if (orderId) {
@@ -105,7 +125,6 @@ function VerifyPaymentContent() {
                     <Copy className="h-4 w-4" />
                   </Button>
                 </div>
-                <p className="mt-2 text-[9px] font-medium text-muted-foreground italic">Save this ID to track your order drip.</p>
               </div>
             )}
 
@@ -115,14 +134,6 @@ function VerifyPaymentContent() {
                   Track Drip <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
-              <div className="text-center py-4 border-t mt-4">
-                <p className="text-sm font-bold italic mb-2">Want easy tracking next time?</p>
-                <Link href="/signup">
-                  <Button variant="outline" className="text-xs font-black uppercase italic tracking-widest border-2">
-                    Create Account
-                  </Button>
-                </Link>
-              </div>
             </div>
           </div>
         )}

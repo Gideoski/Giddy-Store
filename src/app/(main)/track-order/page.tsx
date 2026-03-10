@@ -5,10 +5,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Search, Package, MapPin, Calendar, CheckCircle2, Loader2, ArrowLeft } from 'lucide-react';
+import { Search, Package, MapPin, Calendar, CheckCircle2, Loader2, ArrowLeft, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { doc, getDoc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 
@@ -16,6 +18,7 @@ const STATUS_STEPS: OrderStatus[] = ['Processing', 'Shipped', 'Delivered'];
 
 export default function TrackOrderPage() {
   const router = useRouter();
+  const db = useFirestore();
   const [orderId, setOrderId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [order, setOrder] = useState<any>(null);
@@ -23,27 +26,38 @@ export default function TrackOrderPage() {
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!orderId.trim()) return;
+    const cleanId = orderId.trim().toUpperCase();
+    if (!cleanId) return;
 
     setIsLoading(true);
     setError('');
     setOrder(null);
 
-    // Mock tracking logic to match BWS-XXXXXX (6 digits)
-    setTimeout(() => {
-      if (/^BWS-\d{6}$/.test(orderId.trim().toUpperCase())) {
+    try {
+      if (!/^BWS-\d{6}$/.test(cleanId)) {
+        throw new Error('Invalid Order ID format. Must be BWS-XXXXXX.');
+      }
+
+      const orderRef = doc(db, 'orders', cleanId);
+      const orderSnap = await getDoc(orderRef);
+
+      if (orderSnap.exists()) {
+        const data = orderSnap.data();
         setOrder({
-          id: orderId.trim().toUpperCase(),
-          status: 'Processing',
-          date: new Date().toLocaleDateString(),
-          address: 'Delivery address provided at checkout',
-          items: 2
+          id: orderSnap.id,
+          status: data.status || 'Processing',
+          date: data.orderDate?.toDate ? data.orderDate.toDate().toLocaleDateString() : new Date(data.orderDate).toLocaleDateString(),
+          address: data.deliveryAddress || 'Address on file',
+          items: data.totalAmount || 0
         });
       } else {
-        setError('Order not found. Please ensure your Order ID is in the format BWS-XXXXXX (e.g., BWS-123456).');
+        setError('Order not found. Please check your ID and try again.');
       }
+    } catch (err: any) {
+      setError(err.message || 'Failed to track order.');
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   const currentStepIndex = order ? STATUS_STEPS.indexOf(order.status) : 0;
@@ -68,7 +82,7 @@ export default function TrackOrderPage() {
         <CardHeader>
           <CardTitle className="text-xl font-bold uppercase italic">Find Your Drip</CardTitle>
           <CardDescription>
-            Enter the 6-digit Order ID sent to your email (e.g., BWS-123456)
+            Enter the 6-digit Order ID (e.g., BWS-123456)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -89,7 +103,12 @@ export default function TrackOrderPage() {
               Track
             </Button>
           </form>
-          {error && <p className="mt-4 text-xs font-bold text-destructive italic uppercase tracking-tight">{error}</p>}
+          {error && (
+            <div className="mt-4 flex items-center gap-2 text-destructive">
+              <AlertCircle className="h-4 w-4" />
+              <p className="text-xs font-bold uppercase tracking-tight italic">{error}</p>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -113,30 +132,36 @@ export default function TrackOrderPage() {
                 <div className="absolute left-0 top-5 h-0.5 w-full bg-border" />
                 <div 
                   className="absolute left-0 top-5 h-0.5 bg-foreground transition-all duration-1000" 
-                  style={{ width: `${(currentStepIndex / (STATUS_STEPS.length - 1)) * 100}%` }}
+                  style={{ width: `${order.status === 'Cancelled' ? 0 : (currentStepIndex / (STATUS_STEPS.length - 1)) * 100}%` }}
                 />
 
-                {STATUS_STEPS.map((step, index) => {
-                  const isActive = index <= currentStepIndex;
-                  return (
-                    <div key={step} className="relative z-10 flex flex-col items-center">
-                      <div
-                        className={cn(
-                          'flex h-10 w-10 items-center justify-center rounded-full border-2 transition-colors duration-500',
-                          isActive ? 'border-foreground bg-foreground text-background' : 'border-border bg-background text-muted-foreground'
-                        )}
-                      >
-                        {isActive ? <CheckCircle2 className="h-5 w-5" /> : <Package className="h-5 w-5" />}
+                {order.status === 'Cancelled' ? (
+                   <div className="w-full text-center py-4 bg-destructive/10 text-destructive rounded-md font-bold italic uppercase">
+                      Order has been cancelled
+                   </div>
+                ) : (
+                  STATUS_STEPS.map((step, index) => {
+                    const isActive = index <= currentStepIndex;
+                    return (
+                      <div key={step} className="relative z-10 flex flex-col items-center">
+                        <div
+                          className={cn(
+                            'flex h-10 w-10 items-center justify-center rounded-full border-2 transition-colors duration-500',
+                            isActive ? 'border-foreground bg-foreground text-background' : 'border-border bg-background text-muted-foreground'
+                          )}
+                        >
+                          {isActive ? <CheckCircle2 className="h-5 w-5" /> : <Package className="h-5 w-5" />}
+                        </div>
+                        <p className={cn(
+                          'mt-2 text-[10px] font-black uppercase tracking-tight italic',
+                          isActive ? 'text-foreground' : 'text-muted-foreground'
+                        )}>
+                          {step}
+                        </p>
                       </div>
-                      <p className={cn(
-                        'mt-2 text-[10px] font-black uppercase tracking-tight italic',
-                        isActive ? 'text-foreground' : 'text-muted-foreground'
-                      )}>
-                        {step}
-                      </p>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4 border-t bg-muted/10 p-6">
@@ -156,16 +181,6 @@ export default function TrackOrderPage() {
               </div>
             </CardFooter>
           </Card>
-          
-          <div className="rounded-xl border-2 border-dashed p-8 text-center bg-card shadow-sm">
-            <h3 className="text-xl font-black uppercase italic mb-2 tracking-tighter">Want to track easier?</h3>
-            <p className="text-sm text-muted-foreground mb-6">Create an account to see your full order history and track every drip automatically.</p>
-            <Link href="/signup">
-              <Button variant="outline" className="font-bold uppercase italic text-xs tracking-widest border-2 border-foreground h-12 px-8">
-                Create Account
-              </Button>
-            </Link>
-          </div>
         </div>
       )}
     </div>
