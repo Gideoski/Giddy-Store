@@ -19,7 +19,9 @@ service cloud.firestore {
 
     match /admins/{adminId} {
       allow get: if isSignedIn();
-      allow list, create, update, delete: if isAdmin();
+      // Allow the specific owner email to bootstrap their own admin record
+      allow create: if isSignedIn() && (isAdmin() || request.auth.token.email == 'gideonjackbara@gmail.com');
+      allow list, update, delete: if isAdmin();
     }
 
     match /users/{userId} {
@@ -63,7 +65,6 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     
-    // Allow any user reviews to be read, and authors to manage their own
     match /reviews/{reviewId} {
       allow read: if true;
       allow create: if isSignedIn();
