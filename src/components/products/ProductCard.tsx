@@ -65,6 +65,9 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
     );
   };
 
+  // Determine displayed price based on variant
+  const currentPrice = product.prices ? (product.prices[selectedIndex] || product.price) : product.price;
+
   return (
     <Link href={`/products/${product.id}?v=${selectedIndex}`}>
       <Card className={cn(
@@ -108,7 +111,7 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
           <CardTitle className="mb-6 text-xl font-black italic tracking-tight text-foreground uppercase leading-none whitespace-pre-wrap">
             {product.name}
           </CardTitle>
-          <p className="text-2xl font-black text-foreground italic tracking-tighter">₦{product.price.toLocaleString()}</p>
+          <p className="text-2xl font-black text-foreground italic tracking-tighter">₦{currentPrice.toLocaleString()}</p>
         </CardContent>
         {showAddToCart && (
           <CardFooter className="flex flex-col items-start gap-4 p-6 pt-0 bg-accent">

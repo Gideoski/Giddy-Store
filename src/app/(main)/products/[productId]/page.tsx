@@ -44,16 +44,20 @@ export default function ProductDetailPage() {
     );
   }
 
+  // Determine displayed price based on selected version
+  const currentPrice = product.prices ? (product.prices[versionIndex] || product.price) : product.price;
+
   const isSoldOut = product.status === 'Sold Out';
 
   const handleAddToCart = () => {
     if (!selectedSize || isSoldOut) return;
-    addToCart(product, 1, selectedSize);
+    // Pass the specific price to addToCart to handle variants
+    addToCart(product, 1, selectedSize, currentPrice);
   };
 
   const handleBuyItNow = () => {
     if (!selectedSize || isSoldOut) return;
-    addToCart(product, 1, selectedSize);
+    addToCart(product, 1, selectedSize, currentPrice);
     router.push('/checkout');
   };
 
@@ -100,7 +104,7 @@ export default function ProductDetailPage() {
             </h1>
             <div className="flex items-center gap-4">
                <p className="text-3xl font-bold italic text-foreground">
-                ₦{product.price.toLocaleString()}
+                ₦{currentPrice.toLocaleString()}
               </p>
               {isSoldOut && (
                 <Badge variant="destructive" className="font-bold uppercase">Temporarily Unavailable</Badge>

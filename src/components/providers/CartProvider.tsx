@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (product: Product, quantity: number, size?: string) => void;
+  addToCart: (product: Product, quantity: number, size?: string, overridePrice?: number) => void;
   removeFromCart: (productId: string, size?: string) => void;
   updateQuantity: (productId: string, quantity: number, size?: string) => void;
   clearCart: () => void;
@@ -41,19 +41,23 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   }, [cartItems]);
 
 
-  const addToCart = (product: Product, quantity: number, size?: string) => {
+  const addToCart = (product: Product, quantity: number, size?: string, overridePrice?: number) => {
     setCartItems(prevItems => {
+      // For dynamic pricing, we check the product, size, AND price to avoid mixing variants
       const existingItem = prevItems.find(item => 
-        item.product.id === product.id && item.size === size
+        item.product.id === product.id && 
+        item.size === size && 
+        (overridePrice === undefined || item.overridePrice === overridePrice)
       );
+      
       if (existingItem) {
         return prevItems.map(item =>
-          (item.product.id === product.id && item.size === size)
+          (item.product.id === product.id && item.size === size && item.overridePrice === existingItem.overridePrice)
             ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
-      return [...prevItems, { product, quantity, size }];
+      return [...prevItems, { product, quantity, size, overridePrice }];
     });
     toast({
       title: 'Added to cart',
@@ -89,7 +93,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const getCartTotal = () => {
-    return cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
+    return cartItems.reduce((total, item) => {
+      const price = item.overridePrice !== undefined ? item.overridePrice : item.product.price;
+      return total + price * item.quantity;
+    }, 0);
   };
 
   return (

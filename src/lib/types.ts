@@ -2,6 +2,7 @@ export type Product = {
   id: string;
   name: string;
   price: number;
+  prices?: number[]; // Array of prices corresponding to imageIds
   description: string;
   imageId?: string;
   imageIds?: string[];
@@ -14,6 +15,7 @@ export type CartItem = {
   product: Product;
   quantity: number;
   size?: string;
+  overridePrice?: number; // Stores the price at the time of adding (for dynamic variants)
 };
 
 
