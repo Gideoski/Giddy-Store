@@ -204,7 +204,7 @@ export default function CheckoutPage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="address" className="text-[10px] font-bold uppercase tracking-widest">Street Address</Label>
-              <Input id="address" placeholder="123 Giddy Lane" required value={address} onChange={(e) => setAddress(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+              <Input id="address" placeholder="123 new lane" required value={address} onChange={(e) => setAddress(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
