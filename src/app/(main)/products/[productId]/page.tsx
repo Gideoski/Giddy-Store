@@ -7,11 +7,18 @@ import { products } from '@/lib/products';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/components/providers/CartProvider';
-import { ShoppingCart, ArrowLeft, Check, Zap, Ban } from 'lucide-react';
+import { ShoppingCart, ArrowLeft, Check, Zap, Ban, Ruler } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
-const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -117,9 +124,44 @@ export default function ProductDetailPage() {
               <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
                 Select Size
               </h3>
-              {selectedSize && (
-                <span className="text-xs font-black italic text-foreground uppercase">Selected: {selectedSize}</span>
-              )}
+              <div className="flex items-center gap-4">
+                {product.id === 'prod_lv1_polo' && (
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs font-bold uppercase underline tracking-tighter decoration-foreground">
+                        <Ruler className="mr-1 h-3 w-3" /> Size Guide
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md">
+                      <DialogHeader>
+                        <DialogTitle className="font-black italic uppercase tracking-tighter text-2xl">BWS LV1 POLO SIZE CHART</DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 overflow-hidden rounded-lg border">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-muted text-[10px] font-black uppercase tracking-widest">
+                            <tr>
+                              <th className="p-4">SIZE</th>
+                              <th className="p-4">LENGTH</th>
+                              <th className="p-4">WIDTH</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y font-bold italic uppercase">
+                            <tr><td className="p-4">XS</td><td className="p-4">27</td><td className="p-4">16.5</td></tr>
+                            <tr><td className="p-4">S</td><td className="p-4">28</td><td className="p-4">18</td></tr>
+                            <tr><td className="p-4">M</td><td className="p-4">29</td><td className="p-4">20</td></tr>
+                            <tr><td className="p-4">L</td><td className="p-4">30</td><td className="p-4">22</td></tr>
+                            <tr><td className="p-4">XL</td><td className="p-4">31</td><td className="p-4">24</td></tr>
+                            <tr><td className="p-4">XXL</td><td className="p-4">33</td><td className="p-4">28</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                )}
+                {selectedSize && (
+                  <span className="text-xs font-black italic text-foreground uppercase">Selected: {selectedSize}</span>
+                )}
+              </div>
             </div>
             <div className="flex flex-wrap gap-3">
               {SIZES.map((size) => (
