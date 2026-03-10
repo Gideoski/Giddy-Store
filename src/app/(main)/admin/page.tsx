@@ -48,7 +48,29 @@ export default function AdminDashboardOverview() {
   const stats = useMemo(() => {
     const totalRevenue = allOrders?.reduce((sum, order) => sum + (order.totalAmount || 0), 0) || 0;
     const totalOrdersCount = allOrders?.length || 0;
-    const totalProducts = products.length;
+    
+    // Calculate total items based on the "Status" badges logic in the inventory
+    // This matches the logic in AdminProductsPage
+    const mergedProducts = [...products];
+    // Apply live updates from Firestore
+    // Note: in a real app we'd fetch all products from firestore properly
+    // but here we merge with the hardcoded base.
+    
+    // For counting, we iterate the active products
+    // Note: since useCollection(products) isn't here, we rely on hardcoded + logic
+    // In a production app, we would use the 'liveProducts' if we had them.
+    // For now, we calculate based on the current active logic.
+    const totalItemCount = products.reduce((sum, p) => {
+      // Logic from AdminProductsPage for variants
+      if (p.id === 'prod_sweatpants_group' || p.id === 'prod_shorts_group') {
+        return sum + (p.imageIds?.length || 1);
+      }
+      if (p.id === 'prod_tees_group') {
+        // T-shirts have 4 images, but 3 & 4 are combined into one status badge
+        return sum + 3;
+      }
+      return sum + 1;
+    }, 0);
 
     const uniqueCustomers = new Set(allOrders?.map(o => o.userId).filter(Boolean)).size || 0;
 
@@ -56,7 +78,7 @@ export default function AdminDashboardOverview() {
       { title: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, icon: DollarSign },
       { title: 'Total Orders', value: totalOrdersCount.toString(), icon: Package },
       { title: 'Total Customers', value: uniqueCustomers.toString(), icon: Users },
-      { title: 'Total Products', value: totalProducts.toString(), icon: Shirt },
+      { title: 'Total Items', value: totalItemCount.toString(), icon: Shirt },
     ];
   }, [allOrders]);
 
