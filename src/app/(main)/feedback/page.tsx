@@ -9,11 +9,14 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Send, ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function FeedbackPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const db = useFirestore();
   const [feedback, setFeedback] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -31,29 +34,36 @@ export default function FeedbackPage() {
     if (!user) {
       toast({
         variant: 'destructive',
-        title: 'Authentication Error',
-        description: 'You must be logged in to submit feedback.',
+        title: 'Authentication Required',
+        description: 'Please log in to submit feedback.',
       });
-      router.push('/login');
+      router.push('/login?redirect=/feedback');
       return;
     }
 
     setIsSubmitting(true);
     
-    console.log('--- MOCK FEEDBACK SUBMISSION ---');
-    console.log('User:', user.email);
-    console.log('Feedback:', feedback);
-    console.log('---------------------------------');
+    const feedbackData = {
+      userId: user.uid,
+      email: user.email,
+      message: feedback.trim(),
+      submissionDate: new Date().toISOString(),
+    };
 
+    const feedbackRef = collection(db, 'feedback');
+    
+    addDocumentNonBlocking(feedbackRef, feedbackData);
+
+    // Optimistic success UI
     setTimeout(() => {
-        toast({
-          title: 'Feedback Sent! (Mock)',
-          description: "Thank you for helping us improve.",
-        });
-        setFeedback('');
-        router.push('/home');
-        setIsSubmitting(false);
-    }, 1000);
+      toast({
+        title: 'Feedback Received',
+        description: "Thank you for helping us improve BORNWITHSWAGGG.",
+      });
+      setFeedback('');
+      router.push('/home');
+      setIsSubmitting(false);
+    }, 500);
   };
 
   return (
@@ -68,37 +78,37 @@ export default function FeedbackPage() {
         </Button>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-black italic uppercase tracking-tighter">Submit Feedback</CardTitle>
-          <CardDescription>
-            We would love to hear your thoughts on how we can improve the BWS experience.
+      <Card className="border-none shadow-xl bg-card overflow-hidden">
+        <CardHeader className="bg-muted/30 pb-8">
+          <CardTitle className="text-3xl font-black italic uppercase tracking-tighter">Feedback</CardTitle>
+          <CardDescription className="font-medium">
+            How are we doing? Let us know your thoughts.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="grid gap-4">
+        <CardContent className="pt-8">
+          <form onSubmit={handleSubmit} className="grid gap-6">
             <div className="grid gap-2">
-              <Label htmlFor="feedback" className="text-[10px] font-bold uppercase tracking-widest">Your Message</Label>
+              <Label htmlFor="feedback" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Your Message</Label>
               <Textarea
                 id="feedback"
-                placeholder="Tell us what you think..."
+                placeholder="Talk to us..."
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
-                rows={5}
+                rows={6}
                 required
                 disabled={isSubmitting}
-                className="font-medium"
+                className="font-medium resize-none border-2 focus-visible:ring-primary"
               />
             </div>
-            <Button type="submit" disabled={isSubmitting || !feedback.trim()} className="font-bold uppercase italic">
+            <Button type="submit" disabled={isSubmitting || !feedback.trim()} className="w-full h-14 text-lg font-bold uppercase italic">
               {isSubmitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Submitting...
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Sending...
                 </>
               ) : (
                 <>
-                  <Send className="mr-2 h-4 w-4" />
+                  <Send className="mr-2 h-5 w-5" />
                   Submit Feedback
                 </>
               )}
