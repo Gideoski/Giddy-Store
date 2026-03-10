@@ -8,12 +8,14 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
+import { useCart } from '@/components/providers/CartProvider';
 
 function VerifyPaymentContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const db = useFirestore();
+  const { clearCart } = useCart();
   const hasProcessed = useRef(false);
 
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
@@ -52,6 +54,9 @@ function VerifyPaymentContent() {
             await setDoc(doc(db, 'orders', newOrderId), finalOrderData);
           }
 
+          // Clear the cart on successful verification
+          clearCart();
+          
           setStatus('success');
           setMessage('Your order has been placed successfully!');
           setOrderId(newOrderId);
@@ -84,7 +89,7 @@ function VerifyPaymentContent() {
       setStatus('error');
       setMessage('No payment reference found.');
     }
-  }, [searchParams, toast, db]);
+  }, [searchParams, toast, db, clearCart]);
 
   const copyToClipboard = () => {
     if (orderId) {
