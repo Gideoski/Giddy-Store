@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, ArrowLeft, AlertCircle, Banknote, User, MapPin, Package } from 'lucide-react';
+import { Loader2, ArrowLeft, AlertCircle, Banknote, User, MapPin, Package, Phone, Mail } from 'lucide-react';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
@@ -127,25 +127,41 @@ export default function AdminOrderDetailsPage() {
           <Card className="border-none shadow-md overflow-hidden bg-card">
             <CardHeader className="bg-muted/30 border-b">
               <CardTitle className="text-lg font-black italic uppercase tracking-tighter flex items-center gap-2">
-                <User className="h-5 w-5" /> Customer & Delivery
+                <User className="h-5 w-5" /> Contact & Delivery
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6 grid gap-6 sm:grid-cols-2">
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">Customer Name</p>
-                <p className="font-black italic uppercase text-foreground">{order.customerName || 'Guest'}</p>
+            <CardContent className="p-6 space-y-6">
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic flex items-center gap-1">
+                    <User className="h-3 w-3" /> Customer Name
+                  </p>
+                  <p className="font-black italic uppercase text-foreground">{order.customerName || 'Guest'}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic flex items-center gap-1">
+                    <Mail className="h-3 w-3" /> Email Address
+                  </p>
+                  <p className="font-bold text-foreground">{order.email || 'N/A'}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic flex items-center gap-1">
+                    <Phone className="h-3 w-3" /> Phone Number
+                  </p>
+                  <p className="font-black italic text-foreground text-lg">{order.phoneNumber || 'N/A'}</p>
+                </div>
               </div>
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">Email Address</p>
-                <p className="font-bold text-foreground">{order.email || (order.userId === 'guest' ? 'Guest Checkout' : order.userId)}</p>
-              </div>
-              <div className="sm:col-span-2 space-y-1 pt-2">
+              
+              <div className="space-y-2 pt-2">
                 <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">
                   <MapPin className="h-3 w-3" /> Full Shipping Address
                 </div>
-                <p className="font-medium text-foreground italic leading-relaxed border-l-4 border-primary/20 pl-4 py-2 whitespace-pre-wrap">
-                  {order.deliveryAddress}
-                </p>
+                <div className="rounded-lg bg-muted/30 p-4 border border-border/50">
+                  <p className="font-medium text-foreground italic leading-relaxed whitespace-pre-wrap">
+                    {order.deliveryAddress}
+                  </p>
+                  {order.phoneNumber && <p className="mt-2 font-bold italic text-foreground">Phone: {order.phoneNumber}</p>}
+                </div>
               </div>
             </CardContent>
           </Card>
