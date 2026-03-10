@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -54,9 +55,9 @@ export default function ProductDetailPage() {
     );
   }
 
-  // Determine variant-specific sold out status
-  const isVariantSoldOut = liveData?.variantStatuses?.[versionIndex] === 'Sold Out';
+  const isMultiVariant = MULTI_VARIANT_PRODUCT_IDS.includes(product.id);
   const isGlobalSoldOut = (liveData?.status || product.status) === 'Sold Out';
+  const isVariantSoldOut = isMultiVariant && liveData?.variantStatuses?.[versionIndex] === 'Sold Out';
   const isSoldOut = isGlobalSoldOut || isVariantSoldOut;
 
   const livePrice = liveData?.price || product.price;
@@ -126,7 +127,11 @@ export default function ProductDetailPage() {
             <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
               {product.imageIds.map((imgId, idx) => {
                 const placeholder = PlaceHolderImages.find(p => p.id === imgId);
-                const isVantSoldOut = liveData?.variantStatuses?.[idx] === 'Sold Out';
+                // For multi-variant, each thumbnail shows its own status. For single-item, follow global.
+                const isThisThumbnailSoldOut = isMultiVariant 
+                  ? (isGlobalSoldOut || liveData?.variantStatuses?.[idx] === 'Sold Out')
+                  : isGlobalSoldOut;
+
                 if (!placeholder) return null;
                 return (
                   <button
@@ -135,11 +140,11 @@ export default function ProductDetailPage() {
                     className={cn(
                       "relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border-2 transition-all",
                       versionIndex === idx ? "border-primary scale-105" : "border-transparent opacity-60 grayscale-[0.5]",
-                      isVantSoldOut && "grayscale opacity-30"
+                      isThisThumbnailSoldOut && "grayscale opacity-30"
                     )}
                   >
                     <Image src={placeholder.imageUrl} alt="" fill className="object-cover" />
-                    {isVantSoldOut && (
+                    {isThisThumbnailSoldOut && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                          <span className="text-[8px] font-black text-white uppercase italic">Sold Out</span>
                       </div>

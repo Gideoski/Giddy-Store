@@ -14,6 +14,8 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
+const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
+
 interface ProductCardProps {
   product: Product;
   showAddToCart?: boolean;
@@ -55,9 +57,11 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
+  const isMultiVariant = MULTI_VARIANT_PRODUCT_IDS.includes(product.id);
+  
   // Determine availability based on both global and variant status
-  const isVariantSoldOut = liveData?.variantStatuses?.[selectedIndex] === 'Sold Out';
   const isGlobalSoldOut = (liveData?.status || product.status) === 'Sold Out';
+  const isVariantSoldOut = isMultiVariant && liveData?.variantStatuses?.[selectedIndex] === 'Sold Out';
   const isCurrentSoldOut = isGlobalSoldOut || isVariantSoldOut;
 
   const hasMultipleImages = product.imageIds && product.imageIds.length > 1;
@@ -66,7 +70,11 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
   const renderImage = (imageId: string, idx: number) => {
     const placeholder = PlaceHolderImages.find(p => p.id === imageId);
     if (!placeholder) return null;
-    const isVantSoldOut = liveData?.variantStatuses?.[idx] === 'Sold Out';
+    
+    // For multi-variant, each view has its own status. For single-item, it follows the global status.
+    const isThisImageSoldOut = isMultiVariant 
+      ? (isGlobalSoldOut || liveData?.variantStatuses?.[idx] === 'Sold Out')
+      : isGlobalSoldOut;
     
     return (
       <div className="relative aspect-square w-full flex-[0_0_100%]" key={imageId}>
@@ -76,7 +84,7 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
           fill
           className={cn(
             "object-cover", 
-            (isGlobalSoldOut || isVantSoldOut) && "grayscale-[0.5]"
+            isThisImageSoldOut && "grayscale-[0.5]"
           )}
           data-ai-hint={placeholder.imageHint}
         />
