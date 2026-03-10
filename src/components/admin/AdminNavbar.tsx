@@ -19,6 +19,7 @@ export function AdminNavbar() {
   const router = useRouter();
   const { user, logout } = useAuth();
 
+  // Notifications cleared as requested
   const notifications: any[] = [];
 
   return (

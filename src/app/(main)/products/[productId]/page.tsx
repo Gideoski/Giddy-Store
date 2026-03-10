@@ -18,7 +18,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -51,14 +51,11 @@ export default function ProductDetailPage() {
     );
   }
 
-  // Determine displayed price based on selected version
   const currentPrice = product.prices ? (product.prices[versionIndex] || product.price) : product.price;
-
   const isSoldOut = product.status === 'Sold Out';
 
   const handleAddToCart = () => {
     if (!selectedSize || isSoldOut) return;
-    // Pass the specific price to addToCart to handle variants
     addToCart(product, 1, selectedSize, currentPrice);
   };
 
@@ -158,6 +155,42 @@ export default function ProductDetailPage() {
                     </DialogContent>
                   </Dialog>
                 )}
+
+                {product.id === 'prod_longsleeve_group' && (
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="link" size="sm" className="h-auto p-0 text-xs font-bold uppercase underline tracking-tighter decoration-foreground">
+                        <Ruler className="mr-1 h-3 w-3" /> Size Guide
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md">
+                      <DialogHeader>
+                        <DialogTitle className="font-black italic uppercase tracking-tighter text-2xl">BWS LONGSLEEVE SIZE CHART</DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4 overflow-hidden rounded-lg border">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-muted text-[10px] font-black uppercase tracking-widest">
+                            <tr>
+                              <th className="p-4">SIZE</th>
+                              <th className="p-4">WIDTH</th>
+                              <th className="p-4">SLEEVE</th>
+                              <th className="p-4">LENGTH</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y font-bold italic uppercase text-[12px]">
+                            <tr><td className="p-4">S</td><td className="p-4">19</td><td className="p-4">24</td><td className="p-4">24</td></tr>
+                            <tr><td className="p-4">M</td><td className="p-4">19.5</td><td className="p-4">24</td><td className="p-4">24.5</td></tr>
+                            <tr><td className="p-4">L</td><td className="p-4">20</td><td className="p-4">24.5</td><td className="p-4">25</td></tr>
+                            <tr><td className="p-4">XL</td><td className="p-4">20.5</td><td className="p-4">25</td><td className="p-4">25.5</td></tr>
+                            <tr><td className="p-4">XXL</td><td className="p-4">23</td><td className="p-4">25.5</td><td className="p-4">26</td></tr>
+                            <tr><td className="p-4">XXXL</td><td className="p-4">26.5</td><td className="p-4">26</td><td className="p-4">26.5</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                )}
+
                 {selectedSize && (
                   <span className="text-xs font-black italic text-foreground uppercase">Selected: {selectedSize}</span>
                 )}
