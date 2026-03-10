@@ -36,7 +36,6 @@ export default function ProductDetailPage() {
 
   const product = useMemo(() => products.find(p => p.id === productId), [productId]);
 
-  // Listen for live status and data updates for this specific product
   const productRef = useMemoFirebase(() => {
     if (!db || !productId) return null;
     return doc(db, 'products', productId);
@@ -55,8 +54,11 @@ export default function ProductDetailPage() {
     );
   }
 
-  // Merge live status with static data
-  const isSoldOut = (liveData?.status || product.status) === 'Sold Out';
+  // Determine variant-specific sold out status
+  const isVariantSoldOut = liveData?.variantStatuses?.[versionIndex] === 'Sold Out';
+  const isGlobalSoldOut = (liveData?.status || product.status) === 'Sold Out';
+  const isSoldOut = isGlobalSoldOut || isVariantSoldOut;
+
   const livePrice = liveData?.price || product.price;
 
   const selectedImage = useMemo(() => {
@@ -78,6 +80,10 @@ export default function ProductDetailPage() {
     router.push('/checkout');
   };
 
+  const handleVariantChange = (idx: number) => {
+    router.replace(`/products/${productId}?v=${idx}`, { scroll: false });
+  };
+
   return (
     <div className="container mx-auto max-w-6xl">
       <Button 
@@ -89,27 +95,58 @@ export default function ProductDetailPage() {
       </Button>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-xl border-none bg-accent/50 shadow-2xl">
-          {selectedImage ? (
-            <Image
-              src={selectedImage.imageUrl}
-              alt={product.name}
-              fill
-              className={cn("object-cover", isSoldOut && "grayscale-[0.3]")}
-              priority
-              data-ai-hint={selectedImage.imageHint}
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-muted-foreground italic font-medium">
-              Image Loading...
-            </div>
-          )}
+        <div className="space-y-4">
+          <div className="relative aspect-square overflow-hidden rounded-xl border-none bg-accent/50 shadow-2xl">
+            {selectedImage ? (
+              <Image
+                src={selectedImage.imageUrl}
+                alt={product.name}
+                fill
+                className={cn("object-cover", isSoldOut && "grayscale-[0.3]")}
+                priority
+                data-ai-hint={selectedImage.imageHint}
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center text-muted-foreground italic font-medium">
+                Image Loading...
+              </div>
+            )}
+            
+            {isSoldOut && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">
+                <Badge variant="destructive" className="text-3xl font-black italic uppercase px-8 py-3 scale-110 shadow-2xl">
+                  Sold Out
+                </Badge>
+              </div>
+            )}
+          </div>
           
-          {isSoldOut && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">
-              <Badge variant="destructive" className="text-3xl font-black italic uppercase px-8 py-3 scale-110 shadow-2xl">
-                Sold Out
-              </Badge>
+          {/* Variant Selector Thumbnails */}
+          {product.imageIds && product.imageIds.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+              {product.imageIds.map((imgId, idx) => {
+                const placeholder = PlaceHolderImages.find(p => p.id === imgId);
+                const isVantSoldOut = liveData?.variantStatuses?.[idx] === 'Sold Out';
+                if (!placeholder) return null;
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => handleVariantChange(idx)}
+                    className={cn(
+                      "relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border-2 transition-all",
+                      versionIndex === idx ? "border-primary scale-105" : "border-transparent opacity-60 grayscale-[0.5]",
+                      isVantSoldOut && "grayscale opacity-30"
+                    )}
+                  >
+                    <Image src={placeholder.imageUrl} alt="" fill className="object-cover" />
+                    {isVantSoldOut && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                         <span className="text-[8px] font-black text-white uppercase italic">Sold Out</span>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -151,15 +188,20 @@ export default function ProductDetailPage() {
                           <thead className="bg-muted text-[10px] font-black uppercase tracking-widest">
                             <tr>
                               <th className="p-4">SIZE</th>
-                              <th className="p-4">SPEC 1</th>
-                              <th className="p-4">SPEC 2</th>
+                              <th className="p-4">LENGTH (IN)</th>
+                              <th className="p-4">WAIST/WIDTH (IN)</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y font-bold italic uppercase">
-                            <tr><td className="p-4">XS-XXXL</td><td className="p-4">Refer to</td><td className="p-4">Chart</td></tr>
+                            <tr><td className="p-4">XS</td><td className="p-4">12.5</td><td className="p-4">26-28</td></tr>
+                            <tr><td className="p-4">S</td><td className="p-4">13.5</td><td className="p-4">28-30</td></tr>
+                            <tr><td className="p-4">M</td><td className="p-4">14.5</td><td className="p-4">30-32</td></tr>
+                            <tr><td className="p-4">L</td><td className="p-4">15.5</td><td className="p-4">32-34</td></tr>
+                            <tr><td className="p-4">XL</td><td className="p-4">16.5</td><td className="p-4">34-36</td></tr>
+                            <tr><td className="p-4">XXL</td><td className="p-4">17.5</td><td className="p-4">36-38</td></tr>
+                            <tr><td className="p-4">XXXL</td><td className="p-4">18.5</td><td className="p-4">38-40</td></tr>
                           </tbody>
                         </table>
-                        <p className="p-4 text-xs font-medium italic text-muted-foreground">Detailed chart measurements available for this model.</p>
                       </div>
                     </DialogContent>
                   </Dialog>

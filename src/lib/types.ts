@@ -8,6 +8,7 @@ export type Product = {
   imageIds?: string[];
   category: string;
   status?: 'In Stock' | 'Sold Out';
+  variantStatuses?: Record<number, 'In Stock' | 'Sold Out'>; // Map of image index to status
   stockQuantity?: number;
   isDeleted?: boolean; // Logical deletion
 };

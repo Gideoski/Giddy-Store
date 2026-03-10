@@ -24,17 +24,12 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
   const [selectedIndex, setSelectedIndex] = useState(0);
   const db = useFirestore();
 
-  // Listen for live status and data updates for this specific product
   const productRef = useMemoFirebase(() => {
     if (!db || !product.id) return null;
     return doc(db, 'products', product.id);
   }, [db, product.id]);
 
   const { data: liveData } = useDoc(productRef);
-
-  // Merge live status with static data
-  const isSoldOut = (liveData?.status || product.status) === 'Sold Out';
-  const livePrice = liveData?.price || product.price;
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
@@ -60,39 +55,49 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
+  // Determine availability based on both global and variant status
+  const isVariantSoldOut = liveData?.variantStatuses?.[selectedIndex] === 'Sold Out';
+  const isGlobalSoldOut = (liveData?.status || product.status) === 'Sold Out';
+  const isCurrentSoldOut = isGlobalSoldOut || isVariantSoldOut;
+
   const hasMultipleImages = product.imageIds && product.imageIds.length > 1;
   const firstImageId = product.imageId || (product.imageIds && product.imageIds[0]) || '';
 
-  const renderImage = (imageId: string) => {
+  const renderImage = (imageId: string, idx: number) => {
     const placeholder = PlaceHolderImages.find(p => p.id === imageId);
     if (!placeholder) return null;
+    const isVantSoldOut = liveData?.variantStatuses?.[idx] === 'Sold Out';
+    
     return (
       <div className="relative aspect-square w-full flex-[0_0_100%]" key={imageId}>
         <Image
           src={placeholder.imageUrl}
           alt={product.name}
           fill
-          className={cn("object-cover", isSoldOut && "grayscale-[0.5]")}
+          className={cn(
+            "object-cover", 
+            (isGlobalSoldOut || isVantSoldOut) && "grayscale-[0.5]"
+          )}
           data-ai-hint={placeholder.imageHint}
         />
       </div>
     );
   };
 
-  // Determine displayed price based on variant, merging with live data if available
+  const livePrice = liveData?.price || product.price;
   const currentPrice = product.prices ? (product.prices[selectedIndex] || livePrice) : livePrice;
 
   return (
     <Link href={`/products/${product.id}?v=${selectedIndex}`}>
       <Card className={cn(
         "flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-xl bg-accent border-none rounded-none",
-        isSoldOut && "opacity-75"
+        isCurrentSoldOut && "opacity-75"
       )}>
         <CardHeader className="p-0 relative group">
           {hasMultipleImages ? (
             <div className="overflow-hidden" ref={emblaRef}>
               <div className="flex">
-                {product.imageIds?.map(renderImage)}
+                {product.imageIds?.map((imgId, idx) => renderImage(imgId, idx))}
               </div>
               <button
                 onClick={scrollPrev}
@@ -109,11 +114,11 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
             </div>
           ) : (
             <div className="relative aspect-square w-full">
-              {renderImage(firstImageId)}
+              {renderImage(firstImageId, 0)}
             </div>
           )}
           
-          {isSoldOut && (
+          {isCurrentSoldOut && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">
               <Badge variant="destructive" className="text-lg font-black italic uppercase scale-125 px-4 py-1">
                 Sold Out
@@ -133,7 +138,7 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
               <Button 
                 className="h-10 text-xs font-bold uppercase italic border-foreground text-foreground hover:bg-foreground hover:text-accent" 
                 variant="outline"
-                disabled={isSoldOut}
+                disabled={isCurrentSoldOut}
               >
                 <ShoppingCart className="mr-1 h-3 w-3" />
                 Add to Cart
@@ -141,7 +146,7 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
               <Button 
                 className="h-10 text-xs font-bold uppercase italic bg-foreground text-accent hover:bg-foreground/90" 
                 variant="default"
-                disabled={isSoldOut}
+                disabled={isCurrentSoldOut}
               >
                 <Zap className="mr-1 h-3 w-3 fill-current" />
                 Buy Now

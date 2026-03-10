@@ -10,7 +10,8 @@ import {
   Loader2,
   Ban,
   CheckCircle2,
-  Package
+  Package,
+  Layers
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,6 +47,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { Product } from '@/lib/types';
 import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
+import { cn } from '@/lib/utils';
 
 export default function AdminProductsPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -92,7 +94,7 @@ export default function AdminProductsPage() {
     });
   };
 
-  const handleToggleStatus = (id: string) => {
+  const handleToggleGlobalStatus = (id: string) => {
     const product = products.find(p => p.id === id);
     if (!product) return;
 
@@ -100,16 +102,39 @@ export default function AdminProductsPage() {
     const nextStatus = currentStatus === 'Sold Out' ? 'In Stock' : 'Sold Out';
     const productRef = doc(db, 'products', id);
     
-    // CRITICAL: Use setDocumentNonBlocking with merge instead of update 
-    // to handle documents that may not exist in Firestore yet.
     setDocumentNonBlocking(productRef, { 
       status: nextStatus,
       updatedAt: new Date().toISOString()
     }, { merge: true });
 
     toast({
-      title: "Status Updating",
-      description: `Setting ${product.name} to ${nextStatus}...`,
+      title: "Status Updated",
+      description: `${product.name} is now ${nextStatus}.`,
+    });
+  };
+
+  const handleToggleVariantStatus = (productId: string, variantIndex: number) => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+
+    const currentVariantStatuses = product.variantStatuses || {};
+    const currentStatus = currentVariantStatuses[variantIndex] || 'In Stock';
+    const nextStatus = currentStatus === 'Sold Out' ? 'In Stock' : 'Sold Out';
+    
+    const nextVariantStatuses = {
+      ...currentVariantStatuses,
+      [variantIndex]: nextStatus
+    };
+
+    const productRef = doc(db, 'products', productId);
+    setDocumentNonBlocking(productRef, { 
+      variantStatuses: nextVariantStatuses,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+
+    toast({
+      title: "Variant Status Updated",
+      description: `Variant ${variantIndex + 1} of ${product.name} is now ${nextStatus}.`,
     });
   };
 
@@ -161,7 +186,7 @@ export default function AdminProductsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black italic tracking-tighter uppercase text-foreground">Inventory</h1>
-          <p className="text-muted-foreground font-medium italic">Manage stock and pricing for BWS.</p>
+          <p className="text-muted-foreground font-medium italic">Manage stock for BWS variants.</p>
         </div>
         
         <div className="flex items-center gap-2">
@@ -224,38 +249,76 @@ export default function AdminProductsPage() {
           <Table>
             <TableHeader className="bg-muted/30">
               <TableRow>
-                <TableHead className="w-[80px] font-bold uppercase italic text-[10px]">Image</TableHead>
+                <TableHead className="w-[120px] font-bold uppercase italic text-[10px]">Images</TableHead>
                 <TableHead className="font-bold uppercase italic text-[10px]">Product</TableHead>
                 <TableHead className="font-bold uppercase italic text-[10px]">Category</TableHead>
                 <TableHead className="font-bold uppercase italic text-[10px]">Price</TableHead>
-                <TableHead className="font-bold uppercase italic text-[10px]">Status</TableHead>
+                <TableHead className="font-bold uppercase italic text-[10px]">Status (Per Variant)</TableHead>
                 <TableHead className="text-right font-bold uppercase italic text-[10px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredProducts.map((product) => {
-                const imageId = product.imageId || (product.imageIds && product.imageIds[0]);
-                const placeholder = PlaceHolderImages.find(p => p.id === imageId);
+                const imageIds = product.imageIds || (product.imageId ? [product.imageId] : []);
+                
                 return (
                   <TableRow key={product.id} className="transition-colors hover:bg-muted/10">
                     <TableCell>
-                      <div className="relative h-12 w-12 overflow-hidden rounded-md border-2 border-primary/10">
-                        {placeholder ? (
-                          <Image src={placeholder.imageUrl} alt={product.name} fill className="object-cover" />
-                        ) : (
-                          <div className="bg-muted flex h-full w-full items-center justify-center">
-                            <Package className="h-4 w-4 text-muted-foreground" />
-                          </div>
-                        )}
+                      <div className="flex -space-x-4 overflow-hidden py-2 hover:space-x-1 transition-all duration-300">
+                        {imageIds.map((imgId, idx) => {
+                          const placeholder = PlaceHolderImages.find(p => p.id === imgId);
+                          const isVantSoldOut = product.variantStatuses?.[idx] === 'Sold Out';
+                          return (
+                            <div 
+                              key={idx} 
+                              className={cn(
+                                "relative h-12 w-12 overflow-hidden rounded-md border-2 border-background bg-muted shadow-sm",
+                                isVantSoldOut && "grayscale opacity-50"
+                              )}
+                            >
+                              {placeholder ? (
+                                <Image src={placeholder.imageUrl} alt="" fill className="object-cover" />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center">
+                                  <Package className="h-4 w-4 text-muted-foreground" />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </TableCell>
                     <TableCell className="font-black italic uppercase tracking-tighter whitespace-pre-wrap">{product.name}</TableCell>
                     <TableCell className="font-bold uppercase text-xs italic text-muted-foreground">{product.category}</TableCell>
                     <TableCell className="font-black italic">₦{product.price.toLocaleString()}</TableCell>
                     <TableCell>
-                      <Badge variant={product.status === 'Sold Out' ? 'destructive' : 'secondary'} className="font-black italic uppercase text-[10px]">
-                        {product.status || 'In Stock'}
-                      </Badge>
+                      <div className="flex flex-col gap-1.5">
+                        {imageIds.length > 1 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {imageIds.map((_, idx) => {
+                              const vStatus = product.variantStatuses?.[idx] || 'In Stock';
+                              return (
+                                <Badge 
+                                  key={idx}
+                                  variant={vStatus === 'Sold Out' ? 'destructive' : 'secondary'}
+                                  className="cursor-pointer font-black italic uppercase text-[8px] px-1.5"
+                                  onClick={() => handleToggleVariantStatus(product.id, idx)}
+                                >
+                                  IMG {idx + 1}: {vStatus === 'Sold Out' ? 'OFF' : 'ON'}
+                                </Badge>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <Badge 
+                            variant={product.status === 'Sold Out' ? 'destructive' : 'secondary'} 
+                            className="font-black italic uppercase text-[10px] w-fit cursor-pointer"
+                            onClick={() => handleToggleGlobalStatus(product.id)}
+                          >
+                            {product.status || 'In Stock'}
+                          </Badge>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
@@ -268,13 +331,17 @@ export default function AdminProductsPage() {
                           <DropdownMenuItem className="gap-2 font-bold uppercase italic text-xs" onClick={() => handleEdit(product)}>
                             <Edit className="h-4 w-4" /> Edit Details
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2 font-bold uppercase italic text-xs" onClick={() => handleToggleStatus(product.id)}>
-                            {product.status === 'Sold Out' ? (
-                              <><CheckCircle2 className="h-4 w-4 text-green-500" /> Set In Stock</>
-                            ) : (
-                              <><Ban className="h-4 w-4 text-destructive" /> Mark Sold Out</>
-                            )}
-                          </DropdownMenuItem>
+                          
+                          {imageIds.length > 1 && (
+                            <DropdownMenuSeparator />
+                          )}
+                          
+                          {imageIds.length > 1 && imageIds.map((_, idx) => (
+                             <DropdownMenuItem key={idx} className="gap-2 font-bold uppercase italic text-xs" onClick={() => handleToggleVariantStatus(product.id, idx)}>
+                                <Layers className="h-4 w-4" /> Toggle IMG {idx + 1}
+                             </DropdownMenuItem>
+                          ))}
+
                           <DropdownMenuSeparator />
                           <DropdownMenuItem className="gap-2 text-destructive font-bold uppercase italic text-xs" onClick={() => handleDelete(product.id)}>
                             <Trash2 className="h-4 w-4" /> Delete Product
