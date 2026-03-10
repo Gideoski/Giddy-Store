@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Badge } from '@/badge';
+import { Badge } from '@/components/ui/badge';
 import { Loader2, MoreHorizontal, PackageSearch, Eye, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -43,7 +43,6 @@ export default function AdminOrdersPage() {
   const router = useRouter();
   const db = useFirestore();
 
-  // Make query conditional on isAdmin and db to prevent permission errors
   const ordersQuery = useMemoFirebase(() => {
     if (!db || !isAdmin) return null;
     return query(collection(db, 'orders'), orderBy('orderDate', 'desc'));
@@ -125,7 +124,7 @@ export default function AdminOrdersPage() {
                 <TableCell>
                   <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                 </TableCell>
-                <TableCell className="text-right">₦{totalAmount.toFixed(2)}</TableCell>
+                <TableCell className="text-right">₦{totalAmount.toLocaleString()}</TableCell>
                 <TableCell className="text-right space-x-2">
                    <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.id, order.userId || 'guest')}>
                         <Eye className="mr-2 h-4 w-4" />
