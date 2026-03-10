@@ -24,34 +24,27 @@ function VerifyPaymentContent() {
     const trxref = searchParams.get('trxref');
     const existingOrderId = searchParams.get('orderId');
 
-    const verifyOnServer = async (ref: string, dummyData?: any) => {
+    const verifyOnServer = async (ref: string) => {
       try {
         const response = await fetch('/api/verify-payment', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(dummyData ? { reference: ref, isDummy: true, checkoutData: dummyData } : { reference: ref }),
+          body: JSON.stringify({ reference: ref }),
         });
 
         const result = await response.json();
 
         if (response.ok && result.success) {
-          // Save to Firestore Client Side (since API handles Paystack verification logic)
-          // The API returns the metadata needed if we were doing Paystack verification
-          // For dummy flow, we have the checkoutData already
-          
           const newOrderId = result.orderId;
-          const orderData = result.orderData || (dummyData ? {
-             userId: dummyData.userId || 'guest',
-             items: dummyData.cartItems,
-             deliveryAddress: `${dummyData.deliveryInfo.address}, ${dummyData.deliveryInfo.city}, ${dummyData.deliveryInfo.state}`,
-             totalAmount: dummyData.total,
-             paymentReference: ref,
-             status: 'Processing',
-             orderDate: serverTimestamp(),
-          } : null);
+          const orderData = result.orderData;
 
           if (orderData) {
-            await setDoc(doc(db, 'orders', newOrderId), orderData);
+            // Use serverTimestamp for accuracy
+            const finalOrderData = {
+              ...orderData,
+              orderDate: serverTimestamp(),
+            };
+            await setDoc(doc(db, 'orders', newOrderId), finalOrderData);
           }
 
           setStatus('success');
@@ -72,7 +65,7 @@ function VerifyPaymentContent() {
     };
 
     if (existingOrderId) {
-      // This path is used when the dummy order was already created by the API call in checkout/page.tsx
+      // Dummy flow handles saving in checkout/page.tsx
       setStatus('success');
       setMessage('Your order has been placed successfully!');
       setOrderId(existingOrderId);

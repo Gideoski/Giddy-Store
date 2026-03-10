@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Search, Package, MapPin, Calendar, CheckCircle2, Loader2, ArrowLeft, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
@@ -26,7 +25,13 @@ export default function TrackOrderPage() {
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanId = orderId.trim().toUpperCase();
+    let cleanId = orderId.trim().toUpperCase();
+    
+    // Auto-prepend BWS- if user just entered the 6 digits
+    if (/^\d{6}$/.test(cleanId)) {
+      cleanId = `BWS-${cleanId}`;
+    }
+
     if (!cleanId) return;
 
     setIsLoading(true);
@@ -35,7 +40,7 @@ export default function TrackOrderPage() {
 
     try {
       if (!/^BWS-\d{6}$/.test(cleanId)) {
-        throw new Error('Invalid Order ID format. Must be BWS-XXXXXX.');
+        throw new Error('Invalid format. Must be BWS-XXXXXX or 6 digits.');
       }
 
       const orderRef = doc(db, 'orders', cleanId);
@@ -48,7 +53,7 @@ export default function TrackOrderPage() {
           status: data.status || 'Processing',
           date: data.orderDate?.toDate ? data.orderDate.toDate().toLocaleDateString() : new Date(data.orderDate).toLocaleDateString(),
           address: data.deliveryAddress || 'Address on file',
-          items: data.totalAmount || 0
+          amount: data.totalAmount || 0
         });
       } else {
         setError('Order not found. Please check your ID and try again.');
@@ -82,7 +87,7 @@ export default function TrackOrderPage() {
         <CardHeader>
           <CardTitle className="text-xl font-bold uppercase italic">Find Your Drip</CardTitle>
           <CardDescription>
-            Enter the 6-digit Order ID (e.g., BWS-123456)
+            Enter the 6-digit Order ID (e.g., BWS-123456 or just 123456)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -127,7 +132,7 @@ export default function TrackOrderPage() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="py-12">
+            <CardContent className="py-12 px-4 sm:px-12">
               <div className="relative flex justify-between">
                 <div className="absolute left-0 top-5 h-0.5 w-full bg-border" />
                 <div 
@@ -153,7 +158,7 @@ export default function TrackOrderPage() {
                           {isActive ? <CheckCircle2 className="h-5 w-5" /> : <Package className="h-5 w-5" />}
                         </div>
                         <p className={cn(
-                          'mt-2 text-[10px] font-black uppercase tracking-tight italic',
+                          'mt-2 text-[10px] font-black uppercase tracking-tight italic text-center',
                           isActive ? 'text-foreground' : 'text-muted-foreground'
                         )}>
                           {step}

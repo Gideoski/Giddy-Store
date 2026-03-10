@@ -11,6 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Loader2, ArrowLeft } from 'lucide-react';
+import { useFirestore } from '@/firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 const SHIPPING_FEE = 6000;
 
@@ -21,6 +23,7 @@ const hasPaystackKey =
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
   const { user } = useAuth();
+  const db = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   
@@ -130,8 +133,19 @@ export default function CheckoutPage() {
         const result = await response.json();
         
         if (response.ok && result.success) {
+            // CRITICAL: Save the order to Firestore on the client side
+            const { orderId, orderData } = result;
+            
+            // Ensure date is a serverTimestamp
+            const finalOrderData = {
+              ...orderData,
+              orderDate: serverTimestamp(),
+            };
+
+            await setDoc(doc(db, 'orders', orderId), finalOrderData);
+
             clearCart();
-            router.push(`/verify-payment?orderId=${result.orderId}&status=success`);
+            router.push(`/verify-payment?orderId=${orderId}&status=success`);
         } else {
             throw new Error(result.error || 'Failed to create dummy order.');
         }
