@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, ReactNode, useMemo } from 'react';
+import React, { createContext, useContext, ReactNode, useMemo, useEffect } from 'react';
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
@@ -30,6 +30,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const ensureUserProfile = async (authUser: User) => {
     if (!db) return;
+    
+    // 1. Ensure standard user profile
     const userRef = doc(db, 'users', authUser.uid);
     const userSnap = await getDoc(userRef);
 
@@ -42,14 +44,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       }, { merge: true });
-    } else {
-      // Refresh updatedAt and ensure email matches
-      await setDoc(userRef, {
-        email: authUser.email,
-        updatedAt: new Date().toISOString(),
-      }, { merge: true });
+    }
+
+    // 2. BOOTSTRAP ADMIN: If this is the owner, ensure they are in the admins collection
+    const ownerEmail = 'gideonjackbara@gmail.com';
+    if (authUser.email?.toLowerCase() === ownerEmail.toLowerCase()) {
+      const adminRef = doc(db, 'admins', authUser.uid);
+      const adminSnap = await getDoc(adminRef);
+      if (!adminSnap.exists()) {
+        await setDoc(adminRef, {
+          email: authUser.email,
+          role: 'owner',
+          bootstrappedAt: new Date().toISOString()
+        });
+      }
     }
   };
+
+  // Run profile check whenever user state changes to logged in
+  useEffect(() => {
+    if (user) {
+      ensureUserProfile(user);
+    }
+  }, [user]);
 
   const login = async (email: string, password: string): Promise<void> => {
     const cred: UserCredential = await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
@@ -80,7 +97,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     signup,
     logout,
     resetPassword
-  }), [user, isUserLoading, auth]);
+  }), [user, isUserLoading]);
 
   return (
     <AuthContext.Provider value={value}>

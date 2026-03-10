@@ -25,8 +25,8 @@ service cloud.firestore {
     match /users/{userId} {
       allow get, list: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) || isAdmin();
-      allow update: if (isOwner(userId) || isAdmin()) && (request.resource.data.id == userId);
-      allow delete: if (isOwner(userId) || isAdmin());
+      allow update: if (isOwner(userId) || isAdmin());
+      allow delete: if isAdmin();
     }
 
     match /products/{productId} {
@@ -34,8 +34,18 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /collections/{collectionId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /orders/{orderId} {
-      allow get: if true; 
+      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid) || (orderId.size() > 0 && !isSignedIn()); 
       allow list: if isAdmin() || (isSignedIn() && request.query.limit <= 100);
       allow create: if true;
       allow update: if isAdmin();
@@ -48,9 +58,16 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    match /storeConfiguration/default {
+    match /storeConfiguration/{configId} {
       allow get: if true;
       allow write: if isAdmin();
+    }
+    
+    // Allow any user reviews to be read, and authors to manage their own
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
     }
   }
 }

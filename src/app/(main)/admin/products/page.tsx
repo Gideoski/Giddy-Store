@@ -7,7 +7,6 @@ import {
   MoreHorizontal, 
   Edit, 
   Trash2, 
-  Filter,
   Loader2,
   Ban,
   CheckCircle2,
@@ -56,7 +55,7 @@ export default function AdminProductsPage() {
   const { toast } = useToast();
   const db = useFirestore();
 
-  // Fetch live products from Firestore to merge with static data
+  // Fetch live products from Firestore
   const productsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, 'products');
@@ -68,7 +67,6 @@ export default function AdminProductsPage() {
   const products = useMemo(() => {
     const merged = [...initialProducts];
     
-    // Update existing products with live data or add new ones
     liveProducts?.forEach(live => {
       const index = merged.findIndex(p => p.id === live.id);
       if (index !== -1) {
@@ -78,21 +76,20 @@ export default function AdminProductsPage() {
       }
     });
 
-    return merged.filter(p => !p.isDeleted); // Filter out logically deleted products
+    return merged.filter(p => !p.isDeleted);
   }, [liveProducts]);
 
   const filteredProducts = products.filter(p => 
     p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.category.toLowerCase().includes(searchTerm.toLowerCase())
+    (p.category && p.category.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   const handleDelete = (id: string) => {
     const productRef = doc(db, 'products', id);
-    // Logically delete or physically delete
     deleteDocumentNonBlocking(productRef);
     toast({
       title: "Product Removed",
-      description: "The product has been removed from your inventory.",
+      description: "Item deletion requested.",
       variant: "destructive"
     });
   };
@@ -101,14 +98,15 @@ export default function AdminProductsPage() {
     const product = products.find(p => p.id === id);
     if (!product) return;
 
-    const nextStatus = product.status === 'Sold Out' ? 'In Stock' : 'Sold Out';
+    const currentStatus = product.status || 'In Stock';
+    const nextStatus = currentStatus === 'Sold Out' ? 'In Stock' : 'Sold Out';
     const productRef = doc(db, 'products', id);
     
     updateDocumentNonBlocking(productRef, { status: nextStatus });
 
     toast({
-      title: "Status Updated",
-      description: `${product.name} is now ${nextStatus}.`,
+      title: "Status Updating",
+      description: `Setting ${product.name} to ${nextStatus}...`,
     });
   };
 
@@ -148,7 +146,7 @@ export default function AdminProductsPage() {
     setTimeout(() => {
       toast({
         title: editingProduct ? "Product Updated" : "Product Added",
-        description: `${name} has been saved successfully.`,
+        description: "Your inventory is being synchronized.",
       });
       setIsSubmitting(false);
       setIsDialogOpen(false);
@@ -175,55 +173,26 @@ export default function AdminProductsPage() {
                   <DialogTitle className="font-black italic uppercase tracking-tighter text-2xl">
                     {editingProduct ? 'Edit Product' : 'New Product'}
                   </DialogTitle>
-                  <DialogDescription className="italic font-medium">
-                    {editingProduct ? 'Update details for this item.' : 'Enter details for the new drop.'}
-                  </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
                     <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Product Name</Label>
-                    <Input 
-                      id="name" 
-                      name="name" 
-                      placeholder="BWS ITEM NAME" 
-                      required 
-                      defaultValue={editingProduct?.name || ''} 
-                      className="font-bold uppercase italic"
-                    />
+                    <Input id="name" name="name" required defaultValue={editingProduct?.name || ''} className="font-bold uppercase italic"/>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
                       <Label htmlFor="price" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Price (₦)</Label>
-                      <Input 
-                        id="price" 
-                        name="price" 
-                        type="number" 
-                        placeholder="25000" 
-                        required 
-                        defaultValue={editingProduct?.price || ''}
-                        className="font-bold italic"
-                      />
+                      <Input id="price" name="price" type="number" required defaultValue={editingProduct?.price || ''} className="font-bold italic"/>
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="category" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Category</Label>
-                      <Input 
-                        id="category" 
-                        name="category" 
-                        placeholder="Tops / Bottoms" 
-                        required 
-                        defaultValue={editingProduct?.category || ''}
-                        className="font-bold uppercase italic"
-                      />
+                      <Input id="category" name="category" required defaultValue={editingProduct?.category || ''} className="font-bold uppercase italic"/>
                     </div>
                   </div>
                 </div>
                 <DialogFooter>
                   <Button type="submit" disabled={isSubmitting} className="w-full font-black italic uppercase">
-                    {isSubmitting ? (
-                      <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</>
-                    ) : (
-                      editingProduct ? 'Update Product' : 'Add Product'
-                    )}
+                    {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save Changes'}
                   </Button>
                 </DialogFooter>
               </form>
@@ -232,16 +201,14 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Search catalog..." 
-            className="pl-10 font-bold italic"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
+      <div className="relative">
+        <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+        <Input 
+          placeholder="Search catalog..." 
+          className="pl-10 font-bold italic"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
       </div>
 
       <div className="rounded-xl border-none shadow-xl bg-card overflow-hidden">
@@ -271,12 +238,7 @@ export default function AdminProductsPage() {
                     <TableCell>
                       <div className="relative h-12 w-12 overflow-hidden rounded-md border-2 border-primary/10">
                         {placeholder ? (
-                          <Image 
-                            src={placeholder.imageUrl} 
-                            alt={product.name} 
-                            fill 
-                            className="object-cover"
-                          />
+                          <Image src={placeholder.imageUrl} alt={product.name} fill className="object-cover" />
                         ) : (
                           <div className="bg-muted flex h-full w-full items-center justify-center">
                             <Package className="h-4 w-4 text-muted-foreground" />
@@ -303,10 +265,7 @@ export default function AdminProductsPage() {
                           <DropdownMenuItem className="gap-2 font-bold uppercase italic text-xs" onClick={() => handleEdit(product)}>
                             <Edit className="h-4 w-4" /> Edit Details
                           </DropdownMenuItem>
-                          <DropdownMenuItem 
-                            className="gap-2 font-bold uppercase italic text-xs" 
-                            onClick={() => handleToggleStatus(product.id)}
-                          >
+                          <DropdownMenuItem className="gap-2 font-bold uppercase italic text-xs" onClick={() => handleToggleStatus(product.id)}>
                             {product.status === 'Sold Out' ? (
                               <><CheckCircle2 className="h-4 w-4 text-green-500" /> Set In Stock</>
                             ) : (
@@ -329,7 +288,6 @@ export default function AdminProductsPage() {
           <div className="flex flex-col items-center justify-center p-20 text-center">
             <Package className="h-16 w-16 text-muted-foreground opacity-20 mb-4" />
             <h3 className="text-xl font-black italic uppercase tracking-tighter">Empty Catalog</h3>
-            <p className="text-sm text-muted-foreground italic font-medium">No products match your search or filters.</p>
           </div>
         )}
       </div>
