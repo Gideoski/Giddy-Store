@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -18,8 +19,7 @@ const SHIPPING_FEE = 6000;
 
 const hasPaystackKey = 
   process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY && 
-  process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'pk_test_your_public_key_here' &&
-  process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY !== 'your_paystack_public_key_here';
+  !process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY.includes('your_public_key_here');
 
 export default function CheckoutPage() {
   const { cartItems, getCartTotal, clearCart } = useCart();
@@ -204,7 +204,7 @@ export default function CheckoutPage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="address" className="text-[10px] font-bold uppercase tracking-widest">Street Address</Label>
-              <Input id="address" placeholder="House number, street name, and area" required value={address} onChange={(e) => setAddress(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
+              <Input id="address" placeholder="Enter your full street address" required value={address} onChange={(e) => setAddress(e.target.value)} disabled={isSubmitting} className="font-medium italic"/>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
@@ -225,11 +225,11 @@ export default function CheckoutPage() {
               <CardTitle className="text-xl font-bold uppercase italic">Order Summary</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4">
-              {cartItems.map(item => {
+              {cartItems.map((item, idx) => {
                 const itemPrice = item.overridePrice !== undefined ? item.overridePrice : item.product.price;
                 const itemTotal = itemPrice * (item.quantity || 0);
                 return (
-                  <div key={`${item.product.id}-${item.size}`} className="flex justify-between text-sm">
+                  <div key={`${item.product.id}-${item.size}-${idx}`} className="flex justify-between text-sm">
                     <span className="font-bold italic uppercase tracking-tight">{item.product.name} {item.size ? `(${item.size})` : ''} x {item.quantity}</span>
                     <span className="font-black">₦{itemTotal.toLocaleString()}</span>
                   </div>
@@ -253,9 +253,12 @@ export default function CheckoutPage() {
                    )}
                  </Button>
               ) : (
-                <Button onClick={handleDummyPayment} className="w-full h-14 text-lg font-black uppercase italic" disabled={isSubmitting}>
-                  {isSubmitting ? 'Placing Order...' : `Complete Order (Demo)`}
-                </Button>
+                <div className="w-full space-y-2">
+                  <Button onClick={handleDummyPayment} className="w-full h-14 text-lg font-black uppercase italic" disabled={isSubmitting}>
+                    {isSubmitting ? 'Placing Order...' : `Complete Order (Demo)`}
+                  </Button>
+                  <p className="text-[10px] text-center text-muted-foreground italic">Paystack keys not detected. Running in Demo mode.</p>
+                </div>
               )}
             </CardFooter>
           </Card>
