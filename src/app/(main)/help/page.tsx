@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Mail, Clock, MessageSquare, Loader2 } from 'lucide-react';
+import { ArrowLeft, Mail, Clock, MessageSquare, Loader2, Instagram } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -18,6 +18,7 @@ export default function HelpPage() {
 
   const { data: config, isLoading } = useDoc(configRef);
   const supportEmail = config?.supportEmail || "support@bornwithswaggg.com";
+  const instagramUrl = "https://www.instagram.com/bws.clothing_?igsh=cXE3d2F2aDhmemQw";
 
   return (
     <div className="container mx-auto max-w-2xl py-8">
@@ -71,14 +72,19 @@ export default function HelpPage() {
                   <p className="text-xs text-muted-foreground">We strive to answer all inquiries as quickly as possible.</p>
                 </div>
 
-                <div className="p-4 rounded-xl border bg-muted/5 space-y-2">
+                <a 
+                  href={instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-4 rounded-xl border bg-muted/5 space-y-2 hover:bg-muted/10 transition-colors block"
+                >
                   <div className="flex items-center gap-2 text-primary">
-                    <MessageSquare className="h-4 w-4" />
+                    <Instagram className="h-4 w-4" />
                     <span className="text-[10px] font-black uppercase tracking-widest">Social Support</span>
                   </div>
                   <p className="text-sm font-bold italic uppercase">Instagram DM</p>
-                  <p className="text-xs text-muted-foreground">Follow us @bornwithswaggg for updates and quick chats.</p>
-                </div>
+                  <p className="text-xs text-muted-foreground underline">Follow us @bws.clothing_ for updates.</p>
+                </a>
               </div>
 
               <div className="pt-4">
