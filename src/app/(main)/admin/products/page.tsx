@@ -11,7 +11,8 @@ import {
   Package,
   Layers,
   CheckCircle2,
-  XCircle
+  XCircle,
+  AlertTriangle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,6 +38,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { products as initialProducts } from '@/lib/products';
@@ -56,6 +67,7 @@ export default function AdminProductsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const { toast } = useToast();
   const db = useFirestore();
 
@@ -86,14 +98,19 @@ export default function AdminProductsPage() {
     (p.category && p.category.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  const handleDelete = (id: string) => {
-    const productRef = doc(db, 'products', id);
+  const handleDelete = () => {
+    if (!productToDelete) return;
+    
+    const productRef = doc(db, 'products', productToDelete.id);
     deleteDocumentNonBlocking(productRef);
+    
     toast({
       title: "Product Removed",
-      description: "Item deletion requested.",
+      description: "Item has been successfully deleted from the catalog.",
       variant: "destructive"
     });
+    
+    setProductToDelete(null);
   };
 
   const handleToggleGlobalStatus = (id: string) => {
@@ -378,7 +395,10 @@ export default function AdminProductsPage() {
                           )}
 
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem className="gap-2 text-destructive font-bold uppercase italic text-xs" onClick={() => handleDelete(product.id)}>
+                          <DropdownMenuItem 
+                            className="gap-2 text-destructive font-bold uppercase italic text-xs cursor-pointer" 
+                            onClick={() => setProductToDelete(product)}
+                          >
                             <Trash2 className="h-4 w-4" /> Delete Product
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -396,6 +416,30 @@ export default function AdminProductsPage() {
           </div>
         )}
       </div>
+
+      <AlertDialog open={!!productToDelete} onOpenChange={(open) => !open && setProductToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <div className="flex items-center gap-3 text-destructive mb-2">
+              <AlertTriangle className="h-6 w-6" />
+              <AlertDialogTitle className="font-black italic uppercase tracking-tighter text-2xl">Confirm Deletion</AlertDialogTitle>
+            </div>
+            <AlertDialogDescription className="font-medium">
+              Are you sure you want to delete <span className="font-bold italic uppercase">"{productToDelete?.name}"</span>? 
+              This action cannot be undone and the item will be permanently removed from the catalog.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="font-bold uppercase italic">Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDelete}
+              className="bg-destructive hover:bg-destructive/90 font-bold uppercase italic"
+            >
+              Delete Permanently
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
