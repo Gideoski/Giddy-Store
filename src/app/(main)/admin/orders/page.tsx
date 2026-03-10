@@ -63,8 +63,8 @@ export default function AdminOrdersPage() {
     const orderRef = doc(db, 'orders', orderId);
     deleteDocumentNonBlocking(orderRef);
     toast({
-        title: 'Order Deleted',
-        description: `Order ${orderId} has been permanently removed.`,
+        title: 'Order Removed',
+        description: `The order record has been permanently removed.`,
         variant: "destructive"
     });
   };
@@ -87,7 +87,7 @@ export default function AdminOrdersPage() {
         <PackageSearch className="mx-auto h-12 w-12 text-muted-foreground" />
         <h3 className="mt-4 text-xl font-semibold">No Orders Found</h3>
         <p className="mb-4 mt-2 text-sm text-muted-foreground">
-          There are currently no orders in the database.
+          There are currently no orders in the system.
         </p>
       </div>
     )
@@ -96,9 +96,9 @@ export default function AdminOrdersPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>All User Orders</CardTitle>
+        <CardTitle>All Store Orders</CardTitle>
         <CardDescription>
-          View and manage all real-time orders.
+          View and manage customer transactions.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -152,15 +152,15 @@ export default function AdminOrdersPage() {
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogTitle>Confirm Removal</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This action will permanently remove this order. This cannot be undone.
+                                This will permanently remove this order record. This action cannot be undone.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Cancel</AlertDialogCancel>
                               <AlertDialogAction onClick={() => deleteOrder(order.id)} className="bg-destructive hover:bg-destructive/90">
-                                Delete Permanently
+                                Confirm Removal
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
