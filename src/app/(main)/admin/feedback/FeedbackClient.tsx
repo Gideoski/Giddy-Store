@@ -122,8 +122,7 @@ export default function FeedbackClient() {
           </div>
         )}
 
-        {/* Controlled AlertDialog outside the loop to prevent UI freezing */}
-        <AlertDialog open={!!feedbackToDelete} onOpenChange={(open) => !open && setFeedbackToDelete(null)}>
+        <AlertDialog open={!!feedbackToDelete} onOpenChange={(open) => { if (!open) setFeedbackToDelete(null); }}>
           <AlertDialogContent>
             <AlertDialogHeader>
               <div className="flex items-center gap-3 text-destructive mb-2">

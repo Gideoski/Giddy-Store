@@ -160,7 +160,10 @@ export default function AdminOrdersPage() {
                         <DropdownMenuSeparator />
                         <DropdownMenuItem 
                           className="font-bold uppercase text-[10px] cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10" 
-                          onClick={() => setOrderToDelete(order)}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            setOrderToDelete(order);
+                          }}
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
                           Delete Order
@@ -175,8 +178,7 @@ export default function AdminOrdersPage() {
         </CardContent>
       </Card>
 
-      {/* Controlled AlertDialog outside the loop to prevent UI freezing */}
-      <AlertDialog open={!!orderToDelete} onOpenChange={(open) => !open && setOrderToDelete(null)}>
+      <AlertDialog open={!!orderToDelete} onOpenChange={(open) => { if (!open) setOrderToDelete(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <div className="flex items-center gap-3 text-destructive mb-2">

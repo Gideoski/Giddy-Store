@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -59,7 +60,6 @@ import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking } 
 import { collection, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 
-// Multi-variant items where status is per-image
 const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
 
 export default function AdminProductsPage() {
@@ -78,7 +78,6 @@ export default function AdminProductsPage() {
 
   const { data: liveProducts, isLoading } = useCollection(productsQuery);
 
-  // Merge hardcoded products with live Firestore overrides
   const products = useMemo(() => {
     const merged = [...initialProducts];
     
@@ -91,7 +90,6 @@ export default function AdminProductsPage() {
       }
     });
 
-    // CRITICAL: Filter out products that have the isDeleted flag set in Firestore
     return merged.filter(p => !p.isDeleted);
   }, [liveProducts]);
 
@@ -104,9 +102,6 @@ export default function AdminProductsPage() {
     if (!productToDelete) return;
     
     const productRef = doc(db, 'products', productToDelete.id);
-    
-    // We use setDoc with isDeleted: true instead of deleteDoc 
-    // to ensure hardcoded initialProducts can be effectively "hidden"
     setDocumentNonBlocking(productRef, { 
       isDeleted: true,
       updatedAt: new Date().toISOString()
@@ -153,7 +148,6 @@ export default function AdminProductsPage() {
       [variantIndex]: nextStatus
     };
 
-    // Special grouping for BWS TEES: IMG 3 and IMG 4 are the same item
     if (productId === 'prod_tees_group' && (variantIndex === 2 || variantIndex === 3)) {
       nextVariantStatuses[2] = nextStatus;
       nextVariantStatuses[3] = nextStatus;
@@ -200,7 +194,7 @@ export default function AdminProductsPage() {
       category,
       updatedAt: new Date().toISOString(),
       status: editingProduct?.status || 'In Stock',
-      isDeleted: false // Reset deletion flag if editing/adding
+      isDeleted: false
     };
 
     setDocumentNonBlocking(productRef, productData, { merge: true });
@@ -334,7 +328,6 @@ export default function AdminProductsPage() {
                         {isMultiVariant ? (
                           <div className="flex flex-wrap gap-1">
                             {imageIds.map((_, idx) => {
-                              // For BWS TEES, IMG 3 and 4 share one status
                               if (product.id === 'prod_tees_group' && idx === 3) return null;
 
                               const vStatus = product.variantStatuses?.[idx] || 'In Stock';
@@ -381,7 +374,6 @@ export default function AdminProductsPage() {
 
                           {isMultiVariant ? (
                             imageIds.map((_, idx) => {
-                              // Sync last two images for BWS TEES
                               if (product.id === 'prod_tees_group' && idx === 3) return null;
 
                               const vStatus = product.variantStatuses?.[idx] || 'In Stock';
@@ -406,7 +398,10 @@ export default function AdminProductsPage() {
                           <DropdownMenuSeparator />
                           <DropdownMenuItem 
                             className="gap-2 text-destructive font-bold uppercase italic text-xs cursor-pointer" 
-                            onClick={() => setProductToDelete(product)}
+                            onSelect={(e) => {
+                              e.preventDefault();
+                              setProductToDelete(product);
+                            }}
                           >
                             <Trash2 className="h-4 w-4" /> Delete Product
                           </DropdownMenuItem>
@@ -426,7 +421,7 @@ export default function AdminProductsPage() {
         )}
       </div>
 
-      <AlertDialog open={!!productToDelete} onOpenChange={(open) => !open && setProductToDelete(null)}>
+      <AlertDialog open={!!productToDelete} onOpenChange={(open) => { if (!open) setProductToDelete(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <div className="flex items-center gap-3 text-destructive mb-2">
