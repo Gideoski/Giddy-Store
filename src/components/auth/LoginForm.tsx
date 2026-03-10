@@ -29,10 +29,8 @@ export function LoginForm() {
     setError('');
     setIsSubmitting(true);
     
-    const cleanEmail = email.trim();
-    
     try {
-      await login(cleanEmail, password);
+      await login(email, password);
       toast({
         title: 'Login Successful',
         description: "Welcome back to BORNWITHSWAGGG.",
@@ -46,10 +44,10 @@ export function LoginForm() {
         err.code === 'auth/wrong-password';
       
       const message = isInvalid 
-        ? 'Invalid email or password. Please check your credentials.' 
+        ? "Invalid email or password. If you haven't created an account for this specific project yet, please use the 'Sign up' link below." 
         : (err.code === 'auth/too-many-requests' 
             ? 'Too many attempts. Please try again later.' 
-            : 'An unexpected error occurred.');
+            : 'An unexpected error occurred. Please try again.');
       
       setError(message);
       toast({

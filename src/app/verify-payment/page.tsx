@@ -1,9 +1,11 @@
+'use client';
+
 /**
- * DELETE THIS FILE MANUALLY
- * This file causes a conflict with src/app/(main)/verify-payment/page.tsx.
- * Next.js does not allow two 'page.tsx' files to resolve to the same route.
- * Please delete this file from your file system to resolve the build error.
+ * This route handler has been consolidated into src/app/(main)/verify-payment/page.tsx
+ * to maintain consistent layouts and resolve Next.js parallel route conflicts.
+ * 
+ * TO FULLY RESOLVE THE BUILD ERROR: Please manually delete this file.
  */
-export default function ConflictResolution() {
+export default function ConflictResolutionPage() {
   return null;
 }

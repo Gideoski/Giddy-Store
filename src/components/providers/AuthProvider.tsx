@@ -8,7 +8,7 @@ import {
   sendPasswordResetEmail,
   User
 } from 'firebase/auth';
-import { useAuth as useFirebaseAuth } from '@/firebase';
+import { useAuth as useFirebaseAuth, useUser } from '@/firebase';
 
 interface AuthContextType {
   user: User | null;
@@ -23,17 +23,15 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const auth = useFirebaseAuth();
-  // We use the auth state already managed by the FirebaseProvider
-  const { user, isUserLoading: isLoading } = { user: auth.currentUser, isUserLoading: false }; 
-  // Actually, we should get the user from the hook to stay reactive
-  const { user: reactiveUser, isUserLoading: reactiveLoading } = useFirebaseAuthUser();
+  const { user, isUserLoading } = useUser();
 
   const login = async (email: string, password: string): Promise<void> => {
-    await signInWithEmailAndPassword(auth, email.trim(), password);
+    // Standardize input to prevent whitespace errors
+    await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
   };
 
   const signup = async (email: string, password: string): Promise<void> => {
-    await createUserWithEmailAndPassword(auth, email.trim(), password);
+    await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
   };
   
   const logout = async (): Promise<void> => {
@@ -41,17 +39,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const resetPassword = async (email: string): Promise<void> => {
-    await sendPasswordResetEmail(auth, email.trim());
+    await sendPasswordResetEmail(auth, email.trim().toLowerCase());
   };
 
   const value = useMemo(() => ({
-    user: reactiveUser,
-    isLoading: reactiveLoading,
+    user,
+    isLoading: isUserLoading,
     login,
     signup,
     logout,
     resetPassword
-  }), [reactiveUser, reactiveLoading, auth]);
+  }), [user, isUserLoading, auth]);
 
   return (
     <AuthContext.Provider value={value}>
@@ -59,12 +57,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     </AuthContext.Provider>
   );
 };
-
-// Helper hook to access reactive user state from FirebaseProvider
-function useFirebaseAuthUser() {
-  const { user, isUserLoading } = useFirebaseAuth();
-  return { user, isUserLoading };
-}
 
 export const useAuth = () => {
   const context = useContext(AuthContext);

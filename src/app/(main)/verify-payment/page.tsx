@@ -9,6 +9,10 @@ import Link from 'next/link';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 
+/**
+ * Centered verification logic within the (main) layout group.
+ * This ensures the success screen has consistent branding and access to Firebase.
+ */
 function VerifyPaymentContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -38,10 +42,11 @@ function VerifyPaymentContent() {
           const newOrderId = result.orderId;
           const orderData = result.orderData;
 
-          if (orderData) {
+          if (orderData && db) {
             // Ensure we save the order to Firestore correctly
             const finalOrderData = {
               ...orderData,
+              id: newOrderId,
               orderDate: serverTimestamp(),
             };
             await setDoc(doc(db, 'orders', newOrderId), finalOrderData);
@@ -128,6 +133,11 @@ function VerifyPaymentContent() {
                   Track Drip <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
+              <Link href="/home" className="w-full">
+                <Button variant="ghost" className="w-full font-bold uppercase italic">
+                  Continue Shopping
+                </Button>
+              </Link>
             </div>
           </div>
         )}
@@ -152,7 +162,7 @@ function VerifyPaymentContent() {
 export default function VerifyPaymentPage() {
     return (
         <Suspense fallback={
-          <div className="flex min-h-screen items-center justify-center">
+          <div className="flex min-h-screen items-center justify-center bg-background">
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
           </div>
         }>
