@@ -50,7 +50,6 @@ export default function AdminDashboardOverview() {
     const totalOrdersCount = allOrders?.length || 0;
     const totalProducts = products.length;
 
-    // In a real app, you'd calculate unique user IDs from orders for customer count
     const uniqueCustomers = new Set(allOrders?.map(o => o.userId).filter(Boolean)).size || 0;
 
     return [
@@ -83,7 +82,7 @@ export default function AdminDashboardOverview() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-black italic tracking-tighter text-foreground uppercase">
-            Dashboard Overview
+            Dashboard
           </h1>
           <p className="text-muted-foreground">Real-time store metrics.</p>
         </div>
