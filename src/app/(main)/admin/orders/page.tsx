@@ -38,13 +38,18 @@ const getStatusVariant = (status: OrderStatus) => {
 };
 
 export default function AdminOrdersPage() {
-  const { isAdmin } = useAdmin();
+  const { isAdmin, isLoading: isAdminLoading } = useAdmin();
   const { toast } = useToast();
   const router = useRouter();
   const db = useFirestore();
 
-  const ordersQuery = useMemoFirebase(() => query(collection(db, 'orders'), orderBy('orderDate', 'desc')), [db]);
-  const { data: allOrders, isLoading } = useCollection(ordersQuery);
+  // Make query conditional on isAdmin to prevent permission errors
+  const ordersQuery = useMemoFirebase(() => {
+    if (!db || !isAdmin) return null;
+    return query(collection(db, 'orders'), orderBy('orderDate', 'desc'));
+  }, [db, isAdmin]);
+  
+  const { data: allOrders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
 
   const updateOrderStatus = (orderId: string, status: OrderStatus) => {
     const orderRef = doc(db, 'orders', orderId);
@@ -69,7 +74,7 @@ export default function AdminOrdersPage() {
     router.push(`/admin/orders/${orderId}?userId=${userId}`);
   };
 
-  if (isLoading) {
+  if (isAdminLoading || isOrdersLoading) {
     return (
       <div className="flex min-h-[20rem] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

@@ -14,7 +14,6 @@ import {
   Users, 
   Shirt, 
   ArrowUpRight,
-  AlertTriangle,
   Inbox,
   Loader2
 } from 'lucide-react';
@@ -28,26 +27,23 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  AreaChart,
-  Area
-} from 'recharts';
 import { useRouter } from 'next/navigation';
-import { cn } from '@/lib/utils';
 import { products } from '@/lib/products';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useAdmin } from '@/hooks/use-admin';
 
 export default function AdminDashboardOverview() {
   const router = useRouter();
   const db = useFirestore();
+  const { isAdmin, isLoading: isAdminLoading } = useAdmin();
 
-  const ordersQuery = useMemoFirebase(() => query(collection(db, 'orders'), orderBy('orderDate', 'desc')), [db]);
+  // Make query conditional on isAdmin to prevent permission errors
+  const ordersQuery = useMemoFirebase(() => {
+    if (!db || !isAdmin) return null;
+    return query(collection(db, 'orders'), orderBy('orderDate', 'desc'));
+  }, [db, isAdmin]);
+  
   const { data: allOrders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
 
   const stats = useMemo(() => {
@@ -56,10 +52,10 @@ export default function AdminDashboardOverview() {
     const totalProducts = products.length;
 
     return [
-      { title: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, icon: DollarSign, trend: '0%' },
-      { title: 'Total Orders', value: totalOrdersCount.toString(), icon: Package, trend: '0%' },
-      { title: 'Total Customers', value: '0', icon: Users, trend: '0%' },
-      { title: 'Total Products', value: totalProducts.toString(), icon: Shirt, trend: '+0' },
+      { title: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, icon: DollarSign },
+      { title: 'Total Orders', value: totalOrdersCount.toString(), icon: Package },
+      { title: 'Total Customers', value: '0', icon: Users },
+      { title: 'Total Products', value: totalProducts.toString(), icon: Shirt },
     ];
   }, [allOrders]);
 
@@ -69,11 +65,10 @@ export default function AdminDashboardOverview() {
       customer: order.deliveryInfo?.name || 'Guest',
       status: order.status,
       amount: order.totalAmount?.toLocaleString() || '0',
-      date: order.orderDate?.toDate ? order.orderDate.toDate().toLocaleDateString() : 'Just now'
     }));
   }, [allOrders]);
 
-  if (isOrdersLoading) {
+  if (isAdminLoading || isOrdersLoading) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
