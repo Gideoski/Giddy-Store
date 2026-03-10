@@ -51,28 +51,28 @@ export default function AdminCustomersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-black italic tracking-tighter text-foreground uppercase">Customers</h1>
-        <p className="text-muted-foreground">Manage your customer base.</p>
+        <p className="text-muted-foreground">Monitor and manage your customer base.</p>
       </div>
 
       <div className="relative">
         <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
         <Input 
           placeholder="Search by name, email, or UID..." 
-          className="pl-10"
+          className="pl-10 font-medium"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
 
-      <div className="rounded-md border bg-card">
+      <div className="rounded-xl border-none shadow-md bg-card overflow-hidden">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center p-12">
             <Loader2 className="h-8 w-8 animate-spin text-primary mb-2" />
-            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground italic">Fetching Users...</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground italic">Fetching Records...</p>
           </div>
         ) : (
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-muted/30">
               <TableRow>
                 <TableHead>Customer</TableHead>
                 <TableHead>User ID (UID)</TableHead>
@@ -115,17 +115,17 @@ export default function AdminCustomersPage() {
                     </TableCell>
                     <TableCell>
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
                           <Mail className="h-3 w-3" /> {customer.email}
                         </div>
                         {customer.phoneNumber && (
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
                             <Phone className="h-3 w-3" /> {customer.phoneNumber}
                           </div>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right text-xs font-medium text-muted-foreground italic">
+                    <TableCell className="text-right text-xs font-black text-foreground italic uppercase">
                       {customer.createdAt ? new Date(customer.createdAt).toLocaleDateString() : 'N/A'}
                     </TableCell>
                   </TableRow>
@@ -133,9 +133,9 @@ export default function AdminCustomersPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
-                    <div className="flex flex-col items-center justify-center">
-                       <UserIcon className="h-8 w-8 text-muted-foreground mb-2 opacity-20" />
-                       <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground italic">No customers found.</p>
+                    <div className="flex flex-col items-center justify-center py-12">
+                       <UserIcon className="h-12 w-12 text-muted-foreground mb-4 opacity-20" />
+                       <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground italic">No registered customers found.</p>
                     </div>
                   </TableCell>
                 </TableRow>

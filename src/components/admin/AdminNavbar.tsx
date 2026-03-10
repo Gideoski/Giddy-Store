@@ -29,7 +29,7 @@ export function AdminNavbar() {
           <Input
             type="search"
             placeholder="Search dashboard..."
-            className="w-full bg-background pl-9 border-none bg-muted/50 focus-visible:ring-1"
+            className="w-full bg-background pl-9 border-none bg-muted/50 focus-visible:ring-1 font-medium"
           />
         </div>
       </div>

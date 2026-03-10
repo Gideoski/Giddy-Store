@@ -6,9 +6,11 @@ import {
   createUserWithEmailAndPassword, 
   signOut, 
   sendPasswordResetEmail,
-  User
+  User,
+  type UserCredential
 } from 'firebase/auth';
-import { useAuth as useFirebaseAuth, useUser } from '@/firebase';
+import { useAuth as useFirebaseAuth, useUser, useFirestore } from '@/firebase';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 interface AuthContextType {
   user: User | null;
@@ -23,15 +25,38 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const auth = useFirebaseAuth();
+  const db = useFirestore();
   const { user, isUserLoading } = useUser();
 
+  const ensureUserProfile = async (authUser: User) => {
+    if (!db) return;
+    const userRef = doc(db, 'users', authUser.uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+      await setDoc(userRef, {
+        id: authUser.uid,
+        email: authUser.email,
+        firstName: authUser.displayName?.split(' ')[0] || 'User',
+        lastName: authUser.displayName?.split(' ').slice(1).join(' ') || '',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }, { merge: true });
+    }
+  };
+
   const login = async (email: string, password: string): Promise<void> => {
-    // Standardize input to prevent whitespace errors
-    await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+    const cred: UserCredential = await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+    if (cred.user) {
+      await ensureUserProfile(cred.user);
+    }
   };
 
   const signup = async (email: string, password: string): Promise<void> => {
-    await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+    const cred: UserCredential = await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+    if (cred.user) {
+      await ensureUserProfile(cred.user);
+    }
   };
   
   const logout = async (): Promise<void> => {

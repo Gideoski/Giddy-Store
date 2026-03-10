@@ -66,20 +66,20 @@ export default function AccountPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
-      <Card className="mx-auto w-full max-w-sm border-2 shadow-xl">
+      <Card className="mx-auto w-full max-w-sm border-none shadow-xl bg-card">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
             <ShieldCheck className="h-10 w-10" />
           </div>
           <CardTitle className="text-3xl font-black italic uppercase tracking-tighter">My Account</CardTitle>
           <CardDescription>
-            Manage your profile and access privileges.
+            Manage your profile and secure access.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
           <div className="space-y-1">
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Logged in as</p>
-            <p className="font-bold italic text-foreground">{user.email}</p>
+            <p className="font-bold italic text-foreground text-sm">{user.email}</p>
           </div>
 
           <div className="space-y-1">
@@ -94,12 +94,12 @@ export default function AccountPage() {
           
           <div className="rounded-lg bg-primary/5 p-4 border border-primary/10">
             <p className="text-[10px] text-primary font-bold uppercase tracking-widest text-center italic">
-              Account Secure
+              Verified Session
             </p>
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-3">
-          <Button onClick={handleLogout} className="w-full font-bold uppercase italic" variant="destructive">
+          <Button onClick={handleLogout} className="w-full font-bold uppercase italic h-12" variant="destructive">
             Log Out
           </Button>
         </CardFooter>
