@@ -9,7 +9,7 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft, Loader2 } from 'lucide-react';
 
 export function LoginForm() {
   const { login } = useAuth();
@@ -20,22 +20,40 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const redirect = searchParams.get('redirect') || '/home';
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setIsSubmitting(true);
+    
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       toast({
         title: 'Login Successful',
         description: "Welcome back to BORNWITHSWAGGG.",
       });
       router.push(redirect);
     } catch (err: any) {
-      setError(err.message || 'An unexpected error occurred.');
-      console.error(err);
+      console.error('Login error:', err);
+      let message = 'An unexpected error occurred.';
+      
+      if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+        message = 'Invalid email or password. Please check your credentials and try again.';
+      } else if (err.code === 'auth/too-many-requests') {
+        message = 'Too many failed login attempts. Please try again later.';
+      }
+      
+      setError(message);
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: message,
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -60,7 +78,16 @@ export function LoginForm() {
           <form onSubmit={handleLogin} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest">Email</Label>
-              <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} className="font-medium" />
+              <Input 
+                id="email" 
+                type="email" 
+                placeholder="m@example.com" 
+                required 
+                value={email} 
+                onChange={(e) => setEmail(e.target.value)} 
+                className="font-medium" 
+                disabled={isSubmitting}
+              />
             </div>
             <div className="grid gap-2">
               <div className="flex items-center">
@@ -77,6 +104,7 @@ export function LoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pr-10 font-medium"
+                  disabled={isSubmitting}
                 />
                 <Button
                   type="button"
@@ -84,6 +112,7 @@ export function LoginForm() {
                   size="icon"
                   className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                   onClick={() => setShowPassword(!showPassword)}
+                  disabled={isSubmitting}
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4 text-muted-foreground" />
@@ -94,8 +123,8 @@ export function LoginForm() {
               </div>
             </div>
             {error && <p className="text-xs font-bold text-destructive uppercase tracking-tight">{error}</p>}
-            <Button type="submit" className="w-full font-bold uppercase italic h-12">
-              Sign In
+            <Button type="submit" className="w-full font-bold uppercase italic h-12" disabled={isSubmitting}>
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Sign In'}
             </Button>
           </form>
           <div className="mt-6 text-center text-xs font-bold uppercase tracking-widest">

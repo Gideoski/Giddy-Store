@@ -59,6 +59,7 @@ function VerifyPaymentContent() {
           setMessage(result.error || 'Verification failed.');
         }
       } catch (error) {
+        console.error('Verification error:', error);
         setStatus('error');
         setMessage('Failed to connect to verification service.');
       }

@@ -43,7 +43,7 @@ export default function AdminOrdersPage() {
   const router = useRouter();
   const db = useFirestore();
 
-  // Make query conditional on isAdmin to prevent permission errors
+  // Make query conditional on isAdmin and db to prevent permission errors
   const ordersQuery = useMemoFirebase(() => {
     if (!db || !isAdmin) return null;
     return query(collection(db, 'orders'), orderBy('orderDate', 'desc'));
@@ -125,7 +125,7 @@ export default function AdminOrdersPage() {
                 </TableCell>
                 <TableCell className="text-right">₦{totalAmount.toFixed(2)}</TableCell>
                 <TableCell className="text-right space-x-2">
-                   <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.id, order.userId)}>
+                   <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.id, order.userId || 'guest')}>
                         <Eye className="mr-2 h-4 w-4" />
                         View
                       </Button>

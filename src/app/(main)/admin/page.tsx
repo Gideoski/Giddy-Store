@@ -38,7 +38,7 @@ export default function AdminDashboardOverview() {
   const db = useFirestore();
   const { isAdmin, isLoading: isAdminLoading } = useAdmin();
 
-  // Make query conditional on isAdmin to prevent permission errors
+  // Make query conditional on isAdmin and db to prevent permission errors
   const ordersQuery = useMemoFirebase(() => {
     if (!db || !isAdmin) return null;
     return query(collection(db, 'orders'), orderBy('orderDate', 'desc'));

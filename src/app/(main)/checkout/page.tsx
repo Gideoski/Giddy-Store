@@ -62,7 +62,7 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
   
     const checkoutData = {
-      email: email,
+      email: email.trim(),
       total: total,
       userId: user?.uid,
       deliveryInfo: { name, address, city, state },
@@ -110,9 +110,9 @@ export default function CheckoutPage() {
     }
     setIsSubmitting(true);
     const checkoutData = {
-      email: email,
+      email: email.trim(),
       total: total,
-      userId: user?.uid,
+      userId: user?.uid || 'guest',
       deliveryInfo: { name, address, city, state },
       cartItems: cartItems.map(item => ({ 
         id: item.product.id,
@@ -151,6 +151,7 @@ export default function CheckoutPage() {
         }
 
     } catch(error: any) {
+        console.error('Order saving error:', error);
         toast({
             variant: 'destructive',
             title: 'Order Placement Failed',
