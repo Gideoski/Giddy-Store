@@ -18,14 +18,18 @@ import {
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { useAdmin } from '@/hooks/use-admin';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { Separator } from '../ui/separator';
 import { ScrollArea } from '../ui/scroll-area';
 
-const navItems = [
+const publicNavItems = [
   { href: '/home', icon: Home, label: 'Home' },
   { href: '/products', icon: Shirt, label: 'Catalog' },
-  { href: '/track-order', icon: Search, label: 'Track Order' },
   { href: '/cart', icon: ShoppingCart, label: 'My Cart' },
+];
+
+const userNavItems = [
+  { href: '/track-order', icon: Search, label: 'Track Order' },
   { href: '/orders', icon: Package, label: 'My Orders' },
 ];
 
@@ -47,7 +51,8 @@ interface SidebarNavProps {
 
 export function SidebarNav({ onLinkClick }: SidebarNavProps) {
   const pathname = usePathname();
-  const { isAdmin, isLoading } = useAdmin();
+  const { user } = useAuth();
+  const { isAdmin, isLoading: isAdminLoading } = useAdmin();
 
   const renderNavItem = (item: { href: string; icon: React.ElementType; label: string }) => (
     <Link key={item.href} href={item.href} passHref>
@@ -82,9 +87,19 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
                 </span>
               </Link>
             </div>
-            {navItems.map(renderNavItem)}
+            
+            {/* Public items visible to everyone */}
+            {publicNavItems.map(renderNavItem)}
+
+            {/* User-only items visible only if logged in */}
+            {user && (
+              <>
+                {userNavItems.map(renderNavItem)}
+              </>
+            )}
           </div>
-          {!isLoading && isAdmin && (
+          
+          {!isAdminLoading && isAdmin && (
             <>
               <Separator className="my-4" />
               <div className="grid items-start gap-2 px-4 text-sm font-medium">
