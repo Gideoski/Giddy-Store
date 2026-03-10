@@ -13,6 +13,7 @@ export async function POST(request: Request) {
     const orderId = generateOrderId();
     const orderData = {
       userId: checkoutData.userId || 'guest',
+      customerName: checkoutData.deliveryInfo?.name || 'Guest',
       items: checkoutData.cartItems,
       deliveryAddress: `${checkoutData.deliveryInfo.address}, ${checkoutData.deliveryInfo.city}, ${checkoutData.deliveryInfo.state}`,
       totalAmount: checkoutData.total,
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
     const orderId = generateOrderId();
     const orderData = {
       userId: metadata.userId || 'guest',
+      customerName: metadata.deliveryInfo?.name || 'Guest',
       items: metadata.cartItems,
       deliveryAddress: `${metadata.deliveryInfo.address}, ${metadata.deliveryInfo.city}, ${metadata.deliveryInfo.state}`,
       totalAmount: metadata.total,

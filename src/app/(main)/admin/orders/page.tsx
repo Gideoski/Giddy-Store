@@ -107,6 +107,7 @@ export default function AdminOrdersPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Order ID</TableHead>
+              <TableHead>Customer</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Total</TableHead>
@@ -119,6 +120,7 @@ export default function AdminOrdersPage() {
               return (
               <TableRow key={order.id}>
                 <TableCell className="font-mono text-xs font-bold uppercase">{order.id}</TableCell>
+                <TableCell className="font-medium">{order.customerName || 'Guest'}</TableCell>
                 <TableCell>{formatDateTime(order.orderDate)}</TableCell>
                 <TableCell>
                   <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>

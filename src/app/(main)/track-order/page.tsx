@@ -39,8 +39,9 @@ export default function TrackOrderPage() {
     setOrder(null);
 
     try {
+      // Strict format validation
       if (!/^BWS-\d{6}$/.test(cleanId)) {
-        throw new Error('Invalid format. Must be BWS-XXXXXX or 6 digits.');
+        throw new Error('Invalid ID format. Expected BWS-XXXXXX or 6 digits.');
       }
 
       const orderRef = doc(db, 'orders', cleanId);
@@ -51,12 +52,15 @@ export default function TrackOrderPage() {
         setOrder({
           id: orderSnap.id,
           status: data.status || 'Processing',
-          date: data.orderDate?.toDate ? data.orderDate.toDate().toLocaleDateString() : new Date(data.orderDate).toLocaleDateString(),
+          date: data.orderDate?.toDate 
+            ? data.orderDate.toDate().toLocaleDateString() 
+            : new Date(data.orderDate).toLocaleDateString(),
           address: data.deliveryAddress || 'Address on file',
           amount: data.totalAmount || 0
         });
       } else {
-        setError('Order not found. Please check your ID and try again.');
+        // If snapshot doesn't exist, it's an invalid ID
+        setError('Order not found. Please verify your Order ID and try again.');
       }
     } catch (err: any) {
       setError(err.message || 'Failed to track order.');
@@ -87,7 +91,7 @@ export default function TrackOrderPage() {
         <CardHeader>
           <CardTitle className="text-xl font-bold uppercase italic">Find Your Drip</CardTitle>
           <CardDescription>
-            Enter the 6-digit Order ID (e.g., BWS-123456 or just 123456)
+            Enter the 6-digit Order ID (e.g., 123456)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -103,13 +107,13 @@ export default function TrackOrderPage() {
                 required
               />
             </div>
-            <Button type="submit" disabled={isLoading} className="font-bold uppercase italic h-10">
+            <Button type="submit" disabled={isLoading} className="font-bold uppercase italic h-10 px-6">
               {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4 mr-2" />}
               Track
             </Button>
           </form>
           {error && (
-            <div className="mt-4 flex items-center gap-2 text-destructive">
+            <div className="mt-4 flex items-center gap-2 text-destructive bg-destructive/5 p-3 rounded-md border border-destructive/20">
               <AlertCircle className="h-4 w-4" />
               <p className="text-xs font-bold uppercase tracking-tight italic">{error}</p>
             </div>
@@ -123,11 +127,11 @@ export default function TrackOrderPage() {
             <CardHeader className="bg-muted/30">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Status for</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Order Status</p>
                   <CardTitle className="text-2xl font-black italic tracking-tighter">{order.id}</CardTitle>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Order Date</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Placed On</p>
                   <p className="font-bold italic">{order.date}</p>
                 </div>
               </div>
@@ -135,13 +139,15 @@ export default function TrackOrderPage() {
             <CardContent className="py-12 px-4 sm:px-12">
               <div className="relative flex justify-between">
                 <div className="absolute left-0 top-5 h-0.5 w-full bg-border" />
-                <div 
-                  className="absolute left-0 top-5 h-0.5 bg-foreground transition-all duration-1000" 
-                  style={{ width: `${order.status === 'Cancelled' ? 0 : (currentStepIndex / (STATUS_STEPS.length - 1)) * 100}%` }}
-                />
+                {order.status !== 'Cancelled' && (
+                  <div 
+                    className="absolute left-0 top-5 h-0.5 bg-foreground transition-all duration-1000" 
+                    style={{ width: `${(currentStepIndex / (STATUS_STEPS.length - 1)) * 100}%` }}
+                  />
+                )}
 
                 {order.status === 'Cancelled' ? (
-                   <div className="w-full text-center py-4 bg-destructive/10 text-destructive rounded-md font-bold italic uppercase">
+                   <div className="w-full text-center py-4 bg-destructive/10 text-destructive rounded-md font-bold italic uppercase border border-destructive/20">
                       Order has been cancelled
                    </div>
                 ) : (
@@ -180,8 +186,8 @@ export default function TrackOrderPage() {
               <div className="flex w-full items-start gap-4">
                 <Calendar className="mt-1 h-5 w-5 text-muted-foreground" />
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Estimated Delivery</p>
-                  <p className="text-sm font-bold italic">Within 3-5 business days</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Estimated Arrival</p>
+                  <p className="text-sm font-bold italic">3-5 business days</p>
                 </div>
               </div>
             </CardFooter>

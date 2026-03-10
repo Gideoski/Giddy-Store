@@ -29,22 +29,27 @@ export function LoginForm() {
     setError('');
     setIsSubmitting(true);
     
+    const cleanEmail = email.trim();
+    
     try {
-      await login(email.trim(), password);
+      await login(cleanEmail, password);
       toast({
         title: 'Login Successful',
         description: "Welcome back to BORNWITHSWAGGG.",
       });
       router.push(redirect);
     } catch (err: any) {
-      console.error('Login error:', err);
-      let message = 'An unexpected error occurred.';
+      // In Firebase v10+, 'auth/invalid-credential' is the unified error for incorrect login
+      const isInvalid = 
+        err.code === 'auth/invalid-credential' || 
+        err.code === 'auth/user-not-found' || 
+        err.code === 'auth/wrong-password';
       
-      if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
-        message = 'Invalid email or password. Please check your credentials and try again.';
-      } else if (err.code === 'auth/too-many-requests') {
-        message = 'Too many failed login attempts. Please try again later.';
-      }
+      const message = isInvalid 
+        ? 'Invalid email or password. Please check your credentials.' 
+        : (err.code === 'auth/too-many-requests' 
+            ? 'Too many attempts. Please try again later.' 
+            : 'An unexpected error occurred.');
       
       setError(message);
       toast({
@@ -72,7 +77,7 @@ export function LoginForm() {
       <Card className="mx-auto w-full max-w-sm border-2">
         <CardHeader>
           <CardTitle className="text-3xl font-black italic uppercase tracking-tighter">Login</CardTitle>
-          <CardDescription>Welcome back. Secure your drip and access your account.</CardDescription>
+          <CardDescription>Secure your drip and access your account.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="grid gap-4">

@@ -62,7 +62,7 @@ export default function AdminDashboardOverview() {
   const recentOrders = useMemo(() => {
     return (allOrders || []).slice(0, 5).map(order => ({
       id: order.id,
-      customer: order.deliveryInfo?.name || 'Guest',
+      customer: order.customerName || 'Guest',
       status: order.status,
       amount: order.totalAmount?.toLocaleString() || '0',
     }));
@@ -122,6 +122,7 @@ export default function AdminDashboardOverview() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Order ID</TableHead>
+                  <TableHead>Customer</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
@@ -130,6 +131,7 @@ export default function AdminDashboardOverview() {
                 {recentOrders.map((order) => (
                   <TableRow key={order.id} className="cursor-pointer" onClick={() => router.push(`/admin/orders/${order.id}`)}>
                     <TableCell className="font-mono text-xs font-bold uppercase">{order.id}</TableCell>
+                    <TableCell className="font-medium">{order.customer}</TableCell>
                     <TableCell>
                       <Badge variant={order.status === 'Delivered' ? 'secondary' : 'outline'}>
                         {order.status}
