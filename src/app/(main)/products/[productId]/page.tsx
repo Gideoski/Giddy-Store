@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dialog";
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
-const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group'];
+const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -57,7 +57,14 @@ export default function ProductDetailPage() {
 
   const isMultiVariant = MULTI_VARIANT_PRODUCT_IDS.includes(product.id);
   const isGlobalSoldOut = (liveData?.status || product.status) === 'Sold Out';
-  const isVariantSoldOut = isMultiVariant && liveData?.variantStatuses?.[versionIndex] === 'Sold Out';
+  
+  // Custom grouping for BWS TEES: last two images are the same item
+  let effectiveVersionIndex = versionIndex;
+  if (product.id === 'prod_tees_group' && (versionIndex === 2 || versionIndex === 3)) {
+    effectiveVersionIndex = 2;
+  }
+
+  const isVariantSoldOut = isMultiVariant && liveData?.variantStatuses?.[effectiveVersionIndex] === 'Sold Out';
   const isSoldOut = isGlobalSoldOut || isVariantSoldOut;
 
   const livePrice = liveData?.price || product.price;
@@ -127,9 +134,14 @@ export default function ProductDetailPage() {
             <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
               {product.imageIds.map((imgId, idx) => {
                 const placeholder = PlaceHolderImages.find(p => p.id === imgId);
-                // For multi-variant, each thumbnail shows its own status. For single-item, follow global.
+                
+                let checkIndex = idx;
+                if (product.id === 'prod_tees_group' && (idx === 2 || idx === 3)) {
+                  checkIndex = 2;
+                }
+
                 const isThisThumbnailSoldOut = isMultiVariant 
-                  ? (isGlobalSoldOut || liveData?.variantStatuses?.[idx] === 'Sold Out')
+                  ? (isGlobalSoldOut || liveData?.variantStatuses?.[checkIndex] === 'Sold Out')
                   : isGlobalSoldOut;
 
                 if (!placeholder) return null;
@@ -144,7 +156,7 @@ export default function ProductDetailPage() {
                     )}
                   >
                     <Image src={placeholder.imageUrl} alt="" fill className="object-cover" />
-                    {isThisThumbnailThumbnailSoldOut && (
+                    {isThisThumbnailSoldOut && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                          <span className="text-[8px] font-black text-white uppercase italic">Sold Out</span>
                       </div>

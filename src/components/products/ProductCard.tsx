@@ -14,7 +14,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
-const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group'];
+const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
 
 interface ProductCardProps {
   product: Product;
@@ -61,7 +61,14 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
   
   // Determine availability based on both global and variant status
   const isGlobalSoldOut = (liveData?.status || product.status) === 'Sold Out';
-  const isVariantSoldOut = isMultiVariant && liveData?.variantStatuses?.[selectedIndex] === 'Sold Out';
+  
+  // Custom grouping for BWS TEES: last two images are the same item
+  let checkIndex = selectedIndex;
+  if (product.id === 'prod_tees_group' && (selectedIndex === 2 || selectedIndex === 3)) {
+    checkIndex = 2;
+  }
+
+  const isVariantSoldOut = isMultiVariant && liveData?.variantStatuses?.[checkIndex] === 'Sold Out';
   const isCurrentSoldOut = isGlobalSoldOut || isVariantSoldOut;
 
   const hasMultipleImages = product.imageIds && product.imageIds.length > 1;
@@ -71,9 +78,14 @@ export function ProductCard({ product, showAddToCart = false }: ProductCardProps
     const placeholder = PlaceHolderImages.find(p => p.id === imageId);
     if (!placeholder) return null;
     
-    // For multi-variant, each view has its own status. For single-item, it follows the global status.
+    // Check grouping for T-shirts
+    let imgCheckIndex = idx;
+    if (product.id === 'prod_tees_group' && (idx === 2 || idx === 3)) {
+      imgCheckIndex = 2;
+    }
+
     const isThisImageSoldOut = isMultiVariant 
-      ? (isGlobalSoldOut || liveData?.variantStatuses?.[idx] === 'Sold Out')
+      ? (isGlobalSoldOut || liveData?.variantStatuses?.[imgCheckIndex] === 'Sold Out')
       : isGlobalSoldOut;
     
     return (

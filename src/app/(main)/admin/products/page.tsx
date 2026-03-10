@@ -48,9 +48,8 @@ import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, d
 import { collection, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 
-// Multi-variant: Each image index is a separate item (e.g. different colors)
-// Removed BWS TEES as per user request (has front/back views)
-const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group'];
+// Multi-variant items where status is per-image
+const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
 
 export default function AdminProductsPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -129,6 +128,12 @@ export default function AdminProductsPage() {
       [variantIndex]: nextStatus
     };
 
+    // Special grouping for BWS TEES: IMG 3 and IMG 4 are the same item
+    if (productId === 'prod_tees_group' && (variantIndex === 2 || variantIndex === 3)) {
+      nextVariantStatuses[2] = nextStatus;
+      nextVariantStatuses[3] = nextStatus;
+    }
+
     const productRef = doc(db, 'products', productId);
     setDocumentNonBlocking(productRef, { 
       variantStatuses: nextVariantStatuses,
@@ -137,7 +142,7 @@ export default function AdminProductsPage() {
 
     toast({
       title: "Variant Status Updated",
-      description: `Variant ${variantIndex + 1} of ${product.name} is now ${nextStatus}.`,
+      description: `Availability for ${product.name} has been updated.`,
     });
   };
 
@@ -303,7 +308,14 @@ export default function AdminProductsPage() {
                         {isMultiVariant ? (
                           <div className="flex flex-wrap gap-1">
                             {imageIds.map((_, idx) => {
+                              // For BWS TEES, IMG 3 and 4 share one status
+                              if (product.id === 'prod_tees_group' && idx === 3) return null;
+
                               const vStatus = product.variantStatuses?.[idx] || 'In Stock';
+                              const label = (product.id === 'prod_tees_group' && idx === 2) 
+                                ? `IMG 3 & 4` 
+                                : `IMG ${idx + 1}`;
+
                               return (
                                 <Badge 
                                   key={idx}
@@ -311,7 +323,7 @@ export default function AdminProductsPage() {
                                   className="cursor-pointer font-black italic uppercase text-[8px] px-1.5"
                                   onClick={() => handleToggleVariantStatus(product.id, idx)}
                                 >
-                                  IMG {idx + 1}: {vStatus === 'Sold Out' ? 'SOLD OUT' : 'IN STOCK'}
+                                  {label}: {vStatus === 'Sold Out' ? 'SOLD OUT' : 'IN STOCK'}
                                 </Badge>
                               );
                             })}
@@ -343,11 +355,18 @@ export default function AdminProductsPage() {
 
                           {isMultiVariant ? (
                             imageIds.map((_, idx) => {
+                              // Sync last two images for BWS TEES
+                              if (product.id === 'prod_tees_group' && idx === 3) return null;
+
                               const vStatus = product.variantStatuses?.[idx] || 'In Stock';
                               const label = vStatus === 'Sold Out' ? 'Mark as In Stock' : 'Mark as Sold Out';
+                              const variantLabel = (product.id === 'prod_tees_group' && idx === 2) 
+                                ? 'IMG 3 & 4' 
+                                : `IMG ${idx + 1}`;
+
                               return (
                                 <DropdownMenuItem key={idx} className="gap-2 font-bold uppercase italic text-xs" onClick={() => handleToggleVariantStatus(product.id, idx)}>
-                                    <Layers className="h-4 w-4" /> IMG {idx + 1}: {label}
+                                    <Layers className="h-4 w-4" /> {variantLabel}: {label}
                                 </DropdownMenuItem>
                               );
                             })
