@@ -28,10 +28,12 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
-import { products } from '@/lib/products';
+import { products as initialProducts } from '@/lib/products';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useAdmin } from '@/hooks/use-admin';
+
+const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
 
 export default function AdminDashboardOverview() {
   const router = useRouter();
@@ -45,30 +47,45 @@ export default function AdminDashboardOverview() {
   
   const { data: allOrders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
 
+  const productsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collection(db, 'products');
+  }, [db]);
+
+  const { data: liveProducts } = useCollection(productsQuery);
+
+  const mergedProducts = useMemo(() => {
+    const merged = [...initialProducts];
+    
+    liveProducts?.forEach(live => {
+      const index = merged.findIndex(p => p.id === live.id);
+      if (index !== -1) {
+        merged[index] = { ...merged[index], ...live };
+      } else {
+        merged.push(live as any);
+      }
+    });
+
+    // Filter out logically deleted products
+    return merged.filter(p => !p.isDeleted);
+  }, [liveProducts]);
+
   const stats = useMemo(() => {
     const totalRevenue = allOrders?.reduce((sum, order) => sum + (order.totalAmount || 0), 0) || 0;
     const totalOrdersCount = allOrders?.length || 0;
     
     // Calculate total items based on the "Status" badges logic in the inventory
-    // This matches the logic in AdminProductsPage
-    const mergedProducts = [...products];
-    // Apply live updates from Firestore
-    // Note: in a real app we'd fetch all products from firestore properly
-    // but here we merge with the hardcoded base.
-    
-    // For counting, we iterate the active products
-    // Note: since useCollection(products) isn't here, we rely on hardcoded + logic
-    // In a production app, we would use the 'liveProducts' if we had them.
-    // For now, we calculate based on the current active logic.
-    const totalItemCount = products.reduce((sum, p) => {
-      // Logic from AdminProductsPage for variants
+    const totalItemCount = mergedProducts.reduce((sum, p) => {
       if (p.id === 'prod_sweatpants_group' || p.id === 'prod_shorts_group') {
+        // Count every individual variant
         return sum + (p.imageIds?.length || 1);
       }
       if (p.id === 'prod_tees_group') {
-        // T-shirts have 4 images, but 3 & 4 are combined into one status badge
+        // T-shirts have 4 images, but 3 & 4 are combined into one status badge (count as 1)
+        // Total variants for Tees: IMG 1 + IMG 2 + (IMG 3&4) = 3
         return sum + 3;
       }
+      // Single products (Longsleeves, Polos, Jerseys, Starface) count as 1 item
       return sum + 1;
     }, 0);
 
@@ -80,7 +97,7 @@ export default function AdminDashboardOverview() {
       { title: 'Total Customers', value: uniqueCustomers.toString(), icon: Users },
       { title: 'Total Items', value: totalItemCount.toString(), icon: Shirt },
     ];
-  }, [allOrders]);
+  }, [allOrders, mergedProducts]);
 
   const recentOrders = useMemo(() => {
     return (allOrders || []).slice(0, 5).map(order => ({
