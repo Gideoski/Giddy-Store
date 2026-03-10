@@ -77,35 +77,30 @@ export default function AdminDashboardOverview() {
     const totalOrdersCount = allOrders?.length || 0;
     
     /**
-     * EXACT 14 ITEM COUNT LOGIC:
+     * EXACT 14 ITEM COUNT LOGIC (Matching Inventory Status Badges):
      * 1. Sweatpants (3 variants) = 3
      * 2. Shorts (4 variants) = 4
-     * 3. Tees (4 images, but 3&4 are synced) = 3
-     * 4. Longsleeve (1 item) = 1
-     * 5. Jersey (1 item) = 1
-     * 6. Starface (1 item) = 1
-     * 7. Polos (LV1 and BWS grouped as one category) = 1
+     * 3. Tees (3 status groups: IMG 1, IMG 2, IMG 3&4) = 3
+     * 4. Longsleeve = 1
+     * 5. Jersey = 1
+     * 6. Starface = 1
+     * 7. Polos (Grouped as 1 category for high-level stats) = 1
      * TOTAL: 3 + 4 + 3 + 1 + 1 + 1 + 1 = 14
      */
     
     let itemsCount = 0;
     
-    // Grouped/Multi-variant counts
-    const sweatpants = mergedProducts.find(p => p.id === 'prod_sweatpants_group');
-    if (sweatpants) itemsCount += 3;
-
-    const shorts = mergedProducts.find(p => p.id === 'prod_shorts_group');
-    if (shorts) itemsCount += 4;
-
-    const tees = mergedProducts.find(p => p.id === 'prod_tees_group');
-    if (tees) itemsCount += 3; // Syncing IMG 3 & 4
+    // Grouped/Multi-variant counts (only count if they exist and aren't deleted)
+    if (mergedProducts.some(p => p.id === 'prod_sweatpants_group')) itemsCount += 3;
+    if (mergedProducts.some(p => p.id === 'prod_shorts_group')) itemsCount += 4;
+    if (mergedProducts.some(p => p.id === 'prod_tees_group')) itemsCount += 3;
 
     // Single item counts
     if (mergedProducts.some(p => p.id === 'prod_longsleeve_group')) itemsCount += 1;
     if (mergedProducts.some(p => p.id === 'prod_jersey_group')) itemsCount += 1;
     if (mergedProducts.some(p => p.id === 'prod_starface_group')) itemsCount += 1;
     
-    // Polos grouped as 1 for the dashboard total
+    // Polos grouped as 1 for the dashboard total metric
     if (mergedProducts.some(p => p.id === 'prod_lv1_polo' || p.id === 'prod_bws_polo')) itemsCount += 1;
 
     const uniqueCustomers = new Set(allOrders?.map(o => o.userId).filter(Boolean)).size || 0;
