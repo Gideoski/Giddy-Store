@@ -46,17 +46,23 @@ export default function OrderHistoryPage() {
   const db = useFirestore();
 
   // Fetch orders specifically for the logged-in user
-  // This query matches the updated security rules
+  // Simplified query to avoid index requirements while ensuring security rules match
   const ordersQuery = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
     return query(
       collection(db, 'orders'), 
-      where('userId', '==', user.uid),
-      orderBy('orderDate', 'desc')
+      where('userId', '==', user.uid)
     );
   }, [db, user?.uid]);
   
-  const { data: orders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
+  const { data: rawOrders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
+
+  // Sort in memory for the customer view to avoid index requirements
+  const orders = (rawOrders || []).sort((a, b) => {
+    const dateA = a.orderDate?.toDate ? a.orderDate.toDate() : new Date(a.orderDate);
+    const dateB = b.orderDate?.toDate ? b.orderDate.toDate() : new Date(b.orderDate);
+    return dateB.getTime() - dateA.getTime();
+  });
 
   const isLoading = isUserLoading || isOrdersLoading;
 

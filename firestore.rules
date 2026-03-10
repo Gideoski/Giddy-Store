@@ -7,11 +7,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isOwnerEmail() {
+      return isSignedIn() && request.auth.token.email == 'gideonjackbara@gmail.com';
+    }
+
     function isAdmin() {
-      return isSignedIn() && (
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) || 
-        request.auth.token.email == 'gideonjackbara@gmail.com'
-      );
+      return isOwnerEmail() || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
 
     function isOwner(userId) {
@@ -23,14 +24,14 @@ service cloud.firestore {
     match /admins/{adminId} {
       allow get: if isSignedIn();
       // Allow the specific owner email to bootstrap their own admin record
-      allow create: if isSignedIn() && (isAdmin() || request.auth.token.email == 'gideonjackbara@gmail.com');
+      allow create: if isSignedIn() && (isOwnerEmail() || isAdmin());
       allow list, update, delete: if isAdmin();
     }
 
     match /users/{userId} {
       allow get, list: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) || isAdmin();
-      allow update: if (isOwner(userId) || isAdmin());
+      allow update: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
     }
 
@@ -53,7 +54,7 @@ service cloud.firestore {
       // Allow get if admin, or the user who owns it, or a guest tracking their specific ID
       allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid) || (!isSignedIn()); 
       // Allow listing only if admin or specifically filtering for own orders
-      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid));
       allow create: if true;
       allow update: if isAdmin();
       allow delete: if isAdmin();

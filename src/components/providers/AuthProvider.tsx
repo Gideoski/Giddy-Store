@@ -56,7 +56,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           email: authUser.email,
           role: 'owner',
           bootstrappedAt: new Date().toISOString()
-        });
+        }, { merge: true });
       }
     }
   };
