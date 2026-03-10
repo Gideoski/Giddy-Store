@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -17,6 +16,8 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Save, Shield, CreditCard, Truck, Store, Loader2, CheckCircle2 } from 'lucide-react';
+import { useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import {
   Dialog,
   DialogContent,
@@ -28,8 +29,21 @@ import {
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
+  const db = useFirestore();
   const [isSaving, setIsSaving] = useState(false);
+  
+  // Firestore Config
+  const configRef = useMemoFirebase(() => {
+    if (!db) return null;
+    return doc(db, 'storeConfiguration', 'default');
+  }, [db]);
+
+  const { data: config, isLoading: isConfigLoading } = useDoc(configRef);
+
+  // Form State
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [storeName, setStoreName] = useState('BORNWITHSWAGGG');
+  const [supportEmail, setSupportEmail] = useState('support@bornwithswaggg.com');
   
   // 2FA State
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
@@ -38,16 +52,29 @@ export default function AdminSettingsPage() {
   const [enrollmentStep, setEnrollmentStep] = useState<'phone' | 'code' | 'success'>('phone');
 
   useEffect(() => {
-    const savedMode = localStorage.getItem('bws-maintenance-mode') === 'true';
-    setMaintenanceMode(savedMode);
+    if (config) {
+      setStoreName(config.storeName || 'BORNWITHSWAGGG');
+      setSupportEmail(config.supportEmail || 'support@bornwithswaggg.com');
+      setMaintenanceMode(config.maintenanceMode || false);
+    }
     const saved2FA = localStorage.getItem('bws-2fa-enabled') === 'true';
     setTwoFactorEnabled(saved2FA);
-  }, []);
+  }, [config]);
 
   const handleSave = () => {
+    if (!configRef) return;
     setIsSaving(true);
+    
+    // Save to Firestore
+    setDocumentNonBlocking(configRef, {
+      storeName,
+      supportEmail,
+      maintenanceMode,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+
+    // Also update local storage for layout persistence if needed immediately
     localStorage.setItem('bws-maintenance-mode', maintenanceMode.toString());
-    localStorage.setItem('bws-2fa-enabled', twoFactorEnabled.toString());
     
     setTimeout(() => {
       setIsSaving(false);
@@ -56,20 +83,6 @@ export default function AdminSettingsPage() {
         description: "Your store configuration has been updated successfully.",
       });
     }, 1000);
-  };
-
-  const toggleMaintenance = (checked: boolean) => {
-    setMaintenanceMode(checked);
-    // Persist immediately for the layout to pick it up
-    localStorage.setItem('bws-maintenance-mode', checked.toString());
-    
-    toast({
-      title: checked ? "Maintenance Mode Active" : "Maintenance Mode Disabled",
-      description: checked 
-        ? "The storefront is now hidden from customers." 
-        : "The storefront is now live for everyone.",
-      variant: checked ? "destructive" : "default"
-    });
   };
 
   const handle2FAToggle = (checked: boolean) => {
@@ -107,6 +120,14 @@ export default function AdminSettingsPage() {
     }, 1500);
   };
 
+  if (isConfigLoading) {
+    return (
+      <div className="flex h-[80vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -131,11 +152,20 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-4">
               <div className="grid gap-2">
                 <Label htmlFor="store-name" className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">Store Name</Label>
-                <Input id="store-name" defaultValue="BORNWITHSWAGGG" className="font-bold" />
+                <Input 
+                  id="store-name" 
+                  value={storeName} 
+                  onChange={(e) => setStoreName(e.target.value)}
+                  className="font-bold" 
+                />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="support-email" className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">Support Email</Label>
-                <Input id="support-email" defaultValue="support@bornwithswaggg.com" />
+                <Input 
+                  id="support-email" 
+                  value={supportEmail}
+                  onChange={(e) => setSupportEmail(e.target.value)}
+                />
               </div>
               <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30 transition-colors">
                 <div className="space-y-0.5">
@@ -144,7 +174,7 @@ export default function AdminSettingsPage() {
                 </div>
                 <Switch 
                   checked={maintenanceMode} 
-                  onCheckedChange={toggleMaintenance}
+                  onCheckedChange={setMaintenanceMode}
                 />
               </div>
             </CardContent>

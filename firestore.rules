@@ -15,10 +15,6 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isFieldOwner(data) {
-      return isSignedIn() && data.userId == request.auth.uid;
-    }
-
     // --- COLLECTION RULES ---
 
     match /admins/{adminId} {
@@ -39,10 +35,9 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      // Allow anyone to 'get' a specific order for tracking purposes
       allow get: if true; 
       allow list: if isAdmin() || (isSignedIn() && request.query.limit <= 100);
-      allow create: if true; // Verification API or client-side after payment
+      allow create: if true;
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
@@ -51,6 +46,11 @@ service cloud.firestore {
       allow get, list: if isAdmin();
       allow create: if true;
       allow update, delete: if isAdmin();
+    }
+
+    match /storeConfiguration/default {
+      allow get: if true;
+      allow write: if isAdmin();
     }
   }
 }
