@@ -44,7 +44,7 @@ export default function CheckoutPage() {
   }, [user]);
 
   const validateForm = () => {
-    if (!email || !name || !address || !city || !state) {
+    if (!email.trim() || !name.trim() || !address.trim() || !city.trim() || !state.trim()) {
       toast({
         variant: 'destructive',
         title: 'Missing Information',
@@ -65,7 +65,7 @@ export default function CheckoutPage() {
       email: email.trim(),
       total: total,
       userId: user?.uid,
-      deliveryInfo: { name, address, city, state },
+      deliveryInfo: { name: name.trim(), address: address.trim(), city: city.trim(), state: state.trim() },
       cartItems: cartItems.map(item => ({ 
         id: item.product.id,
         name: item.product.name,
@@ -113,7 +113,7 @@ export default function CheckoutPage() {
       email: email.trim(),
       total: total,
       userId: user?.uid || 'guest',
-      deliveryInfo: { name, address, city, state },
+      deliveryInfo: { name: name.trim(), address: address.trim(), city: city.trim(), state: state.trim() },
       cartItems: cartItems.map(item => ({ 
         id: item.product.id,
         name: item.product.name,
@@ -133,10 +133,9 @@ export default function CheckoutPage() {
         const result = await response.json();
         
         if (response.ok && result.success) {
-            // CRITICAL: Save the order to Firestore on the client side
             const { orderId, orderData } = result;
             
-            // Ensure date is a serverTimestamp
+            // CRITICAL: Save the order to Firestore on the client side
             const finalOrderData = {
               ...orderData,
               orderDate: serverTimestamp(),

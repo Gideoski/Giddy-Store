@@ -39,7 +39,7 @@ function VerifyPaymentContent() {
           const orderData = result.orderData;
 
           if (orderData) {
-            // Use serverTimestamp for accuracy
+            // Ensure we save the order to Firestore correctly
             const finalOrderData = {
               ...orderData,
               orderDate: serverTimestamp(),
@@ -66,7 +66,7 @@ function VerifyPaymentContent() {
     };
 
     if (existingOrderId) {
-      // Dummy flow handles saving in checkout/page.tsx
+      // Dummy flow handles saving in checkout/page.tsx, so we just show success
       setStatus('success');
       setMessage('Your order has been placed successfully!');
       setOrderId(existingOrderId);

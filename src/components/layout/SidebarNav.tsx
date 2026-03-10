@@ -82,7 +82,7 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
                     className="object-cover"
                   />
                 </div>
-                <span className="animate-text-glow text-xl font-black italic tracking-tighter text-foreground">
+                <span className="animate-text-glow text-xl font-black italic tracking-tighter text-foreground uppercase">
                   BORNWITHSWAGGG
                 </span>
               </Link>
@@ -94,6 +94,8 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
             {/* User-only items visible only if logged in */}
             {user && (
               <>
+                <Separator className="my-2" />
+                <p className="px-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 mb-1">Account Activity</p>
                 {userNavItems.map(renderNavItem)}
               </>
             )}
@@ -103,7 +105,7 @@ export function SidebarNav({ onLinkClick }: SidebarNavProps) {
             <>
               <Separator className="my-4" />
               <div className="grid items-start gap-2 px-4 text-sm font-medium">
-                <p className="px-2 text-xs font-semibold uppercase text-muted-foreground">Admin</p>
+                <p className="px-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 mb-1">Control Center</p>
                 {adminNavItems.map(renderNavItem)}
               </div>
             </>

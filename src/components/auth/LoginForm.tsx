@@ -39,7 +39,7 @@ export function LoginForm() {
       });
       router.push(redirect);
     } catch (err: any) {
-      // In Firebase v10+, 'auth/invalid-credential' is the unified error for incorrect login
+      // Handle Firebase v10+ unified error for incorrect login
       const isInvalid = 
         err.code === 'auth/invalid-credential' || 
         err.code === 'auth/user-not-found' || 
