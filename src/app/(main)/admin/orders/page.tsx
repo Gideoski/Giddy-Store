@@ -96,7 +96,7 @@ export default function AdminOrdersPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>All Store Orders</CardTitle>
+        <CardTitle className="text-xl font-black italic uppercase tracking-tighter">All Store Orders</CardTitle>
         <CardDescription>
           View and manage customer transactions.
         </CardDescription>
@@ -118,16 +118,16 @@ export default function AdminOrdersPage() {
               const totalAmount = order.totalAmount || 0;
               return (
               <TableRow key={order.id}>
-                <TableCell className="font-mono text-xs font-bold uppercase">{order.id}</TableCell>
-                <TableCell className="font-medium">{order.customerName || 'Guest'}</TableCell>
-                <TableCell>{formatDateTime(order.orderDate)}</TableCell>
+                <TableCell className="font-mono text-xs font-bold uppercase tracking-widest">{order.id}</TableCell>
+                <TableCell className="font-bold italic uppercase text-xs">{order.customerName || 'Guest'}</TableCell>
+                <TableCell className="text-xs">{formatDateTime(order.orderDate)}</TableCell>
                 <TableCell>
-                  <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
+                  <Badge variant={getStatusVariant(order.status)} className="font-bold uppercase text-[10px]">{order.status}</Badge>
                 </TableCell>
-                <TableCell className="text-right">₦{totalAmount.toLocaleString()}</TableCell>
+                <TableCell className="text-right font-black italic">₦{totalAmount.toLocaleString()}</TableCell>
                 <TableCell className="text-right space-x-2">
-                   <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.id, order.userId || 'guest')}>
-                        <Eye className="mr-2 h-4 w-4" />
+                   <Button variant="outline" size="sm" onClick={() => handleViewOrder(order.id, order.userId || 'guest')} className="font-bold uppercase italic text-[10px]">
+                        <Eye className="mr-1 h-3 w-3" />
                         View
                       </Button>
                   <DropdownMenu>
@@ -145,21 +145,21 @@ export default function AdminOrdersPage() {
                        <DropdownMenuSeparator />
                        <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button variant="ghost" className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 w-full justify-start text-destructive hover:text-destructive">
+                            <Button variant="ghost" className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 w-full justify-start text-destructive hover:text-destructive font-bold uppercase italic text-xs">
                                <Trash2 className="mr-2 h-4 w-4" />
-                              Delete Order
+                              Remove Order
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Confirm Removal</AlertDialogTitle>
+                              <AlertDialogTitle className="font-black italic uppercase">Confirm Removal</AlertDialogTitle>
                               <AlertDialogDescription>
                                 This will permanently remove this order record. This action cannot be undone.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => deleteOrder(order.id)} className="bg-destructive hover:bg-destructive/90">
+                              <AlertDialogCancel className="font-bold uppercase">Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => deleteOrder(order.id)} className="bg-destructive hover:bg-destructive/90 font-bold uppercase">
                                 Confirm Removal
                               </AlertDialogAction>
                             </AlertDialogFooter>

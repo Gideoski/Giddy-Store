@@ -5,6 +5,7 @@ import { LoginForm } from '@/components/auth/LoginForm';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -13,12 +14,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { Loader2, ShieldCheck, Copy, Check } from 'lucide-react';
 
 export default function AccountPage() {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const [copied, setCopied] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -35,6 +37,18 @@ export default function AccountPage() {
         description: 'An error occurred while logging out.',
       });
       console.error('Logout error:', error);
+    }
+  };
+
+  const copyUid = () => {
+    if (user?.uid) {
+      navigator.clipboard.writeText(user.uid);
+      setCopied(true);
+      toast({
+        title: "UID Copied",
+        description: "Your User ID has been copied to clipboard.",
+      });
+      setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -67,10 +81,20 @@ export default function AccountPage() {
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Logged in as</p>
             <p className="font-bold italic text-foreground">{user.email}</p>
           </div>
+
+          <div className="space-y-1">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">User ID (UID)</p>
+            <div className="flex items-center gap-2 rounded-md bg-muted p-2 border border-border">
+               <code className="text-[10px] font-mono flex-1 break-all">{user.uid}</code>
+               <Button variant="ghost" size="icon" className="h-6 w-6" onClick={copyUid}>
+                 {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+               </Button>
+            </div>
+          </div>
           
-          <div className="rounded-lg bg-muted p-4 border border-border">
-            <p className="text-xs text-muted-foreground italic text-center">
-              Your account is active and secure.
+          <div className="rounded-lg bg-primary/5 p-4 border border-primary/10">
+            <p className="text-[10px] text-primary font-bold uppercase tracking-widest text-center italic">
+              Account Secure
             </p>
           </div>
         </CardContent>
