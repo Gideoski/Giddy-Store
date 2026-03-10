@@ -44,7 +44,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import type { Product } from '@/lib/types';
-import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 
 export default function AdminProductsPage() {
@@ -55,7 +55,6 @@ export default function AdminProductsPage() {
   const { toast } = useToast();
   const db = useFirestore();
 
-  // Fetch live products from Firestore
   const productsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, 'products');
@@ -63,7 +62,6 @@ export default function AdminProductsPage() {
 
   const { data: liveProducts, isLoading } = useCollection(productsQuery);
 
-  // Merge static products with live Firestore overrides
   const products = useMemo(() => {
     const merged = [...initialProducts];
     
@@ -102,7 +100,12 @@ export default function AdminProductsPage() {
     const nextStatus = currentStatus === 'Sold Out' ? 'In Stock' : 'Sold Out';
     const productRef = doc(db, 'products', id);
     
-    updateDocumentNonBlocking(productRef, { status: nextStatus });
+    // CRITICAL: Use setDocumentNonBlocking with merge instead of update 
+    // to handle documents that may not exist in Firestore yet.
+    setDocumentNonBlocking(productRef, { 
+      status: nextStatus,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
 
     toast({
       title: "Status Updating",
