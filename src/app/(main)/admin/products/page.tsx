@@ -9,7 +9,9 @@ import {
   Trash2, 
   Loader2,
   Package,
-  Layers
+  Layers,
+  CheckCircle2,
+  XCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,7 +48,7 @@ import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, d
 import { collection, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 
-// Products that have distinct variants (different colors/designs) vs just front/back views
+// Multi-variant: Each image index is a separate item (e.g. different colors/designs)
 const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
 
 export default function AdminProductsPage() {
@@ -309,7 +311,7 @@ export default function AdminProductsPage() {
                                   className="cursor-pointer font-black italic uppercase text-[8px] px-1.5"
                                   onClick={() => handleToggleVariantStatus(product.id, idx)}
                                 >
-                                  IMG {idx + 1}: {vStatus === 'Sold Out' ? 'OFF' : 'ON'}
+                                  IMG {idx + 1}: {vStatus === 'Sold Out' ? 'SOLD OUT' : 'IN STOCK'}
                                 </Badge>
                               );
                             })}
@@ -337,15 +339,23 @@ export default function AdminProductsPage() {
                             <Edit className="h-4 w-4" /> Edit Details
                           </DropdownMenuItem>
                           
-                          {isMultiVariant && (
-                            <>
-                              <DropdownMenuSeparator />
-                              {imageIds.map((_, idx) => (
+                          <DropdownMenuSeparator />
+
+                          {isMultiVariant ? (
+                            imageIds.map((_, idx) => {
+                              const vStatus = product.variantStatuses?.[idx] || 'In Stock';
+                              const label = vStatus === 'Sold Out' ? 'Mark as In Stock' : 'Mark as Sold Out';
+                              return (
                                 <DropdownMenuItem key={idx} className="gap-2 font-bold uppercase italic text-xs" onClick={() => handleToggleVariantStatus(product.id, idx)}>
-                                    <Layers className="h-4 w-4" /> Toggle IMG {idx + 1}
+                                    <Layers className="h-4 w-4" /> IMG {idx + 1}: {label}
                                 </DropdownMenuItem>
-                              ))}
-                            </>
+                              );
+                            })
+                          ) : (
+                            <DropdownMenuItem className="gap-2 font-bold uppercase italic text-xs" onClick={() => handleToggleGlobalStatus(product.id)}>
+                              {product.status === 'Sold Out' ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+                              {product.status === 'Sold Out' ? 'Mark as In Stock' : 'Mark as Sold Out'}
+                            </DropdownMenuItem>
                           )}
 
                           <DropdownMenuSeparator />
