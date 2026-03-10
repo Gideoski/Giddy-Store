@@ -48,8 +48,9 @@ import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, d
 import { collection, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 
-// Multi-variant: Each image index is a separate item (e.g. different colors/designs)
-const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
+// Multi-variant: Each image index is a separate item (e.g. different colors)
+// Removed BWS TEES as per user request (has front/back views)
+const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group'];
 
 export default function AdminProductsPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -270,7 +271,6 @@ export default function AdminProductsPage() {
                       <div className="flex -space-x-4 overflow-hidden py-2 hover:space-x-1 transition-all duration-300">
                         {imageIds.map((imgId, idx) => {
                           const placeholder = PlaceHolderImages.find(p => p.id === imgId);
-                          // For multi-variant, check specific index. For single-item, check global status.
                           const isItemSoldOut = isMultiVariant 
                             ? product.variantStatuses?.[idx] === 'Sold Out' 
                             : product.status === 'Sold Out';

@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dialog";
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
-const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
+const MULTI_VARIANT_PRODUCT_IDS = ['prod_sweatpants_group', 'prod_shorts_group'];
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -144,7 +144,7 @@ export default function ProductDetailPage() {
                     )}
                   >
                     <Image src={placeholder.imageUrl} alt="" fill className="object-cover" />
-                    {isThisThumbnailSoldOut && (
+                    {isThisThumbnailThumbnailSoldOut && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                          <span className="text-[8px] font-black text-white uppercase italic">Sold Out</span>
                       </div>
