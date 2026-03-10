@@ -13,14 +13,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Loader2, Copy, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
+import { Loader2, ShieldCheck } from 'lucide-react';
 
 export default function AccountPage() {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
-  const [copied, setCopied] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -37,18 +35,6 @@ export default function AccountPage() {
         description: 'An error occurred while logging out.',
       });
       console.error('Logout error:', error);
-    }
-  };
-
-  const copyUid = () => {
-    if (user?.uid) {
-      navigator.clipboard.writeText(user.uid);
-      setCopied(true);
-      toast({
-        title: 'UID Copied!',
-        description: 'Now paste this as a Document ID in the "admins" collection in Firebase Console.',
-      });
-      setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -82,25 +68,10 @@ export default function AccountPage() {
             <p className="font-bold italic text-foreground">{user.email}</p>
           </div>
           
-          <div className="rounded-lg bg-muted p-4 border-2 border-dashed border-primary/20">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Admin Setup: Your UID</p>
-            <div className="flex items-center justify-between gap-2 bg-background p-2 rounded border">
-              <code className="text-xs font-black tracking-tighter text-foreground truncate">{user.uid}</code>
-              <Button variant="ghost" size="icon" onClick={copyUid} className="h-8 w-8 shrink-0">
-                {copied ? <CheckCircle2 className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-              </Button>
-            </div>
-            <div className="mt-3 space-y-2">
-              <p className="text-[10px] text-muted-foreground italic leading-tight">
-                1. Create a collection named <strong className="text-foreground">admins</strong> in Firestore.
-              </p>
-              <p className="text-[10px] text-muted-foreground italic leading-tight">
-                2. Add a document with this UID as the <strong className="text-foreground">Document ID</strong>.
-              </p>
-              <p className="text-[10px] text-muted-foreground italic leading-tight">
-                3. Refresh this page to see the Admin Dashboard.
-              </p>
-            </div>
+          <div className="rounded-lg bg-muted p-4 border border-border">
+            <p className="text-xs text-muted-foreground italic text-center">
+              Your account is active and secure.
+            </p>
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-3">

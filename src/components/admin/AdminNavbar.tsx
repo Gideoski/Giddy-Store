@@ -19,7 +19,6 @@ export function AdminNavbar() {
   const router = useRouter();
   const { user, logout } = useAuth();
 
-  // Mock notifications cleared as requested
   const notifications: any[] = [];
 
   return (
@@ -68,10 +67,6 @@ export function AdminNavbar() {
                 </div>
               )}
             </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="p-4 text-center text-xs font-bold uppercase tracking-widest text-muted-foreground justify-center hover:text-foreground">
-              View All Alerts
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -87,7 +82,7 @@ export function AdminNavbar() {
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-black italic uppercase tracking-tighter">Admin User</p>
+                <p className="text-sm font-black italic uppercase tracking-tighter">Administrator</p>
                 <p className="text-xs leading-none text-muted-foreground text-wrap break-all">{user?.email}</p>
               </div>
             </DropdownMenuLabel>
