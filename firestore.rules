@@ -50,8 +50,10 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid) || (orderId.size() > 0 && !isSignedIn()); 
-      allow list: if isAdmin() || (isSignedIn() && request.query.limit <= 100);
+      // Allow get if admin, or the user who owns it, or a guest tracking their specific ID
+      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid) || (!isSignedIn()); 
+      // Allow listing only if admin or specifically filtering for own orders
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if true;
       allow update: if isAdmin();
       allow delete: if isAdmin();
