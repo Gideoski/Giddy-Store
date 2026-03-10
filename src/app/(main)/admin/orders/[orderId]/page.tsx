@@ -1,49 +1,20 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, ArrowLeft, AlertCircle, Banknote } from 'lucide-react';
-import { useAdmin } from '@/hooks/use-admin';
-import { mockOrders } from '@/lib/mock-data';
+import { Loader2, ArrowLeft, AlertCircle, Banknote, User, MapPin, Package } from 'lucide-react';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { Badge } from '@/components/ui/badge';
 
-// Note: In a real app, you would fetch a single order by ID from your API
-const getMockOrderById = (orderId?: string) => {
-  if (!orderId) return undefined;
-  return mockOrders.find(o => o.id === orderId);
-};
+type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 
-const getMockOrderItems = (orderId?: string) => {
-  if (!orderId) return [];
-  // For simplicity, returning a static list. In a real app, this would be specific to the order.
-  return [
-    { id: 'item1', productName: 'Hardcover Notebooks (3-Pack)', quantity: 1, unitPrice: 23985.00 },
-    { id: 'item2', productName: 'Premium Ballpoint Pens (12-Pack)', quantity: 2, unitPrice: 12750.00 },
-  ];
-};
-
-type Order = {
-  id: string;
-  orderDate: Date;
-  totalAmount: number;
-  status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
-  deliveryAddress: string;
-  userId: string;
-  paymentReference?: string;
-};
-
-type OrderItem = {
-  id: string;
-  productName: string;
-  quantity: number;
-  unitPrice: number;
-};
-
-const formatDateTime = (date: Date) => {
+const formatDateTime = (date: any) => {
   if (!date) return 'N/A';
-  return date.toLocaleString('en-US', {
+  const d = date.toDate ? date.toDate() : new Date(date);
+  return d.toLocaleString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -52,22 +23,28 @@ const formatDateTime = (date: Date) => {
   });
 };
 
+const getStatusVariant = (status: OrderStatus) => {
+  switch (status) {
+    case 'Delivered': return 'secondary';
+    case 'Shipped': return 'default';
+    case 'Processing': return 'outline';
+    case 'Cancelled': return 'destructive';
+    default: return 'default';
+  }
+};
+
 export default function AdminOrderDetailsPage() {
   const router = useRouter();
   const params = useParams();
-  const searchParams = useSearchParams();
   const orderId = params.orderId as string;
-  const userId = searchParams.get('userId');
+  const db = useFirestore();
 
-  const { isAdmin, isLoading: isAdminLoading } = useAdmin();
-  
-  // Mock fetching data
-  const order = useMemo(() => getMockOrderById(orderId), [orderId]);
-  const items = useMemo(() => getMockOrderItems(orderId), [orderId]);
-  const isOrderLoading = false;
-  const areItemsLoading = false;
+  const orderRef = useMemoFirebase(() => {
+    if (!db || !orderId) return null;
+    return doc(db, 'orders', orderId);
+  }, [db, orderId]);
 
-  const isLoading = isAdminLoading || isOrderLoading;
+  const { data: order, isLoading } = useDoc(orderRef);
 
   if (isLoading) {
     return (
@@ -81,96 +58,126 @@ export default function AdminOrderDetailsPage() {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-card p-12 text-center">
         <AlertCircle className="mx-auto h-12 w-12 text-destructive" />
-        <h3 className="mt-4 text-xl font-semibold">Order Not Found</h3>
-        <p className="mb-4 mt-2 text-sm text-muted-foreground">
-          The order could not be found or you do not have permission to view it.
+        <h3 className="mt-4 text-xl font-black italic uppercase tracking-tighter">Order Not Found</h3>
+        <p className="mb-4 mt-2 text-sm text-muted-foreground italic font-medium">
+          The order could not be located in the database.
         </p>
-        <Button onClick={() => router.push('/admin')}>Back to Admin Dashboard</Button>
+        <Button onClick={() => router.push('/admin/orders')} className="font-bold uppercase italic">Back to Orders</Button>
       </div>
     );
   }
   
   const totalAmount = order.totalAmount || 0;
+  const items = order.items || [];
 
   return (
-    <div className="container mx-auto max-w-4xl">
-      <div className="mb-6 flex items-center gap-4">
-        <Button variant="outline" size="icon" onClick={() => router.back()}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <h1 className="text-3xl font-bold tracking-tight">Order Details</h1>
+    <div className="container mx-auto max-w-5xl space-y-8 animate-in fade-in duration-500">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" onClick={() => router.back()} className="rounded-full">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-3xl font-black italic tracking-tighter uppercase text-foreground">Order Details</h1>
+            <p className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-widest">{orderId}</p>
+          </div>
+        </div>
+        <Badge variant={getStatusVariant(order.status)} className="h-8 px-4 font-black uppercase italic tracking-widest text-xs">
+          {order.status}
+        </Badge>
       </div>
       
       <div className="grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Items Ordered</CardTitle>
+        <div className="lg:col-span-2 space-y-6">
+          <Card className="border-none shadow-md overflow-hidden bg-card">
+            <CardHeader className="bg-muted/30 border-b">
+              <CardTitle className="text-lg font-black italic uppercase tracking-tighter flex items-center gap-2">
+                <Package className="h-5 w-5" /> Items Ordered
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              {areItemsLoading ? (
-                <div className="flex items-center justify-center py-4">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
-              ) : items && items.length > 0 ? (
-                <ul className="divide-y divide-border">
-                  {items.map(item => {
-                    const unitPrice = item.unitPrice || 0;
+            <CardContent className="p-0">
+              {items && items.length > 0 ? (
+                <div className="divide-y divide-border">
+                  {items.map((item: any, idx: number) => {
+                    const price = item.price || 0;
                     const quantity = item.quantity || 0;
-                    const itemTotal = unitPrice * quantity;
+                    const itemTotal = price * quantity;
                     return (
-                    <li key={item.id} className="flex justify-between py-4">
-                      <div>
-                        <p className="font-medium">{item.productName}</p>
-                        <p className="text-sm text-muted-foreground">Quantity: {quantity}</p>
+                    <div key={idx} className="flex justify-between items-center p-6 hover:bg-muted/5 transition-colors">
+                      <div className="space-y-1">
+                        <p className="font-black italic uppercase tracking-tight text-foreground">{item.name}</p>
+                        <div className="flex items-center gap-3 text-xs font-bold text-muted-foreground uppercase italic">
+                           <span>Qty: {quantity}</span>
+                           {item.size && <span>• Size: {item.size}</span>}
+                           <span>• ₦{price.toLocaleString()} ea</span>
+                        </div>
                       </div>
-                      <p className="font-medium">
-                        ₦{itemTotal.toFixed(2)}
+                      <p className="font-black italic text-lg tracking-tighter text-foreground">
+                        ₦{itemTotal.toLocaleString()}
                       </p>
-                    </li>
+                    </div>
                   )})}
-                </ul>
+                </div>
               ) : (
-                <p className="py-4 text-center text-sm text-muted-foreground">No items found for this order.</p>
+                <p className="p-8 text-center text-sm text-muted-foreground italic font-medium">No items found for this order.</p>
               )}
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-md overflow-hidden bg-card">
+            <CardHeader className="bg-muted/30 border-b">
+              <CardTitle className="text-lg font-black italic uppercase tracking-tighter flex items-center gap-2">
+                <User className="h-5 w-5" /> Customer & Delivery
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 grid gap-6 sm:grid-cols-2">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">Customer Name</p>
+                <p className="font-black italic uppercase text-foreground">{order.customerName || 'Guest'}</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">Email Address</p>
+                <p className="font-bold text-foreground">{order.userId === 'guest' ? 'Guest Checkout' : order.userId}</p>
+              </div>
+              <div className="sm:col-span-2 space-y-1 pt-2">
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">
+                  <MapPin className="h-3 w-3" /> Shipping Address
+                </div>
+                <p className="font-medium text-foreground italic leading-relaxed border-l-4 border-primary/20 pl-4 py-1">
+                  {order.deliveryAddress}
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-        <div className="lg:col-span-1">
-          <Card>
-            <CardHeader>
-              <CardTitle>Order Summary</CardTitle>
-              <CardDescription>Order ID: {orderId}</CardDescription>
+        <div className="lg:col-span-1 space-y-6">
+          <Card className="border-none shadow-md overflow-hidden bg-card">
+            <CardHeader className="bg-muted/30 border-b">
+              <CardTitle className="text-lg font-black italic uppercase tracking-tighter">Financials</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4">
-               <div className="flex justify-between text-sm">
-                <span>Customer ID</span>
-                <span className="font-mono text-xs">{userId}</span>
-              </div>
-               <div className="flex justify-between text-sm">
+            <CardContent className="p-6 space-y-4">
+               <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground italic">
                 <span>Order Date</span>
-                <span>{formatDateTime(order.orderDate)}</span>
+                <span className="text-foreground">{formatDateTime(order.orderDate)}</span>
               </div>
               <Separator />
-              <div className="flex justify-between text-sm font-medium">
-                <span>Total Amount</span>
-                <span>₦{totalAmount.toFixed(2)}</span>
+              <div className="flex justify-between items-baseline pt-2">
+                <span className="text-sm font-bold uppercase italic tracking-widest text-muted-foreground">Total Revenue</span>
+                <span className="text-3xl font-black italic tracking-tighter text-foreground">₦{totalAmount.toLocaleString()}</span>
               </div>
-              <Separator />
-              <div>
-                <h4 className="mb-2 text-sm font-medium">Shipping Address</h4>
-                <p className="text-sm text-muted-foreground">{order.deliveryAddress}</p>
-              </div>
-               <Separator />
-               <div>
-                <h4 className="mb-2 text-sm font-medium">Payment Information</h4>
-                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                   <Banknote className="h-4 w-4" />
-                   <span className="font-mono text-xs">{order.paymentReference || 'N/A'}</span>
+              <p className="text-[10px] text-muted-foreground font-medium italic text-right">Includes flat-rate shipping (₦6,000)</p>
+              
+              <Separator className="my-4" />
+              
+              <div className="space-y-3">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">Payment Reference</p>
+                <div className="flex items-center gap-2 rounded-md bg-muted p-3 border border-border/50">
+                   <Banknote className="h-4 w-4 text-primary" />
+                   <code className="text-[10px] font-mono font-bold flex-1 break-all uppercase">{order.paymentReference || 'N/A'}</code>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Use this reference to verify the payment with the payment provider.
+                <p className="text-[8px] font-bold text-muted-foreground/60 uppercase text-center">
+                  Use this reference for transaction audits in Paystack Dashboard.
                 </p>
               </div>
             </CardContent>
