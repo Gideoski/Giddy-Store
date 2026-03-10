@@ -1,6 +1,7 @@
 'use client';
 
-import { Bell, Search } from 'lucide-react';
+import { useMemo } from 'react';
+import { Bell, Search, Package, MessageSquare } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,13 +15,60 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
 
 export function AdminNavbar() {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const db = useFirestore();
 
-  // Notifications cleared as requested
-  const notifications: any[] = [];
+  // Fetch recent feedback
+  const feedbackQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'feedback'), orderBy('submissionDate', 'desc'), limit(3));
+  }, [db]);
+  const { data: recentFeedback } = useCollection(feedbackQuery);
+
+  // Fetch recent orders
+  const ordersQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'orders'), orderBy('orderDate', 'desc'), limit(3));
+  }, [db]);
+  const { data: recentOrders } = useCollection(ordersQuery);
+
+  // Combine into notifications
+  const notifications = useMemo(() => {
+    const list = [];
+    
+    if (recentOrders) {
+      recentOrders.forEach(order => {
+        list.push({
+          id: order.id,
+          title: `New Order: ${order.id}`,
+          description: `₦${(order.totalAmount || 0).toLocaleString()} - ${order.status}`,
+          icon: Package,
+          time: order.orderDate?.toDate ? order.orderDate.toDate().toLocaleTimeString() : 'Recently',
+          link: `/admin/orders`
+        });
+      });
+    }
+
+    if (recentFeedback) {
+      recentFeedback.forEach(f => {
+        list.push({
+          id: f.id,
+          title: 'New Feedback',
+          description: f.message.substring(0, 40) + '...',
+          icon: MessageSquare,
+          time: new Date(f.submissionDate).toLocaleTimeString(),
+          link: '/admin/feedback'
+        });
+      });
+    }
+
+    return list.sort((a, b) => 0.5 - Math.random()); // Randomish mix for now or could sort by date
+  }, [recentFeedback, recentOrders]);
 
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card px-8">
@@ -51,13 +99,17 @@ export function AdminNavbar() {
             <div className="max-h-64 overflow-y-auto">
               {notifications.length > 0 ? (
                 notifications.map((n) => (
-                  <DropdownMenuItem key={n.id} className="flex items-start gap-4 p-4 cursor-pointer hover:bg-muted/50 transition-colors">
+                  <DropdownMenuItem 
+                    key={n.id} 
+                    className="flex items-start gap-4 p-4 cursor-pointer hover:bg-muted/50 transition-colors"
+                    onClick={() => router.push(n.link)}
+                  >
                     <div className="mt-1 h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                       <n.icon className="h-4 w-4" />
                     </div>
                     <div className="flex-1 space-y-1">
                       <p className="text-sm font-bold uppercase tracking-tight">{n.title}</p>
-                      <p className="text-xs text-muted-foreground">{n.description}</p>
+                      <p className="text-xs text-muted-foreground truncate">{n.description}</p>
                       <p className="text-[10px] text-muted-foreground/60 italic">{n.time}</p>
                     </div>
                   </DropdownMenuItem>

@@ -1,10 +1,23 @@
 'use client';
 
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
-import { Loader2, Inbox, Mail, Calendar, User } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { Loader2, Inbox, Mail, Calendar, User, Trash2 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const formatDateTime = (dateString: string) => {
   if (!dateString) return 'N/A';
@@ -25,6 +38,7 @@ const getInitials = (email: string) => {
 
 export default function FeedbackClient() {
   const db = useFirestore();
+  const { toast } = useToast();
 
   const feedbackQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -32,6 +46,16 @@ export default function FeedbackClient() {
   }, [db]);
 
   const { data: feedback, isLoading } = useCollection(feedbackQuery);
+
+  const handleDelete = (id: string) => {
+    const docRef = doc(db, 'feedback', id);
+    deleteDocumentNonBlocking(docRef);
+    toast({
+      title: "Feedback Deleted",
+      description: "The feedback record has been removed.",
+      variant: "destructive"
+    });
+  };
 
   if (isLoading) {
     return (
@@ -47,7 +71,7 @@ export default function FeedbackClient() {
         {feedback && feedback.length > 0 ? (
           <div className="grid gap-4">
             {feedback.map(item => (
-              <Card key={item.id} className="border-none shadow-md overflow-hidden bg-card transition-all hover:shadow-lg">
+              <Card key={item.id} className="border-none shadow-md overflow-hidden bg-card transition-all hover:shadow-lg group">
                 <CardContent className="p-6">
                   <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
@@ -65,6 +89,35 @@ export default function FeedbackClient() {
                         </span>
                       </div>
                     </div>
+
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle className="font-black italic uppercase">Delete Feedback?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This feedback will be permanently removed from the dashboard.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel className="font-bold uppercase italic">Cancel</AlertDialogCancel>
+                          <AlertDialogAction 
+                            onClick={() => handleDelete(item.id)}
+                            className="bg-destructive hover:bg-destructive/90 font-bold uppercase italic"
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                   <div className="rounded-lg bg-muted/30 p-4 border border-border/50">
                     <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap text-foreground italic">
