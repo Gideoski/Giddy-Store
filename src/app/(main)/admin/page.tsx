@@ -78,30 +78,29 @@ export default function AdminDashboardOverview() {
     const totalOrdersCount = allOrders?.length || 0;
     
     /**
-     * EXACT 14 ITEM COUNT LOGIC:
-     * 1. Sweatpants (3 variants) = 3
-     * 2. Shorts (4 variants) = 4
-     * 3. Tees (3 status groups: IMG 1, IMG 2, IMG 3&4) = 3
-     * 4. Longsleeve = 1
-     * 5. Jersey = 1
-     * 6. Starface = 1
-     * 7. Polos (Grouped as 1 category for high-level stats) = 1
-     * TOTAL: 3 + 4 + 3 + 1 + 1 + 1 + 1 = 14
+     * DYNAMIC ITEM COUNT LOGIC:
+     * Counts every badge rendered under the "Status" column in the Inventory.
+     * 1. Multi-variant products (Sweatpants, Shorts, Tees) sum their variant counts.
+     * 2. Single products count as 1.
+     * 3. BWS TEES counts 3 (IMG 1, IMG 2, IMG 3&4).
      */
-    
     let itemsCount = 0;
-    const ids = new Set(mergedProducts.map(p => p.id));
-    
-    if (ids.has('prod_sweatpants_group')) itemsCount += 3;
-    if (ids.has('prod_shorts_group')) itemsCount += 4;
-    if (ids.has('prod_tees_group')) itemsCount += 3;
-    
-    if (ids.has('prod_longsleeve_group')) itemsCount += 1;
-    if (ids.has('prod_jersey_group')) itemsCount += 1;
-    if (ids.has('prod_starface_group')) itemsCount += 1;
-    
-    // Group Polos (LV1 and BWS) as 1 for the dashboard total metric
-    if (ids.has('prod_lv1_polo') || ids.has('prod_bws_polo')) itemsCount += 1;
+    const multiVariantIds = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
+
+    mergedProducts.forEach(product => {
+      if (multiVariantIds.includes(product.id)) {
+        if (product.id === 'prod_tees_group') {
+          // BWS TEES groups IMG 3 & 4 into one status badge
+          itemsCount += 3; 
+        } else {
+          // Others count every imageId as a variant badge
+          itemsCount += (product.imageIds?.length || 0);
+        }
+      } else {
+        // Non-multi-variant items show a single global status badge
+        itemsCount += 1;
+      }
+    });
 
     const uniqueCustomers = new Set(allOrders?.map(o => o.userId).filter(Boolean)).size || 0;
 
