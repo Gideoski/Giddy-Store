@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
   title: 'BORNWITHSWAGGG',
-  description: 'Premium streetwear and urban fashion.',
+  description: 'BORNWITHSWAGGG Official Store.',
 };
 
 export default function RootLayout({

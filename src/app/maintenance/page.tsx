@@ -37,7 +37,6 @@ export default function MaintenancePage() {
           </div>
           <p className="text-muted-foreground font-medium">
             BORNWITHSWAGGG is currently undergoing scheduled maintenance. 
-            We're refining the drip to bring you the best streetwear experience. 
             Check back with us shortly!
           </p>
         </div>

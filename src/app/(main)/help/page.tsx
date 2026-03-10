@@ -75,10 +75,6 @@ export default function HelpPage() {
           </div>
         </CardContent>
       </Card>
-      
-      <p className="mt-8 text-center text-[10px] font-black italic text-muted-foreground uppercase tracking-widest">
-        Premium Streetwear & Urban Fashion Since 2024
-      </p>
     </div>
   );
 }
