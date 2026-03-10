@@ -38,7 +38,6 @@ export default function AdminDashboardOverview() {
   const db = useFirestore();
   const { isAdmin, isLoading: isAdminLoading } = useAdmin();
 
-  // Make query conditional on isAdmin and db to prevent permission errors
   const ordersQuery = useMemoFirebase(() => {
     if (!db || !isAdmin) return null;
     return query(collection(db, 'orders'), orderBy('orderDate', 'desc'));
@@ -51,10 +50,13 @@ export default function AdminDashboardOverview() {
     const totalOrdersCount = allOrders?.length || 0;
     const totalProducts = products.length;
 
+    // In a real app, you'd calculate unique user IDs from orders for customer count
+    const uniqueCustomers = new Set(allOrders?.map(o => o.userId).filter(Boolean)).size || 0;
+
     return [
       { title: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, icon: DollarSign },
       { title: 'Total Orders', value: totalOrdersCount.toString(), icon: Package },
-      { title: 'Total Customers', value: '0', icon: Users },
+      { title: 'Total Customers', value: uniqueCustomers.toString(), icon: Users },
       { title: 'Total Products', value: totalProducts.toString(), icon: Shirt },
     ];
   }, [allOrders]);
@@ -129,11 +131,11 @@ export default function AdminDashboardOverview() {
               </TableHeader>
               <TableBody>
                 {recentOrders.map((order) => (
-                  <TableRow key={order.id} className="cursor-pointer" onClick={() => router.push(`/admin/orders/${order.id}`)}>
+                  <TableRow key={order.id} className="cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => router.push(`/admin/orders/${order.id}`)}>
                     <TableCell className="font-mono text-xs font-bold uppercase">{order.id}</TableCell>
                     <TableCell className="font-medium">{order.customer}</TableCell>
                     <TableCell>
-                      <Badge variant={order.status === 'Delivered' ? 'secondary' : 'outline'}>
+                      <Badge variant={order.status === 'Delivered' ? 'secondary' : (order.status === 'Cancelled' ? 'destructive' : 'outline')}>
                         {order.status}
                       </Badge>
                     </TableCell>

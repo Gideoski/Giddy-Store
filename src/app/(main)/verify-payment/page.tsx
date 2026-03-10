@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
@@ -10,10 +9,6 @@ import Link from 'next/link';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 
-/**
- * Centered verification logic within the (main) layout group.
- * This ensures the success screen has consistent branding and access to Firebase.
- */
 function VerifyPaymentContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -44,7 +39,6 @@ function VerifyPaymentContent() {
           const orderData = result.orderData;
 
           if (orderData && db) {
-            // Ensure we save the order to Firestore correctly
             const finalOrderData = {
               ...orderData,
               id: newOrderId,
@@ -68,7 +62,6 @@ function VerifyPaymentContent() {
     };
 
     if (existingOrderId) {
-      // Dummy flow handles saving in checkout/page.tsx, so we just show success
       setStatus('success');
       setMessage('Your order has been placed successfully!');
       setOrderId(existingOrderId);
