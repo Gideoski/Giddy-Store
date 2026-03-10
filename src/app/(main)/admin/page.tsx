@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -77,7 +78,7 @@ export default function AdminDashboardOverview() {
     const totalOrdersCount = allOrders?.length || 0;
     
     /**
-     * EXACT 14 ITEM COUNT LOGIC (Matching Inventory Status Badges):
+     * EXACT 14 ITEM COUNT LOGIC:
      * 1. Sweatpants (3 variants) = 3
      * 2. Shorts (4 variants) = 4
      * 3. Tees (3 status groups: IMG 1, IMG 2, IMG 3&4) = 3
@@ -89,19 +90,18 @@ export default function AdminDashboardOverview() {
      */
     
     let itemsCount = 0;
+    const ids = new Set(mergedProducts.map(p => p.id));
     
-    // Grouped/Multi-variant counts (only count if they exist and aren't deleted)
-    if (mergedProducts.some(p => p.id === 'prod_sweatpants_group')) itemsCount += 3;
-    if (mergedProducts.some(p => p.id === 'prod_shorts_group')) itemsCount += 4;
-    if (mergedProducts.some(p => p.id === 'prod_tees_group')) itemsCount += 3;
-
-    // Single item counts
-    if (mergedProducts.some(p => p.id === 'prod_longsleeve_group')) itemsCount += 1;
-    if (mergedProducts.some(p => p.id === 'prod_jersey_group')) itemsCount += 1;
-    if (mergedProducts.some(p => p.id === 'prod_starface_group')) itemsCount += 1;
+    if (ids.has('prod_sweatpants_group')) itemsCount += 3;
+    if (ids.has('prod_shorts_group')) itemsCount += 4;
+    if (ids.has('prod_tees_group')) itemsCount += 3;
     
-    // Polos grouped as 1 for the dashboard total metric
-    if (mergedProducts.some(p => p.id === 'prod_lv1_polo' || p.id === 'prod_bws_polo')) itemsCount += 1;
+    if (ids.has('prod_longsleeve_group')) itemsCount += 1;
+    if (ids.has('prod_jersey_group')) itemsCount += 1;
+    if (ids.has('prod_starface_group')) itemsCount += 1;
+    
+    // Group Polos (LV1 and BWS) as 1 for the dashboard total metric
+    if (ids.has('prod_lv1_polo') || ids.has('prod_bws_polo')) itemsCount += 1;
 
     const uniqueCustomers = new Set(allOrders?.map(o => o.userId).filter(Boolean)).size || 0;
 
