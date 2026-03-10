@@ -37,7 +37,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -55,7 +55,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import type { Product } from '@/lib/types';
-import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 
@@ -78,6 +78,7 @@ export default function AdminProductsPage() {
 
   const { data: liveProducts, isLoading } = useCollection(productsQuery);
 
+  // Merge hardcoded products with live Firestore overrides
   const products = useMemo(() => {
     const merged = [...initialProducts];
     
@@ -90,6 +91,7 @@ export default function AdminProductsPage() {
       }
     });
 
+    // CRITICAL: Filter out products that have the isDeleted flag set in Firestore
     return merged.filter(p => !p.isDeleted);
   }, [liveProducts]);
 
@@ -102,11 +104,17 @@ export default function AdminProductsPage() {
     if (!productToDelete) return;
     
     const productRef = doc(db, 'products', productToDelete.id);
-    deleteDocumentNonBlocking(productRef);
+    
+    // We use setDoc with isDeleted: true instead of deleteDoc 
+    // to ensure hardcoded initialProducts can be effectively "hidden"
+    setDocumentNonBlocking(productRef, { 
+      isDeleted: true,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
     
     toast({
       title: "Product Removed",
-      description: "Item has been successfully deleted from the catalog.",
+      description: "Item has been successfully removed from the catalog.",
       variant: "destructive"
     });
     
@@ -191,7 +199,8 @@ export default function AdminProductsPage() {
       price,
       category,
       updatedAt: new Date().toISOString(),
-      status: editingProduct?.status || 'In Stock'
+      status: editingProduct?.status || 'In Stock',
+      isDeleted: false // Reset deletion flag if editing/adding
     };
 
     setDocumentNonBlocking(productRef, productData, { merge: true });

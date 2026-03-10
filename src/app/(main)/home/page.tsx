@@ -1,16 +1,44 @@
 'use client';
 
+import { useMemo } from 'react';
 import { ProductCard } from '@/components/products/ProductCard';
-import { products } from '@/lib/products';
+import { products as initialProducts } from '@/lib/products';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function HomePage() {
-  const featuredProducts = products.slice(0, 4); // Show exactly 4 featured products
+  const db = useFirestore();
+
+  const productsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collection(db, 'products');
+  }, [db]);
+
+  const { data: liveProducts, isLoading } = useCollection(productsQuery);
+
+  const mergedProducts = useMemo(() => {
+    const merged = [...initialProducts];
+    
+    liveProducts?.forEach(live => {
+      const index = merged.findIndex(p => p.id === live.id);
+      if (index !== -1) {
+        merged[index] = { ...merged[index], ...live };
+      } else {
+        merged.push(live as any);
+      }
+    });
+
+    // Filter out logically deleted products
+    return merged.filter(p => !p.isDeleted);
+  }, [liveProducts]);
+
+  const featuredProducts = mergedProducts.slice(0, 4);
 
   return (
-    <div className="container mx-auto space-y-8 py-8">
+    <div className="container mx-auto space-y-8 py-8 animate-in fade-in duration-700">
       {/* Shop Now CTA */}
       <section className="flex justify-center pb-8 border-b border-muted/50">
         <Link href="/products" passHref>
@@ -30,11 +58,18 @@ export default function HomePage() {
             View All
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredProducts.map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+             <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredProducts.map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
