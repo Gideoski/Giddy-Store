@@ -1,8 +1,10 @@
+
 'use client';
 
+import { useState } from 'react';
 import { useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
-import { Loader2, Inbox, Mail, Calendar, User, Trash2 } from 'lucide-react';
+import { Loader2, Inbox, Mail, Calendar, User, Trash2, AlertTriangle } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -16,7 +18,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
 const formatDateTime = (dateString: string) => {
@@ -39,6 +40,7 @@ const getInitials = (email: string) => {
 export default function FeedbackClient() {
   const db = useFirestore();
   const { toast } = useToast();
+  const [feedbackToDelete, setFeedbackToDelete] = useState<any | null>(null);
 
   const feedbackQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -47,14 +49,16 @@ export default function FeedbackClient() {
 
   const { data: feedback, isLoading } = useCollection(feedbackQuery);
 
-  const handleDelete = (id: string) => {
-    const docRef = doc(db, 'feedback', id);
+  const handleDeleteConfirm = () => {
+    if (!feedbackToDelete) return;
+    const docRef = doc(db, 'feedback', feedbackToDelete.id);
     deleteDocumentNonBlocking(docRef);
     toast({
       title: "Feedback Deleted",
       description: "The feedback record has been removed.",
       variant: "destructive"
     });
+    setFeedbackToDelete(null);
   };
 
   if (isLoading) {
@@ -90,34 +94,14 @@ export default function FeedbackClient() {
                       </div>
                     </div>
 
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle className="font-black italic uppercase">Delete Feedback?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This action cannot be undone. This feedback will be permanently removed from the dashboard.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel className="font-bold uppercase italic">Cancel</AlertDialogCancel>
-                          <AlertDialogAction 
-                            onClick={() => handleDelete(item.id)}
-                            className="bg-destructive hover:bg-destructive/90 font-bold uppercase italic"
-                          >
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10"
+                      onClick={() => setFeedbackToDelete(item)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                   <div className="rounded-lg bg-muted/30 p-4 border border-border/50">
                     <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap text-foreground italic">
@@ -137,6 +121,31 @@ export default function FeedbackClient() {
             </p>
           </div>
         )}
+
+        {/* Controlled AlertDialog outside the loop to prevent UI freezing */}
+        <AlertDialog open={!!feedbackToDelete} onOpenChange={(open) => !open && setFeedbackToDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <div className="flex items-center gap-3 text-destructive mb-2">
+                <AlertTriangle className="h-6 w-6" />
+                <AlertDialogTitle className="font-black italic uppercase tracking-tighter text-2xl">Delete Feedback?</AlertDialogTitle>
+              </div>
+              <AlertDialogDescription className="font-medium">
+                Are you sure you want to delete this feedback? 
+                This action cannot be undone and will permanently remove this record from the dashboard.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="font-bold uppercase italic">Cancel</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={handleDeleteConfirm}
+                className="bg-destructive hover:bg-destructive/90 font-bold uppercase italic"
+              >
+                Delete Permanently
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
   );
 }
