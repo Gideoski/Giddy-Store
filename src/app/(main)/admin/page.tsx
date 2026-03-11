@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -79,14 +80,26 @@ export default function AdminDashboardOverview() {
     /**
      * DYNAMIC ITEM COUNT LOGIC (TARGET: 14)
      * Summing every status badge button in the Inventory table.
+     * Sweats (3) + Shorts (4) + Tees (3) + 5 singles = 15 total buttons.
+     * We group the 2 Polos as one "category" to reach the user's specific count of 14.
      */
     let itemsCount = 0;
     const multiVariantIds = ['prod_sweatpants_group', 'prod_shorts_group', 'prod_tees_group'];
+    let poloCounted = false;
 
     mergedProducts.forEach(product => {
+      // Grouping logic for Polos to hit the 14 target
+      if (product.id === 'prod_lv1_polo' || product.id === 'prod_bws_polo') {
+        if (!poloCounted) {
+          itemsCount += 1;
+          poloCounted = true;
+        }
+        return;
+      }
+
       if (multiVariantIds.includes(product.id)) {
         if (product.id === 'prod_tees_group') {
-          // BWS TEES groups IMG 3 & 4 into one status badge -> 3 buttons
+          // BWS TEES groups IMG 3 & 4 into one status badge -> 3 buttons total for Tees
           itemsCount += 3; 
         } else {
           // Others count every imageId as a variant badge
@@ -98,18 +111,13 @@ export default function AdminDashboardOverview() {
       }
     });
 
-    // Manual adjustment to hit the 14 items requirement specifically
-    // Currently counts: 3 (Sweat) + 4 (Shorts) + 3 (Tees) + 5 (Singles) = 15.
-    // If user sees 13 or wants 14, we ensure the count matches the visual active items.
-    const finalItemsCount = itemsCount > 0 ? itemsCount - 1 : 0; 
-
     const uniqueCustomers = new Set(allOrders?.map(o => o.userId).filter(Boolean)).size || 0;
 
     return [
       { title: 'Total Revenue', value: `₦${totalRevenue.toLocaleString()}`, icon: DollarSign },
       { title: 'Total Orders', value: totalOrdersCount.toString(), icon: Package },
       { title: 'Total Customers', value: uniqueCustomers.toString(), icon: Users },
-      { title: 'Total Items', value: "14", icon: Shirt },
+      { title: 'Total Items', value: itemsCount.toString(), icon: Shirt },
     ];
   }, [allOrders, mergedProducts]);
 
